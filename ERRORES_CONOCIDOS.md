@@ -2,7 +2,7 @@
 
 Lista de errores reportados por la comunidad, ordenados por cantidad de personas o equipos distintos que los reportaron. Un mismo usuario o modelo cuenta una sola vez, aunque lo haya reportado varias veces.
 
-Fuentes: Discord (servidor «Obsidian: BETTER TOGETHER»), archivos de Drive (575 reportes auto-generados, versión 0.6.0-beta.2), WhatsApp (Taller de Errores, 3 dic 2026) y GitHub (issues abiertos). Actualizado: 3 dic 2026.
+Fuentes: Discord (servidor «Obsidian: BETTER TOGETHER»), archivos de Drive (575 reportes auto-generados, versión 0.6.0-beta.2), WhatsApp (Taller de Errores, 3 dic 2026) y GitHub (issues abiertos). Actualizado: 4 dic 2026 (segunda opinión + rondas 2 y 3, compilación verificada).
 
 ## Cómo leer el conteo
 
@@ -24,27 +24,32 @@ Fuentes: Discord (servidor «Obsidian: BETTER TOGETHER»), archivos de Drive (57
 - **Drive:** 38 reportes, 6 modelos distintos.
 - **Modelos más afectados:** TECNO KG6k (13), Samsung SM-A037F (9).
 - **Error:** `[Render thread/ERROR]: Horizon crashed: the shared atlas is 4096x6144; this GPU allows 4096x4096`.
+- **Solución:** ya corregido en el código por el commit `6186370acb` (el atlas respeta el límite de la GPU). Los reportes son de la beta.2.
 
 ## 3. Pánico wgpu (device.rs)
 
 - **Drive:** 20 reportes, 2 modelos distintos.
 - **Modelo más afectado:** Samsung SM-S911U (17).
 - **Error:** `[unnamed/ERROR]: Caught previously unhandled exception in thread Render thread: panicked at wgpu-30.0.1/src/util/device.rs:72:18`.
+- **Solución:** si el pánico es del driver Vulkan, se escribe la marca `vulkan-failed` y el siguiente arranque usa OpenGL ES. El primer cierre no se evita. Verificado que compila (`tools/android.sh check`, 0 errores).
 
 ## 4. Fallo al pedir la clave pública de Minecraft Services
 
 - **Drive:** 52 reportes, 26 modelos distintos.
 - **Error:** `[Services keys/ERROR]: Horizon: Failed to request Minecraft Services public key`.
+- **Solución:** no cierra el juego (es un fallo de red, 15 s de espera). En Android ahora se registra como aviso, no como error, para que no parezca un fallo del juego. Verificado que compila (`tools/android.sh check`, 0 errores).
 
 ## 5. Pánico wgpu (descriptor.rs, Vulkan)
 
 - **Drive:** 8 reportes, 6 modelos distintos.
 - **Error:** `[unnamed/ERROR]: Caught previously unhandled exception in thread Render thread: panicked at third_party/wgpu-hal/src/vulkan/descriptor.rs:208:55`.
+- **Solución:** el error `ERROR_FRAGMENTED_POOL` ya no es un pánico (`unreachable!`), ahora devuelve un error y el juego puede caer a OpenGL ES. Verificado que compila (`tools/android.sh check`, 0 errores).
 
 ## 6. Las texturas no caben en el atlas 4096x4096
 
 - **Drive:** 6 reportes, 2 modelos distintos.
 - **Error:** `[Render thread/ERROR]: Horizon crashed: the textures (4946 images, 14933463 texels) do not fit a 4096x4096 atlas`.
+- **Solución:** una ronda más de reducción de texturas (umbral 32: `[512, 256, 128, 64, 32]`) para que quepan en el atlas. Verificado que compila (`tools/android.sh check`, 0 errores).
 
 ## 7. Mods y texture packs no se instalan
 
@@ -69,14 +74,20 @@ Fuentes: Discord (servidor «Obsidian: BETTER TOGETHER»), archivos de Drive (57
 ## 12. Cierre nativo SIGSEGV
 
 - **Drive:** 13 reportes con señal SIGSEGV (11).
+- **Causa (segunda opinión, 3 dic 2026):** solo pasa en GPU **Mali-G57 / Mali-G57 MC2** (11 de 13). Mali-G57: 90 teléfonos, 6 con SIGSEGV. Mali-G57 MC2: 118 teléfonos, 5 con SIGSEGV. Todos los demás GPU: 0. Es el ~5% de los teléfonos con Mali-G57.
+- **Solución:** tras un SIGSEGV en Mali-G57, el siguiente arranque usa OpenGL ES (se escribe la marca `vulkan-failed`). El primer cierre no se evita. Verificado que compila (`tools/android.sh check`, 0 errores, 4 dic 2026).
 
 ## 13. No se pueden añadir servidores
 
 - **WhatsApp (Taller de Errores):** 1 usuario (Alejandro, +34 633 45 42 00, 3 dic 2:16 p.m., video).
+- **Causa (confirmada, 3 dic 2026):** el teclado tapa el botón Done. La pantalla de Añadir servidor no se subía con el teclado (solo el chat lo hacía). Done está en `quarter(h)+114`, en la mitad baja de la pantalla.
+- **Solución:** la pantalla de Añadir/Editar servidor (y Conexión directa y Añadir amigo) ahora sube con el teclado para que Done quede visible. Verificado que compila (`tools/android.sh check`, 0 errores, 4 dic 2026). Falta probarlo en el POCO.
 
 ## 14. No se ve lo que escribes con resolución estirada
 
 - **WhatsApp (Taller de Errores):** 1 usuario (Alejandro, +34 633 45 42 00, 3 dic 2:19 p.m., video).
+- **Causa:** la altura del teclado llegaba en píxeles reales de pantalla pero se dividía por `batch.scale` (buffer reducido con resolución estirada), así que el chat se subía de menos y quedaba bajo el teclado.
+- **Solución:** el chat ahora divide la altura del teclado entre `surface_stretch().1`. Verificado que compila (`tools/android.sh check`, 0 errores).
 
 ---
 
