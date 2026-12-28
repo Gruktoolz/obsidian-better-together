@@ -1,0 +1,23 @@
+{
+  "dispositivo": "SM-X110",
+  "fecha": "2026-11-11",
+  "arranques": 3,
+  "medidas": {
+    "nucleo_listo": 2005,
+    "hasta_primer_frame": 9106,
+    "traspaso_renderer": 1087,
+    "recursos_listos": 2584,
+    "am_start_ms": 571,
+    "pipelines_compilados_ms": 4111,
+    "pantalla_titulo": 5360,
+    "pantalla_carga": 6234,
+    "reuse_fallos": 85,
+    "reuse_aciertos": 170,
+    "renderer_mundo": 7321,
+    "ui_listo": 601,
+    "traspaso_total": 2369,
+    "primer_frame_tras_traspaso": 549,
+    "anr": false,
+    "crash": false
+  }
+}

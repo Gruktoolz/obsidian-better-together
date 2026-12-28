@@ -1,0 +1,5 @@
+# portapapeles (el texto copiado en el juego llega al portapapeles de Android)
+**Qué hace:** lo que el juego copia (coordenadas con F3+C, una línea del chat, una semilla, un código de amigo…) se pone también en el portapapeles del sistema. Antes en Android el juego lo guardaba solo en su memoria (`SystemClipboard::copied`) y avisaba «copiado» con el portapapeles del teléfono vacío.
+**Archivos propios:** esta ficha. **Enganches:** `obsidian-client-input/src/clipboard.rs` (un `OnceLock<fn(&str)>` que el puente de Android rellena; el crate de entrada no tiene JNI), `obsidian-client/src/android.rs` (`register_clipboard()` al arrancar la actividad, usa `call_activity_string`), `ObsidianNativeActivity.kt` (`setClipboardText`: `ClipboardManager.setPrimaryClip`).
+**Límite:** pegar dentro del juego sigue leyendo lo último que el juego copió, no el portapapeles del sistema (hace falta una llamada JNI con respuesta; pendiente).
+**Cómo reaplicar:** `python3 obsidian/verificar.py`; son tres líneas marcadas `obsidian:hook portapapeles`.

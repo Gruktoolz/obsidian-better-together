@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Obsidian (usuarios): the installation's id is the only thing Android's Auto Backup keeps (the game's files are large and are not copied). -->
+<full-backup-content>
+    <include domain="sharedpref" path="obsidian_install.xml" />
+</full-backup-content>

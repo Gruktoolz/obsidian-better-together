@@ -1,0 +1,151 @@
+{
+ "version": 1,
+ "nombre": "Casual",
+ "estilo": "Pocos botones muy grandes y sin gestos, en los lugares de PUBG Mobile: disparo al centro del pulgar, salto arriba y mochila abajo a la izquierda.",
+ "controles": [
+  {
+   "id": "joy",
+   "tipo": "joystick",
+   "etiqueta": "",
+   "x": 0.1645,
+   "y": 0.7122,
+   "tam": 0.3,
+   "opacidad": 0.6,
+   "zonaMuerta": 0.2,
+   "flotante": false,
+   "correr": true,
+   "correrAuto": false
+  },
+  {
+   "id": "atacar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.835,
+   "y": 0.7467,
+   "tam": 0.24,
+   "opacidad": 0.7,
+   "accion": "atacar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "usar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.735,
+   "y": 0.8,
+   "tam": 0.19,
+   "opacidad": 0.7,
+   "accion": "usar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "saltar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.945,
+   "y": 0.5,
+   "tam": 0.17,
+   "opacidad": 0.7,
+   "accion": "saltar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "agachar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.93,
+   "y": 0.91,
+   "tam": 0.13,
+   "opacidad": 0.7,
+   "accion": "agachar",
+   "modo": "toggle",
+   "girar": true
+  },
+  {
+   "id": "utiles",
+   "tipo": "radial",
+   "etiqueta": "Útiles",
+   "x": 0.765,
+   "y": 0.42,
+   "tam": 0.13,
+   "opacidad": 0.7,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "Cámara",
+     "accion": "perspectiva"
+    },
+    {
+     "etiqueta": "Mano 2",
+     "accion": "tecla:f"
+    },
+    {
+     "etiqueta": "Bloque",
+     "accion": "clic_central"
+    },
+    {
+     "etiqueta": "Foto",
+     "accion": "tecla:f2"
+    }
+   ]
+  },
+  {
+   "id": "inv",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.0915,
+   "y": 0.9011,
+   "tam": 0.12,
+   "opacidad": 0.7,
+   "accion": "inventario",
+   "modo": "tap"
+  },
+  {
+   "id": "pausa",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.87,
+   "y": 0.0822,
+   "tam": 0.11,
+   "opacidad": 0.7,
+   "accion": "pausa",
+   "modo": "tap"
+  },
+  {
+   "id": "chat",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.775,
+   "y": 0.085,
+   "tam": 0.11,
+   "opacidad": 0.7,
+   "accion": "chat",
+   "modo": "tap"
+  },
+  {
+   "id": "hotbar",
+   "tipo": "hotbar",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.5,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95
+  },
+  {
+   "id": "mano2",
+   "tipo": "item",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.3045,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95,
+   "accion": "usar_mano2",
+   "modo": "tap"
+  }
+ ]
+}

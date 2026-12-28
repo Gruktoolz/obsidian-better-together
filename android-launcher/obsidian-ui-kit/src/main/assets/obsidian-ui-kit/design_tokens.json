@@ -1,0 +1,67 @@
+{
+  "name": "Obsidian — Better Together UI Kit",
+  "colors": {
+    "background": "#0B0714",
+    "panel": "#171223",
+    "surface": "#241A34",
+    "border": "#5A496D",
+    "primary": "#7C3AED",
+    "primary_light": "#A878FF",
+    "primary_pressed": "#542594",
+    "highlight": "#CEB0FF",
+    "text": "#EAE7F2",
+    "muted": "#9A93A6",
+    "disabled": "#6A6372",
+    "success": "#377D59",
+    "warning": "#8A692E",
+    "error": "#A94460"
+  },
+  "corner_radii_dp": {
+    "primary_button": 20,
+    "secondary_button": 28,
+    "card": 24,
+    "modal": 22,
+    "tab": 18,
+    "text_field": 12
+  },
+  "touch_target_min_dp": 48,
+  "spacing_dp": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "states": [
+    "normal",
+    "focused",
+    "pressed",
+    "selected",
+    "disabled",
+    "loading",
+    "error"
+  ],
+  "durations_ms": {
+    "press_in": 90,
+    "press_out": 130,
+    "focus": 170,
+    "tab": 180,
+    "card": 180,
+    "modal": 220,
+    "toast": 210,
+    "loading_loop": 1100
+  },
+  "animation_guidance": {
+    "scale_pressed": 0.975,
+    "scale_focused": 1.012,
+    "max_glow_alpha": 0.27,
+    "respect_reduce_motion": true,
+    "prefer_runtime_animations": true
+  },
+  "asset_handling": {
+    "transparent_png": true,
+    "9_slice": "See manifest.json nine_slice_px. Only resize central patch, do not stretch borders and rounded corners.",
+    "active_tab": "selected tab and active icon, no separate text printed in asset."
+  }
+}

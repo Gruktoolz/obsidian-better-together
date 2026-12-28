@@ -1,0 +1,161 @@
+diff --git a/crates/obsidian-client-render/src/model_library.rs b/crates/obsidian-client-render/src/model_library.rs
+index 8a9bde5a8ae..054108b289d 100644
+--- a/crates/obsidian-client-render/src/model_library.rs
++++ b/crates/obsidian-client-render/src/model_library.rs
+@@ -87,2 +101,4 @@ impl ParsedModels {
+             .filter_map(|((id, _), model)| Some((id, model?)))
++            // obsidian:hook estabilidad
++            .filter(|(id, _)| valid_model_id(id))
+             .collect();
+diff --git a/crates/obsidian-client-render/src/spans.rs b/crates/obsidian-client-render/src/spans.rs
+index 6c2b51871f0..42767345150 100644
+--- a/crates/obsidian-client-render/src/spans.rs
++++ b/crates/obsidian-client-render/src/spans.rs
+@@ -553,2 +553,9 @@ pub mod startup {
+ 
++    // obsidian:hook estabilidad - the last step or mark started, for `obsidian_stall`.
++    static LAST: Mutex<&'static str> = Mutex::new("start");
++    /// The name of the last step or mark started.
++    pub fn last() -> &'static str {
++        *LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
++    }
++
+     /// Starts a step named `name` (a literal: no quotes or backslashes).
+diff --git a/crates/obsidian-client/src/game/loading_screen.rs b/crates/obsidian-client/src/game/loading_screen.rs
+index 00d3a90f427..aa7a805ef9a 100644
+--- a/crates/obsidian-client/src/game/loading_screen.rs
++++ b/crates/obsidian-client/src/game/loading_screen.rs
+@@ -81,2 +84,7 @@ impl Loading {
+     pub(super) fn ready_for_handoff(&self) -> bool {
++        // obsidian:hook estabilidad - `finish` needs the window; without it (app in the background)
++        // it ended the game with "window closed".
++        if cfg!(target_os = "android") && self.window.is_none() {
++            return false;
++        }
+         self.title_drawn
+@@ -233,2 +256,14 @@ impl Loading {
+     pub(super) fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        // obsidian:hook estabilidad - without a window (the app went to the background, or has not
++        // had one yet) loading must not finish: `finish` needs it and ended the game with the fatal
++        // "window closed". The loader threads go on; the handoff waits for the window.
++        #[cfg(target_os = "android")]
++        // obsidian:hook estabilidad
++        if self.window.is_none() || self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
++            crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
++            event_loop.set_control_flow(ControlFlow::Wait);
++            return;
++        }
++        // obsidian:hook estabilidad
++        crate::obsidian_stall::beat(); // obsidian:hook estabilidad
+         // The loop may run once more after exit(): keep the first error, the
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -384,3 +462,42 @@ impl ApplicationHandler for Game<'_> {
+     }
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
++        // Obsidian (game/android_input.rs): Back and the system keyboard.
++        self.android_user_event();
++    }
+     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        #[cfg(target_os = "android")]
++        self.sync_android_ime();
++        #[cfg(target_os = "android")]
++        if self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
++            crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
++            event_loop.set_control_flow(ControlFlow::Wait);
++            return;
++        }
++        // obsidian:hook estabilidad
++        // obsidian:hook precarga - hidden behind the launcher the menu is already drawn: no frames
++        // until Play (the last one stays on the transparent window), only a look at the go.
++        if crate::obsidian_prewarm::hidden() {
++            crate::obsidian_prewarm::mark_ready();
++            crate::obsidian_stall::sleeping();
++            event_loop.set_control_flow(ControlFlow::WaitUntil(
++                std::time::Instant::now() + std::time::Duration::from_millis(100),
++            ));
++            return;
++        }
++        // obsidian:hook precarga
++        if crate::obsidian_prewarm::take_refresh() {
++            self.refresh_launch_options();
++        }
++        #[cfg(target_os = "android")]
++        // obsidian:hook entrada-tactil
++        self.apply_gyroscope(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        crate::obsidian_refresco::mantener(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        // obsidian:hook controles-perfiles
++        self.perfiles_pulso(); // obsidian:hook controles-perfiles
++        // obsidian:hook estabilidad
++        crate::obsidian_stall::beat(); // obsidian:hook estabilidad
+         self.idle(event_loop);
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;
+diff --git a/crates/obsidian-client/src/save.rs b/crates/obsidian-client/src/save.rs
+index 46906346c72..9733632923a 100644
+--- a/crates/obsidian-client/src/save.rs
++++ b/crates/obsidian-client/src/save.rs
+@@ -158,4 +158,14 @@ impl SessionLock {
+             .open(world.join("session.lock"))?;
+-        file.try_lock()
+-            .map_err(|_| format!("{} is already open in another instance", world.display()))?;
++        match file.try_lock() {
++            Ok(()) => {}
++            Err(fs::TryLockError::WouldBlock) => {
++                return Err(format!("{} is already open in another instance", world.display()).into());
++            }
++            // obsidian:hook estabilidad
++            // obsidian:hook estabilidad - the phone's shared storage has no file locks: that is
++            // not "open in another instance", the world opens without the lock.
++            Err(fs::TryLockError::Error(e)) => {
++                log::warn!("Obsidian: {} cannot be locked ({e}); opening it without the lock", world.display());
++            }
++        }
+         file.set_len(0)?;
+diff --git a/crates/obsidian-client/src/title.rs b/crates/obsidian-client/src/title.rs
+index f00b8255f00..6d85fbd93ce 100644
+--- a/crates/obsidian-client/src/title.rs
++++ b/crates/obsidian-client/src/title.rs
+@@ -860,3 +860,5 @@ impl Title {
+         self.search.clear();
+-        self.search_focused = true;
++        // obsidian:hook estabilidad - vanilla focuses the search; on a touch screen that opens the
++        // system keyboard over the list and hides Play and Back until the player dismisses it.
++        self.search_focused = !cfg!(target_os = "android");
+         self.scroll.set(crate::ui::Scroll::default());

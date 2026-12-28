@@ -1,0 +1,2038 @@
+# Manifiesto de Obsidian: fuente de verdad de lo que Obsidian añade sobre Obsidian.
+# Lo lee obsidian/verificar.py (comprobar, marcar) y obsidian/exportar.py (parches por módulo).
+# Reglas: obsidian/AGENTS.md. Un módulo = una ficha en modulos/ + una tabla [modulo.<id>] aquí.
+#
+#   propios   archivos o carpetas que solo son de Obsidian (deben existir).
+#   [[enganche]]  línea de código de Obsidian que Obsidian toca: `ancla` es un texto literal de una
+#             sola línea; verificar.py exige la marca `obsidian:hook <modulo>` justo encima.
+#   [[requiere]]  dependencia, configuración o recurso: `texto` debe estar en `archivo`.
+
+[modulo.launcher]
+propios = ["android-launcher/"]
+
+[modulo.activity-bridge]
+propios = ["crates/obsidian-android/", "crates/obsidian-client/src/android.rs", "crates/obsidian-client/src/android/"]
+
+[modulo.touch]
+propios = [
+  "crates/obsidian-client-input/src/touch.rs",
+  "crates/obsidian-client-input/src/touch/",
+  "crates/obsidian-client/src/game/touch.rs",
+  "crates/obsidian-client-render/src/touch_assets.rs",
+]
+
+[modulo.android-input]
+propios = ["crates/obsidian-client/src/game/android_input.rs"]
+
+[modulo.phone-graphics]
+propios = ["crates/obsidian-client-render/src/phone.rs", "crates/obsidian-client/src/game/phone_perf.rs"]
+
+[modulo.shaders-moviles]
+propios = ["crates/obsidian-shaders/src/auto_profile.rs", "crates/obsidian-shaders/src/auto_profile_tests.rs"]
+
+[modulo.arranque-rapido]
+propios = ["crates/obsidian-client-render/src/gfx/pipeline_disk.rs", "obsidian/medir_arranque.py", "obsidian/medidas/antes.json", "obsidian/medidas/despues-reuse.json", "obsidian/medidas/despues-cache-disco.json"]
+
+[modulo.estabilidad]
+propios = ["crates/obsidian-client/src/obsidian_stall.rs", "obsidian/medir_flujo.py"]
+
+[modulo.precarga]
+propios = ["crates/obsidian-client/src/obsidian_prewarm.rs", "crates/obsidian-client/src/game/obsidian_prewarm.rs", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/GamePrewarm.kt", "android-launcher/app/src/main/res/values-v31/themes.xml", "obsidian/modulos/precarga.md"]
+
+[modulo.perfiles-moviles]
+propios = ["obsidian/medir_fps.py", "obsidian/medidas/fps-ultra-base.json", "obsidian/modulos/perfiles-moviles.md"]
+
+[modulo.archivos]
+propios = ["crates/obsidian-client/src/obsidian_files.rs", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/GameFiles.kt", "obsidian/modulos/archivos.md"]
+
+[modulo.entrada-fluida]
+propios = ["crates/obsidian-client/src/obsidian_latency.rs", "crates/obsidian-threads/src/obsidian_nucleos.rs", "obsidian/modulos/entrada-fluida.md"]
+
+[modulo.entrada-tactil]
+propios = ["crates/obsidian-client-render/src/touch_camera.rs", "crates/obsidian-client/src/game/obsidian_touch.rs", "crates/obsidian-client/src/obsidian_refresco.rs", "obsidian/modulos/entrada-tactil.md"]
+
+[modulo.camara-carrera]
+propios = ["crates/obsidian-client-render/src/obsidian_camara.rs", "crates/obsidian-client/src/game/obsidian_camara_libre.rs", "crates/obsidian-client/src/game/obsidian_cuerpo.rs", "obsidian/modulos/camara-carrera.md"]
+
+[modulo.contenido-catalogo]
+propios = ["obsidian/certificar.py", "obsidian/probar_contenido.py", "obsidian/medidas/mods-teclas.md", "obsidian/modulos/contenido-catalogo.md"]
+
+[modulo.skin-cuenta]
+propios = ["android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/AccountSkin.kt", "obsidian/modulos/skin-cuenta.md"]
+
+[modulo.importar-todo]
+propios = ["android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/UniversalImport.kt", "obsidian/modulos/importar-todo.md"]
+
+[modulo.sin-aviso-anr]
+propios = ["obsidian/modulos/sin-aviso-anr.md", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/AnrReporter.kt", "obsidian/anr_resumen.py"]
+
+[modulo.branding]
+propios = ["crates/obsidian-client-core/src/branding.rs"]
+
+[modulo.mojang-objects]
+propios = ["crates/obsidian-client-core/src/mojang_objects.rs"]
+
+[modulo.build-tools]
+propios = ["tools/android.sh", "tools/build-obsidian-apk.sh"]
+
+[modulo.controles-perfiles]
+propios = ["controles-prototipo/", "crates/obsidian-client-input/src/perfiles/", "crates/obsidian-client/src/game/obsidian_perfiles.rs", "crates/obsidian-client/src/game/obsidian_perfiles_draw.rs", "crates/obsidian-client-render/src/obsidian_controles_arte.rs", "crates/obsidian-client-render/src/obsidian_controles_arte_lista.rs", "crates/obsidian-client-render/assets/android-ui/controles-v1/", "tools/generar_arte_controles.py", "android-launcher/app/src/main/res/font/mojangles.ttf", "android-launcher/app/src/main/res/font/minecraft_seven_bold.otf", "obsidian/modulos/controles-perfiles.md"]
+
+[modulo.menu-semantico]
+propios = ["crates/obsidian-client/src/game/obsidian_zona_segura.rs", "crates/obsidian-client-render/src/options_ui/obsidian_menu.rs", "crates/obsidian-client-render/src/obsidian_hud_menu.rs", "crates/obsidian-client-core/assets/obsidian-lang/es_mx.json", "crates/obsidian-client-core/assets/obsidian-lang/en_us.json"]
+
+[modulo.autorreparacion]
+propios = ["obsidian/modulos/autorreparacion.md"]
+
+[modulo.chat-teclado]
+propios = ["crates/obsidian-client/src/game/obsidian_chat.rs"]
+
+[modulo.obsidian-estado]
+propios = ["crates/obsidian-client/src/game/obsidian_mods.rs", "crates/obsidian-client/src/game/obsidian_estado.rs"]
+
+[modulo.herramientas]
+propios = ["crates/obsidian-client/src/game/obsidian_medicion.rs", "obsidian/verificar.py", "obsidian/exportar.py", "obsidian/manifiesto.toml", "obsidian/buscar.py", "obsidian/ciclo.py", "obsidian/reglas_ciclo.toml", "obsidian/actualizar.py", "obsidian/triage.py", "obsidian/ACTUALIZAR.md", "obsidian/parches.py", "obsidian/instalar.py", "obsidian/enganches_resumen.py", ".claude/skills/actualizar-upstream/SKILL.md"]
+
+# ---------------------------------------------------------------- enganches
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = "pub mod android;"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "pub(crate) fn new_event_loop()"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "super::new_event_loop()?.run_app(&mut split);"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client/src/game/resource_loader.rs"
+ancla = "super::new_event_loop()?.run_app(&mut app);"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client/src/game/no_resources.rs"
+ancla = "super::new_event_loop()?.run_app(&mut app)?;"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-android/src/lib.rs"
+ancla = "obsidian_official::register();"
+
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "self.perfiles_soltar();"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "touch: obsidian_client_input::touch::Controls,"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "if self.android_inventory_shift_button_hit() {"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "for event in self.touch_pointer.events(touch, 8.0) {"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client/src/game/pad/radial_play.rs"
+ancla = "self.draw_touch(batch);"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client/src/game/pad_menu.rs"
+ancla = "pub(super) fn pad_typing(&self) -> bool {"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client-input/src/lib.rs"
+ancla = "pub mod touch;"
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/options.rs"
+ancla = 'Event::ControlsEditor => {'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+ancla = 'pub mod obsidian_controles_arte;'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-render/src/hud.rs"
+ancla = 'images.extend(crate::obsidian_controles_arte::imagenes()?);'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'Act::ControlsEditor => events.push(Event::ControlsEditor),'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-render/src/options_ui/obsidian_menu.rs"
+ancla = 'rows.push(Row::Header("obsidian.controls.mine"));'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-core/src/branding.rs"
+ancla = '("obsidian.controls.mine", "HUD personalizado"),'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = 'if self.perfiles_inventario(finger)? {'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = 'let event = self.perfiles_modo_evento(event);'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = '|| self.perfiles_inventario_activo()'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/pad/radial_play.rs"
+ancla = 'self.draw_perfiles(batch);'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/build.gradle.kts"
+ancla = 'sourceSets.getByName("main").kotlin.directories.add('
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/src/main/AndroidManifest.xml"
+ancla = 'android:name="dev.obsidianreborn.controles.MainActivity"'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/SettingsPage.kt"
+ancla = 'val controlsCard = @Composable {'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/proguard-rules.pro"
+ancla = '-keep class dev.obsidianreborn.android.R$font { *; }'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = 'self.perfiles_recargar();'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = '"openControlsEditor" => env.call_method('
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = 'fun openControlsEditor(overlay: Boolean, inventory: Boolean) {'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/pad.rs"
+ancla = 'self.perfiles_movimiento()'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "android-launcher/app/src/main/res/values/themes.xml"
+ancla = '<style name="Theme.Obsidian.Controles" parent="android:Theme.Material.NoActionBar">'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-render/src/options_ui/obsidian_menu.rs"
+ancla = 'rows.push(Row::Header("obsidian.controls.moves"));'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = 'self.perfiles_pulso();'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'let perfil_mano2 = g.perfiles_tiene_mano2();'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-input/src/touch.rs"
+ancla = '.filter(|_| !self.camara_sola)'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-input/src/touch.rs"
+ancla = '} else if !self.camara_sola'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = 'self.perfiles_toque(finger)?;'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = 'self.draw_perfiles(batch);'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'self.perfiles_pulso();'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'g.perfiles_hotbar_transformacion('
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client/src/game/hud_room.rs"
+ancla = 'if !cfg!(target_os = "android") {'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = 'pub mod obsidian_refresco;'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = 'crate::obsidian_refresco::mantener();'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-input/src/window.rs"
+ancla = 'if cfg!(target_os = "android") {'
+[[enganche]]
+modulo = "controles-perfiles"
+archivo = "crates/obsidian-client-input/src/lib.rs"
+ancla = "pub mod perfiles;"
+[[enganche]]
+modulo = "touch"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+ancla = "pub mod touch;"
+
+[[enganche]]
+modulo = "android-input"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {"
+[[enganche]]
+modulo = "android-input"
+archivo = "crates/obsidian-client/src/game/split.rs"
+ancla = "fn user_event(&mut self, event_loop: &ActiveEventLoop, event: ()) {"
+[[enganche]]
+modulo = "android-input"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "fn user_event(&mut self, event_loop: &ActiveEventLoop, event: ()) {"
+[[enganche]]
+modulo = "android-input"
+archivo = "crates/obsidian-client/src/game/control.rs"
+ancla = "pub(super) fn control_key_down("
+
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "let first_start = cfg!(target_os = \"android\") && !path.exists();"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "self.tick_phone_perf();"
+[[enganche]]
+modulo = "branding"
+archivo = "crates/obsidian-client-core/src/lang.rs"
+ancla = "crate::branding::apply("
+[[enganche]]
+modulo = "branding"
+archivo = "crates/obsidian-client-core/src/lang.rs"
+ancla = "let code = crate::branding::kept_language(code);"
+[[enganche]]
+modulo = "branding"
+archivo = "crates/obsidian-client-core/src/lang.rs"
+ancla = "if crate::branding::kept_language(code) != code.as_str() {"
+[[enganche]]
+modulo = "branding"
+archivo = "crates/obsidian-client-core/src/lang.rs"
+ancla = "code if code.starts_with(\"es_\") => (\"es_mx\", false),"
+
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "mod obsidian_menu;"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Interface,"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Page::Interface => \"obsidian.menu.interface\","
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "if let Some(rows) = obsidian_menu::rows(self, s) {"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "fn pvp_item_rows("
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "if !obsidian_menu::enabled() {"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "let semantic = obsidian_menu::main_entries(self.split_guest);"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui_pages.rs"
+ancla = "pub(super) fn added_entries("
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "Item::Vanilla(Opt::Fullscreen | Opt::ExclusiveFullscreen | Opt::ExclusiveMode) => {"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "private fun reportInputDevices() {"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt"
+ancla = "external fun reportInputDevices("
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-android/src/back_bridge.rs"
+ancla = "pub extern \"system\" fn Java_dev_obsidianreborn_android_NativeBridge_reportInputDevices("
+
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+ancla = "pub mod obsidian_hud_menu;"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/extras.rs"
+ancla = "Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::corner_of(o).is_some() => {"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/extras.rs"
+ancla = "Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::cycle(&mut e.pvp, o, back) => {}"
+
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "self.obsidian_chat_arriba(&mut batch, false,"
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "self.obsidian_chat_arriba(&mut batch, true,"
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "if self.obsidian_chat_toque(finger)? {"
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "self.request_android_keyboard();"
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game/creative_screen.rs"
+ancla = "tapping the box brings the keyboard back"
+[[enganche]]
+modulo = "chat-teclado"
+archivo = "crates/obsidian-client/src/game/play_input.rs"
+ancla = "self.obs_soltar_al_cerrar_pantalla();"
+
+[[enganche]]
+modulo = "obsidian-estado"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "include!(\"game/obsidian_mods.rs\");"
+[[enganche]]
+modulo = "obsidian-estado"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "obs: obsidian_estado::ObsEstado,"
+[[enganche]]
+modulo = "obsidian-estado"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "obs: Default::default(),"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-shaders/src/lib.rs"
+ancla = "pub mod auto_profile;"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics.rs"
+ancla = "pub shader_auto: bool,"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics.rs"
+ancla = "pub fn world_scale(&self, shader_pack_active: bool) -> f32 {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "fn auto_profile_values("
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "static SCALED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "let chosen = if auto { auto_profile_values(&p, name, chosen) } else { chosen };"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/control.rs"
+ancla = "resolution_scale: s.obsidian.world_scale(!s.obsidian.shader_pack.is_empty()),"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/options.rs"
+ancla = "s.obsidian.world_scale(!s.obsidian.shader_pack.is_empty()),"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "let scale = s.obsidian.world_scale("
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "sky_dark: !(mesh.solid.is_empty() && mesh.translucent.is_empty())"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "sky_dark: crate::fast_hash::FxHashSet<SectionKey>,"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "self.sky_dark.insert(key);"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "|key| !dark.contains(&key),"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "Item::Obsidian(H::CaveCulling | H::CacheSigns) => !cfg!(target_os = \"android\"),"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/settings_shell.rs"
+ancla = "// The screen's name beside the accent mark; no product name (Obsidian shows none here)."
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client-render/src/audio.rs"
+ancla = "pub fn prewarm() {"
+[[enganche]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-client-render/src/audio.rs"
+ancla = "nor does the phone list them here"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "H::ShaderAuto | H::ShaderResolution | H::AutoQuality | H::ThermalGuard,"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "H::ShadowRate,"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn auto_shadow_rate("
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn note_shadow_pass("
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn compiling(label: &str) -> Compiling {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "let _compiling = crate::phone::compiling(self.label());"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "let _unoptimized = Unoptimized::for_program(self.label());"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "const WORKER_STACK: usize = 128 << 20;"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = ".stack_size(128 << 20)"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "fn record_compiler_crash(pack: &str, labels: &[&str]) {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn programs_to_skip(pack: &str) -> Vec<String> {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "obsidian_shaders::set_skipped_programs(obsidian_client::phone::programs_to_skip(name));"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_uniforms.rs"
+ancla = "if let Some((drawn_at, ..)) = crate::phone::shadow_frozen() {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics.rs"
+ancla = "pub auto_quality: bool,"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "switches::AUTO_QUALITY.store(self.settings.obsidian.auto_quality, Relaxed);"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "let auto_changed = AUTO.swap(auto, std::sync::atomic::Ordering::Relaxed) != auto;"
+[[enganche]]
+modulo = "herramientas"
+archivo = ".githooks/pre-commit"
+ancla = "exec \"$py\" tools/check_public_tree.py"
+
+# --------------------------------------------------------------- requiere
+[[requiere]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-android/Cargo.toml"
+texto = "obsidian-official"
+[[requiere]]
+modulo = "activity-bridge"
+archivo = "crates/obsidian-game/Cargo.toml"
+texto = "obsidian-extras"
+[[requiere]]
+modulo = "activity-bridge"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+texto = "RUST_MIN_STACK"
+[[requiere]]
+modulo = "touch"
+archivo = "crates/obsidian-client-input/Cargo.toml"
+texto = "serde_json"
+[[requiere]]
+modulo = "mojang-objects"
+archivo = "crates/obsidian-client-core/Cargo.toml"
+texto = "sha1"
+[[requiere]]
+modulo = "branding"
+archivo = "crates/obsidian-client-core/src/lib.rs"
+texto = "pub mod branding;"
+[[requiere]]
+modulo = "branding"
+archivo = "crates/obsidian-client/assets/obsidian/lang/es_mx.json"
+texto = "obsidian.options.controller"
+[[requiere]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+texto = "phone"
+[[requiere]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+texto = "pub mod inputs"
+[[requiere]]
+modulo = "menu-semantico"
+archivo = "tools/check_file_size.py"
+texto = "LIMIT = None"
+[[requiere]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics.rs"
+texto = "shaderResolutionScale"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/flat.rs"
+ancla = "kept: &super::reuse::On<'_>,"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "mod pipeline_disk;"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "reuse.open_disk(&device, &adapter.get_info());"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/surface_setup.rs"
+ancla = "| super::pipeline_disk::features(adapter)"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/reuse.rs"
+ancla = "disk: Mutex<Option<super::pipeline_disk::Disk>>,"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/reuse.rs"
+ancla = "pub fn open_disk("
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/reuse.rs"
+ancla = "descriptor.cache = Some(disk.cache());"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/reuse.rs"
+ancla = "static STATS: [AtomicU64; 4]"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/arena.rs"
+ancla = "let kept = reuse.on(&device);"
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-hdr/src/lib.rs"
+ancla = "pub fn pipeline_cache("
+[[requiere]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/flat.rs"
+texto = "kept.create_bind_group_layout("
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = "pub mod obsidian_stall;"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "crate::obsidian_stall::watch();"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client-render/src/spans.rs"
+ancla = "static LAST: Mutex<&'static str>"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "crate::obsidian_stall::beat();"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "if self.window.is_none() ||"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "crate::obsidian_stall::beat();"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/title.rs"
+ancla = "self.search_focused = !cfg!(target_os = \"android\");"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/PlayPage.kt"
+ancla = "GamePrewarm.enabled(context)"
+
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = "pub mod obsidian_prewarm;"
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-client/src/game/resource_load.rs"
+ancla = "crate::obsidian_prewarm::worldgen(&root, assets.registry);"
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "crate::obsidian_prewarm::init();"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "prewarmed = intent.getBooleanExtra(GamePrewarm.EXTRA, false)"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "private fun completePrewarm(force: Boolean): Boolean {"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "if (prewarmed && !completePrewarm(force = false)) {"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "GamePrewarm.signalGo(ObsidianStorage.gameHome(this@MainActivity))"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "GamePrewarm.maybeStart(this, storageReady && resourcesInstalled && !gameLaunchPending)"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = ".collect { ready -> GamePrewarm.maybeStart(this@MainActivity, ready) }"
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "if crate::obsidian_prewarm::hidden() {"
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "if crate::obsidian_prewarm::take_refresh() {"
+[[enganche]]
+modulo = "precarga"
+archivo = "crates/obsidian-android/src/back_bridge.rs"
+ancla = "Java_dev_obsidianreborn_android_NativeBridge_prewarmGo"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt"
+ancla = "@JvmStatic external fun prewarmGo()"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "private fun hideWindow() {"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "override fun onNewIntent(intent: Intent) {"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "runCatching { NativeBridge.prewarmGo() }"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "android.system.Os.setenv(\"OBSIDIAN_PREWARM\", \"1\", true)"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/AndroidManifest.xml"
+ancla = "android:theme=\"@style/Theme.Obsidian.Game\""
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/res/values/themes.xml"
+ancla = "<style name=\"Theme.Obsidian.Game\" parent=\"Theme.Obsidian\">"
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/save.rs"
+ancla = "the phone's shared storage has no file locks: that is"
+[[enganche]]
+modulo = "perfiles-moviles"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "crate::phone::migrate_profile(&mut settings);"
+[[enganche]]
+modulo = "perfiles-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "RecommendedReset, // obsidian:hook perfiles-moviles"
+[[enganche]]
+modulo = "perfiles-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "H::RecommendedReset => labelled("
+[[enganche]]
+modulo = "perfiles-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "crate::phone::apply_recommended(s);"
+[[enganche]]
+modulo = "perfiles-moviles"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "Item::Obsidian(H::RecommendedReset) => false,"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = "pub mod obsidian_files;"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/game/packs.rs"
+ancla = "if crate::obsidian_files::open_path(dir) {"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/game/packs.rs"
+ancla = "if crate::obsidian_files::open_url(uri) {"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/title/world_management.rs"
+ancla = "if crate::phone::open_path(&path) {"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "obsidian_client::phone::set_open_path(crate::obsidian_files::open_path);"
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "pub(crate) fn call_activity_string("
+[[enganche]]
+modulo = "archivos"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn set_open_path("
+[[enganche]]
+modulo = "archivos"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "fun openObsidianPath(path: String) {"
+[[enganche]]
+modulo = "archivos"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/ObsidianFilesProvider.kt"
+ancla = '"saves" to ("Mundos" to'
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/lib.rs"
+ancla = "pub mod obsidian_latency;"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "crate::obsidian_latency::touched();"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "crate::obsidian_latency::presented();"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn frame_latency() -> u32 {"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client-render/src/gfx/surface_setup.rs"
+ancla = "config.desired_maximum_frame_latency = crate::phone::frame_latency();"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+ancla = "pub mod touch_camera;"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/client_lib.rs"
+ancla = "phone, poi_sections, touch_camera,"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "TouchSens,"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "crate::touch_camera::sync(&settings.extras.touch);"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'Opt::TouchSens => "obsidian.touch.sens",'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Opt::TouchProfile => {"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "fn put_touch("
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-render/src/options_ui/obsidian_menu.rs"
+ancla = 'rows.push(Row::Header("obsidian.controls.touch"));'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-core/src/branding.rs"
+ancla = '("obsidian.controls.touch", "Cámara táctil"),'
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "self.sync_touch_camera();"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "let tc = obsidian_client::touch_camera::current();"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "self.apply_gyroscope();"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-input/src/touch.rs"
+ancla = "Spare {"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "crates/obsidian-client-input/src/touch.rs"
+ancla = "*last = *start;"
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = 'extras.readLines().any { it.trim() == "obsidianGyro:true" }'
+[[enganche]]
+modulo = "contenido-catalogo"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/AddonManager.kt"
+ancla = 'kind != "shader") continue'
+[[enganche]]
+modulo = "contenido-catalogo"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/AddonManager.kt"
+ancla = 'if (item.kind == "shader") {'
+[[enganche]]
+modulo = "importar-todo"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "importIncoming(intent)"
+[[enganche]]
+modulo = "importar-todo"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "if (result.resultCode == RESULT_OK) importUris(chosenUris(result.data))"
+[[enganche]]
+modulo = "importar-todo"
+archivo = "android-launcher/app/src/main/AndroidManifest.xml"
+ancla = 'android:name=".MainActivity"'
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/obsidian_stall.rs"
+ancla = "let want_shield = gap > SHIELD_MS && !asleep;"
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "pub(crate) fn call_activity_bool("
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "fun setObsidianInputBusy(busy: Boolean) {"
+
+[[enganche]]
+modulo = "entrada-tactil"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = 'for past in pointer.history() {'
+
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = 'pipeline_disk::save_shared();'
+[[enganche]]
+modulo = "arranque-rapido"
+archivo = "crates/obsidian-client-render/src/gfx/pipeline_disk.rs"
+ancla = 'Some((cache.clone(), path.clone(), loaded));'
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = 'pub fn load_native_shader_pack('
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/native_shaders.rs"
+ancla = 'fn finish_pending_native_shader_pack(&mut self)'
+
+[[enganche]]
+modulo = "contenido-catalogo"
+archivo = "crates/obsidian-client-render/src/mod_list.rs"
+ancla = 'baseline: String,'
+
+[[enganche]]
+modulo = "skin-cuenta"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/auth/MicrosoftAccount.kt"
+ancla = 'val skinUrl: String? = null,'
+
+[[enganche]]
+modulo = "skin-cuenta"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'syncAccountSkin(session)'
+
+[[enganche]]
+modulo = "skin-cuenta"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/PlayPage.kt"
+ancla = 'val skinOwner = if (useMicrosoftAccount'
+
+[[enganche]]
+modulo = "skin-cuenta"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/VersionAndProfilePage.kt"
+ancla = 'val shownSkin = if (isPremiumSelected'
+
+[[enganche]]
+modulo = "skin-cuenta"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'if (microsoftSessionAvailable) syncAccountSkinOnOpen()'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'AnrReporter.collect(applicationContext)'
+
+[modulo.portapapeles]
+propios = ["obsidian/modulos/portapapeles.md"]
+
+[[enganche]]
+modulo = "portapapeles"
+archivo = "crates/obsidian-client-input/src/clipboard.rs"
+ancla = 'set(text); // obsidian:hook portapapeles'
+[[enganche]]
+modulo = "portapapeles"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = 'register_clipboard();'
+[[enganche]]
+modulo = "portapapeles"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = 'fun setClipboardText(text: String) {'
+
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/arena.rs"
+ancla = "let step = current"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "let cap = crate::phone::shared_map_cap();"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-input/src/touch.rs"
+ancla = "TouchPhase::Started => {}"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/hud.rs"
+ancla = "pub fn set_gpu_texture_limit(side: u32) {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/hud.rs"
+ancla = "if layout.is_err() && max < MAX_ATLAS_SIZE {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "crate::hud::set_gpu_texture_limit(limit);"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "cull_on: cull.is_some() && (!cfg!(target_os = \"android\") || cull_env.is_ok()),"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "let again = self"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "let on = on && !cfg!(target_os = \"android\");"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/hdr.rs"
+ancla = "pub fn output(caps: &wgpu::SurfaceCapabilities) -> Option<Output> {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/hdr.rs"
+ancla = "pub fn offscreen_output() -> Option<Output> {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "self.sync_screen_buffer();"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "static SIZE_OVERRIDE: std::sync::atomic::AtomicU64"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "let (scale_x, scale_y) = touch_scale(&self.android_app);"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/obsidian_perfiles_draw.rs"
+ancla = "let unstretch = self.unstretch_controls();"
+
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/settings_shell.rs"
+ancla = "// obsidian:hook menu-semantico - the track is always drawn, not only while pointed at."
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game/screen_backgrounds.rs"
+ancla = "// obsidian:hook menu-semantico - no menu blur on the phone: it costs a full-screen pass."
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "// obsidian:hook menu-semantico - no menu blur on the phone."
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = 'self.zona_segura_punto(batch, point)'
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'self.zona_segura_ajustar(&mut batch, 0);'
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'self.cursor = self.screen_ui_cursor(&b, self.cursor);'
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game/debug_keys.rs"
+ancla = 'self.zona_segura_ajustar(batch, first_vertex);'
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client/src/game/debug_keys.rs"
+ancla = 'if g.debug_size > 0 {'
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/graphics.rs"
+ancla = "// obsidian:hook shaders-moviles - a phone's GPU reports as integrated"
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "Opt::MenuBlur is hidden on the phone."
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-threads/src/lib.rs"
+ancla = "mod obsidian_nucleos;"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-threads/src/lib.rs"
+ancla = "pub use obsidian_nucleos::{"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-threads/src/lib.rs"
+ancla = "pin_helper();"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "obsidian_threads::pin_big();"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "obsidian_threads::frame_work(started.elapsed());"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game/integrated.rs"
+ancla = "obsidian_threads::pin_big();"
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "obsidian_threads::frame_target("
+[[enganche]]
+modulo = "entrada-fluida"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "private fun holdFrameRate(surface: Surface?) {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn split_terrain() -> bool {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "|| crate::phone::split_terrain())"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "adapter.get_info().backend == wgpu::Backend::Metal || crate::phone::split_terrain(),"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn world_opening() {"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn world_stable() {"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn repair_after_failed_opening(s: &mut Settings) {"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "repair_after_failed_opening(s);"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "if crate::phone::repaired_now() {"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client/src/game/world_session.rs"
+ancla = "obsidian_client::phone::world_opening();"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client/src/game/world_session.rs"
+ancla = "obsidian_client::phone::world_stable();"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "a world that has run 20 s in play is not a failed opening."
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "crates/obsidian-client-render/src/graphics_ui.rs"
+ancla = "crate::phone::repair(s, 2);"
+[[enganche]]
+modulo = "autorreparacion"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "File(ObsidianStorage.gameHome(this), \"repair-notice\")"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn set_shadow_rate(hz: u32) {"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn shadow_begin("
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn shadow_frozen()"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_uniforms.rs"
+ancla = "fn shadow_sky(frame: &Frame)"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_uniforms.rs"
+ancla = "fn shadow_eye(frame: &Frame)"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "if crate::phone::shadow_reusing()"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "crate::phone::shadow_begin(frame.camera"
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "obsidian_client::phone::set_shadow_rate("
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "if let Some(gib) = simulated_ram_gib() {"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn set_ram_limit(mib: u32) {"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn limited_texture_budget(setting: u32) -> u32 {"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "// The RAM limit: the game's own size past 85% of it."
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "crate::phone::set_ram_limit(settings.obsidian.ram_limit);"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "obsidian_client::phone::set_ram_limit("
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client/src/game/resource_load.rs"
+ancla = "obsidian_client::phone::limited_texture_budget("
+[[enganche]]
+modulo = "herramientas"
+archivo = "Cargo.toml"
+ancla = "[profile.obsidian]"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "obsidian_client::phone::no_shader_packs()"
+[[enganche]]
+modulo = "phone-graphics"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn no_shader_packs() -> bool {"
+[[enganche]]
+modulo = "herramientas"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = '"debug.obsidian.env2"'
+[[enganche]]
+modulo = "herramientas"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = 'self.medicion_tick();'
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = 'pub fn report_trim(level: i32) {'
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = 'obsidian_threads::trim_heap();'
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-android/src/back_bridge.rs"
+ancla = 'Java_dev_obsidianreborn_android_NativeBridge_reportTrimMemory('
+[[enganche]]
+modulo = "estabilidad"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = 'NativeBridge.reportTrimMemory(level)'
+[[enganche]]
+modulo = "herramientas"
+archivo = "crates/obsidian-threads/src/lib.rs"
+ancla = "pin_helper, pgo_dump, trim_heap"
+
+# ---------------------------------------------------------------- 2026-11-21 (beta.3)
+[modulo.compat-gpu]
+propios = ["crates/obsidian-client/src/game/obsidian_gpu.rs"]
+
+[modulo.actualizaciones]
+propios = ["android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/updates/AppUpdater.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/updates/ApkUpdateVerifier.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/updates/UpdateInstaller.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/AppUpdateMigration.kt", "crates/obsidian-client/src/game/obsidian_actualizaciones.rs"]
+
+[modulo.entrada-fisica]
+propios = ["crates/obsidian-client/src/game/obsidian_entrada.rs", "third_party/winit/src/platform_impl/android/obsidian_input.rs"]
+
+[modulo.reportes]
+propios = ["crates/obsidian-client/src/game/obsidian_informe.rs", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/ExitWait.kt"]
+
+[modulo.usuarios]
+propios = ["android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/InstallId.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/announcements/UsersClient.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/announcements/PlayerNames.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/announcements/CompatRules.kt", "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/AvisosDialogs.kt", "tools/google-apps-script/obsidian-users.gs", "android-launcher/app/src/main/res/xml/backup_rules.xml", "android-launcher/app/src/main/res/xml/data_extraction_rules.xml", "obsidian/modulos/usuarios.md"]
+
+[modulo.pantalla-carga]
+propios = ["obsidian/modulos/pantalla-carga.md"]
+
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/cull.wgsl"
+ancla = "fn box_triangle_corner(v: u32) -> u32 {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/gpu_occlusion.wgsl"
+ancla = "fn box_triangle_corner(v: u32) -> u32 {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/panorama.wgsl"
+ancla = "fn cube_corner(v: u32) -> u32 {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/terrain.wgsl"
+ancla = "let rows = select(0x6e4ca280u, 0x5d7f91b3u, p.y >= 2u);"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/terrain.wgsl"
+ancla = "let sum = sprite_level(uv + vec2(0.125, 0.375) * pixel, layer, exact)"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/visbuffer.wgsl"
+ancla = "fn rgss_taps(uv: vec2<f32>, layer: u32, pixel: vec2<f32>, level: f32) -> vec4<f32> {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/entity.wgsl"
+ancla = "fn portal_color(i: i32) -> vec3<f32> {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/hud.wgsl"
+ancla = "fn portal_color(i: i32) -> vec3<f32> {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/overlay.rs"
+ancla = "let cases: String = (0..15)"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "let opt_in = name.starts_with(\"oit\")"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "let mut idle_waits = 0u32;"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx.rs"
+ancla = "impl Drop for Renderer {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/surface_setup.rs"
+ancla = "let lost_for_errors = device_lost.clone();"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/hud.rs"
+ancla = "crate::phone::remember_texture_limit(side);"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/hud.rs"
+ancla = "if side == MAX_ATLAS_SIZE && cfg!(target_os = \"android\") {"
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client/src/game/loading_window.rs"
+ancla = "let mut renderer = super::obsidian_gpu::open_renderer(api, |api| pollster::block_on(Renderer::new("
+
+[[enganche]]
+modulo = "actualizaciones"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "dev.obsidianreborn.android.storage.AppUpdateMigration.run(applicationContext)"
+[[enganche]]
+modulo = "actualizaciones"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "resourceBundleCurrent()"
+[[enganche]]
+modulo = "actualizaciones"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/storage/GameInstances.kt"
+ancla = "fun forgetEngineContracts(context: Context): GameInstances {"
+[[enganche]]
+modulo = "actualizaciones"
+archivo = "crates/obsidian-client/src/game/startup_menu.rs"
+ancla = "super::obsidian_actualizaciones::resources_failed(error);"
+[[requiere]]
+modulo = "actualizaciones"
+archivo = "android-launcher/app/src/main/AndroidManifest.xml"
+texto = "android:configChanges=\"orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|uiMode|fontScale|locale|layoutDirection\""
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "pub(crate) mod obsidian_input;"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "match obsidian_input::origin(motion_event) {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "_ if obsidian_input::gamepad_key(key, key.action() == KeyAction::Down) => {},"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "pub fn set_cursor_grab(&self, mode: CursorGrabMode) -> Result<(), error::ExternalError> {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform/android.rs"
+ancla = "pub fn gamepad_state() -> (u32, [f32; 8], u32) {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform/android.rs"
+ancla = "pub fn set_pointer_capture_handler(handler: fn(bool) -> bool) {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "if self.obs_entrada(&event) {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "self.obs_entrada_frame();"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/pad.rs"
+ancla = "return super::super::obsidian_entrada::pad_state();"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "fun setObsidianPointerCapture(on: String) {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "if (pointerCaptureWanted) runCatching { window.decorView.requestPointerCapture() }"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = "obsidian_informe::fotograma();"
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "self.obs_informe_segundo();"
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client-render/src/gfx/surface_setup.rs"
+ancla = "crate::phone::note_adapter("
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "dev.obsidianreborn.android.diagnostics.ExitWait.await(this@MainActivity, activeAttempt.gamePid)"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "let (x, y) = self.obs_raton(x, y);"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = "HudHidePad,"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'Opt::HudHidePad => "obsidian.hud.hide_pad",'
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Opt::MouseAccel => Kind::Slider(s.extras.touch.mouse_accel),"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Opt::MouseProfile => generic(c, Text::literal(s.extras.touch.mouse_profile.name())),"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Opt::MouseAccel | Opt::PadAccel => {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = "Opt::HudHidePad | Opt::HudHideKeys | Opt::MouseProfile | Opt::PadProfile => {"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/pad.rs"
+ancla = "if down && self.obs_rueda_boton(button)? {"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/pad.rs"
+ancla = "Route::Radial => self.obs_rueda_mando(down),"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/pad/guide.rs"
+ancla = '!cfg!(target_os = "android")'
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/controller_ui.rs"
+ancla = 'if cfg!(target_os = "android") {'
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "if !self.touch_playing() || (!self.obs_tactil_visible() && self.obs.rueda.is_none()) {"
+
+[[enganche]]
+modulo = "pantalla-carga"
+archivo = "crates/obsidian-client/src/game/loading_screen.rs"
+ancla = "the first frame is the boot screen, drawn BEFORE the title artwork's"
+[[enganche]]
+modulo = "pantalla-carga"
+archivo = "crates/obsidian-client/src/ui_theme.rs"
+ancla = "the phone shows no console on its loading screen"
+[[enganche]]
+modulo = "pantalla-carga"
+archivo = "crates/obsidian-client/src/ui_theme.rs"
+ancla = "the phone's boot frame is the window's own dark violet"
+
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = '"obsidian.menu.gameplay"'
+[[enganche]]
+modulo = "menu-semantico"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'out.push(option_widget(s, Opt::Fov, cx - 154.0, 29.0, 150.0));'
+
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/lib.rs"
+ancla = 'pub mod obsidian_camara;'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/client_lib.rs"
+ancla = 'obsidian_camara,'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/settings.rs"
+ancla = 'ObsFirstPersonFov,'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::caption(o),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => Kind::Slider(crate::obsidian_camara::slider(o, s)),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => Some(crate::obsidian_camara::steps(o)),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => generic(c, match crate::obsidian_camara::value(o, s) {'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'Opt::ToggleSprint => tr(crate::obsidian_camara::SprintMode::of('
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => crate::obsidian_camara::set_slider(o, s, v),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'Opt::ToggleSprint => crate::obsidian_camara::cycle_sprint(s, back),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client-render/src/options_ui.rs"
+ancla = 'o @ (Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::cycle(o, s, back),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/fov.rs"
+ancla = 'self.obs_fov_option(),'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/fov.rs"
+ancla = 'let base = (self.obs_fov_option() as f32).clamp(1.0, 179.0);'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game.rs"
+ancla = 'if let Some(dir) = self.obs_aim_dir() { return Some((self.eye_position()?, dir)); }'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/remote.rs"
+ancla = 'keys = self.obs_libre_keys(keys);'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/remote.rs"
+ancla = 'keys.sprint = obsidian_client::obsidian_camara::sprint_key('
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'self.obs_libre_entity(&mut entity, partial);'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'let mut obs_view = self.obs_libre_view(partial);'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'obsidian_client::obsidian_camara::align_new_camera('
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'self.obs.camara.view = obs_view;'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'let swinging = self.swing.swinging() || self.obs_libre_acting_model();'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'let (yaw, pitch, head_yaw, torso) = self.obs_libre_model_look();'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'm.head_yaw = head_yaw;'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'target += torso;'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'let diff = wrap(head_yaw - m.body_yaw);'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = 'if self.obs_libre_turn(xo, yo) { return; }'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = 'self.obs_libre_frame();'
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = "pub(super) fn player_model_geometry_at("
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/perspective.rs"
+ancla = "self.first_person_body()"
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/frame_geometry.rs"
+ancla = "return (self.obs_body_hand(), runs);"
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/mobs/anim.rs"
+ancla = "if obsidian_client::obsidian_camara::head_hidden() {"
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/obsidian_mods.rs"
+ancla = "mod obsidian_cuerpo;"
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/touch.rs"
+ancla = "Action::Button(Binding::Key(KeyCode::F6), down) if self.obs_shoulder_button_shown() => {"
+[[enganche]]
+modulo = "camara-carrera"
+archivo = "crates/obsidian-client/src/game/obsidian_perfiles.rs"
+ancla = "self.touch.shoulder_button = self.obs_shoulder_button_shown();"
+
+[[enganche]]
+modulo = "branding"
+archivo = "crates/obsidian-client/src/title.rs"
+ancla = 'let brand = if cfg!(target_os = "android")'
+
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "the launcher does not live while the game runs"
+
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "when the game ends, it brings the launcher"
+
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/SettingsPage.kt"
+ancla = "the switch waits (grey, spinner) until the hidden game is ready"
+
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/obsidian-ui-kit/src/main/kotlin/dev/obsidian/uikit/ObsidianComponents.kt"
+ancla = "ObsidianInput.onFieldFocus(it.isFocused) // obsidian:hook precarga"
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/ContentPage.kt"
+ancla = "the hidden game must leave the window focus to the keyboard."
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/ServersScreen.kt"
+ancla = "the hidden game must leave the window focus to the keyboard."
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = "a text field of the launcher (or of the profile editor) asks the hidden game to leave the window focus."
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "a text field the engine still has open gets it back"
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "does not follow the player to the launcher."
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "static GPU_CAPS"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client-render/src/gfx/surface_setup.rs"
+ancla = "the limits that decide what a GPU can run"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "obsidian_client::phone::note_shader_failure(name, error);"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/obsidian_medicion.rs"
+ancla = "three measured windows a session for the GPU profile"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/Diagnostics.kt"
+ancla = "*gpuProfileFields(game).toTypedArray(),"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/obsidian_informe.rs"
+ancla = "which shader pack is active: hashed once per pack"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/obsidian_gpu.rs"
+ancla = "its Vulkan driver is incomplete\")); // obsidian:hook reportes"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/game/shader_packs.rs"
+ancla = "how long the pack took to build and what the compiler said about it"
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/android.rs"
+ancla = "pub fn external_files_dir()"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/ReportUploader.kt"
+ancla = "the GPU profile as its own key"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/Diagnostics.kt"
+ancla = "`gpuProfile`: the game's whole gpu-profile.json"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/DiagnosticQueueManager.kt"
+ancla = "item-${report.id}.gpu"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/DiagnosticQueueManager.kt"
+ancla = "item-$reportId.gpu"
+
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "third_party/wgpu-hal/src/gles/device.rs"
+ancla = 'let msg = format!("{msg} [GL limits: {}]", unsafe { link_limits(gl) });'
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn pack_compile_threads(cores: usize) -> usize {"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "let threads = crate::phone::pack_compile_threads(threads).min(jobs.len().max(1));"
+
+[[enganche]]
+modulo = "shaders-moviles"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = "if cfg!(target_os = \"android\") && crate::phone::memory_pressure() {"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = 'log::info!("shader pack: compiling {}", job.label());'
+
+[[enganche]]
+modulo = "reportes"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/Diagnostics.kt"
+ancla = 'note = "No se encontró registro de salida de :game en el historial de Android dentro de la ventana de este intento. " +'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = '@Volatile private var startupHold = false'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = 'if (!prewarmed) setObsidianStartupHold(true) // until the engine draws its title (`phone::startup_hold`)'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/telemetry.rs"
+ancla = 'crate::phone::startup_hold(false);'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/telemetry.rs"
+ancla = 'crate::phone::startup_hold(false);'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/telemetry.rs"
+ancla = 'crate::phone::startup_hold(false);'
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/telemetry.rs"
+ancla = 'crate::phone::startup_hold(true);'
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "private var resumeSetupDone = false"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianNativeActivity.kt"
+ancla = "if (activityResumed) resumeSetup()"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = 'log::info!("Obsidian: physical devices reported: keyboard={keyboard} mouse={mouse} gamepad={gamepad}");'
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "obsidian_input::note_key(key);"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform/android.rs"
+ancla = "pub fn physical_keyboard_seen() -> bool {"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform/android.rs"
+ancla = "pub fn mouse_seen() -> bool {"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "crates/obsidian-client/src/game/window_handler.rs"
+ancla = "self.obs_modificadores();"
+
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/flat.rs"
+ancla = "!crate::phone::flat_forbidden()"
+
+[[enganche]]
+modulo = "sin-aviso-anr"
+archivo = "crates/obsidian-client/src/obsidian_prewarm.rs"
+ancla = "if obsidian_client::phone::low_ram_device() {"
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianApplication.kt"
+ancla = 'Thread({ runCatching { InstallId.ensure(this) } }, "obsidian-install-id").start()'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/Diagnostics.kt"
+ancla = '"install_id" to dev.obsidianreborn.android.InstallId.current(context),'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/build.gradle.kts"
+ancla = 'implementation("com.google.android.gms:play-services-auth-blockstore:16.4.0")'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/build.gradle.kts"
+ancla = 'implementation("androidx.fragment:fragment:1.8.7")'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/AndroidManifest.xml"
+ancla = '<application'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/announcements/Anuncios.kt"
+ancla = 'val masBotones: List<Pair<String, String>> = emptyList(),'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/announcements/Anuncios.kt"
+ancla = 'out += UsersClient.notices(context).filter { n -> out.none { it.id == n.id } }'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/AnuncioBanner.kt"
+ancla = 'a.masBotones.forEach { (texto, url) ->'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/diagnostics/DiagnosticQueueManager.kt"
+ancla = 'private const val KEY_CONSENT = "auto_report_consent_v3"'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'stringResource(R.string.consent_dialog_bullet_7), // obsidian:hook usuarios'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'onDeleteMyData: () -> Unit = {}, // obsidian:hook usuarios'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'ObsidianTextButton(onClick = onDeleteMyData) {'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'onDeleteMyData = {'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'AvisoPopup(aviso = avisoPopup, apodo = apodo, onAbrir = onAnuncioAbrir, onCerrar = onAvisoPopupCerrar)'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'AvisosCampana('
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ui/launcher/LauncherScreen.kt"
+ancla = 'var showAvisos by rememberSaveable { mutableStateOf(false) } // obsidian:hook usuarios'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'private fun refrescarAvisos(todos: List<dev.obsidianreborn.android.announcements.Anuncio>) {'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/MainActivity.kt"
+ancla = 'onAvisoPopupCerrar = { siguienteAvisoPopup() },'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/ObsidianApplication.kt"
+ancla = 'Thread({ runCatching { dev.obsidianreborn.android.announcements.CompatRules.refresh(this) } }, "obsidian-compat").start()'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/GamePrewarm.kt"
+ancla = 'if (dev.obsidianreborn.android.announcements.CompatRules.noPrewarm(activity)) return'
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "crates/obsidian-client-render/src/phone.rs"
+ancla = "pub fn compat() -> &'static Compat {"
+
+[[enganche]]
+modulo = "usuarios"
+archivo = "crates/obsidian-client/src/game/obsidian_gpu.rs"
+ancla = "let rule_api = obsidian_client::phone::compat().api_first.as_str();"
+
+[[enganche]]
+modulo = "entrada-fisica"
+archivo = "third_party/winit/src/platform_impl/android/mod.rs"
+ancla = "Keycode::Back | Keycode::Forward if obsidian_input::mouse_side_key(key) => {},"
+
+[[enganche]]
+modulo = "precarga"
+archivo = "android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/GamePrewarm.kt"
+ancla = 'settleLastStart(activity, activity.getSystemService(ActivityManager::class.java)?.runningAppProcesses.orEmpty().any { it.processName.endsWith(":game") })'
+
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client-render/src/model_library.rs"
+ancla = ".filter(|(id, _)| valid_model_id(id))"
+
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "if SECS.fetch_add(1, Relaxed) + 1 == 20 {"
+
+[[enganche]]
+modulo = "estabilidad"
+archivo = "crates/obsidian-client/src/game/phone_perf.rs"
+ancla = "if let Ok(mut at) = LAST.lock()"
+
+[[enganche]]
+modulo = "compat-gpu"
+archivo = "crates/obsidian-client-render/src/gfx/pack_post.rs"
+ancla = ".filter(|_| gpu.vertex_storage)"
+
+[[enganche]]
+modulo = "reportes"
+archivo = "crates/obsidian-client/src/save.rs"
+ancla = 'let probe = world.join(".obsidian-write-test");'

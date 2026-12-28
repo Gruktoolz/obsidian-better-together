@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "generated": "2026-10-24T18:00:00Z",
+  "projects": [
+    {
+      "id": "coords_hud",
+      "kind": "mod",
+      "name": "Coordinates HUD",
+      "summary": "Your coordinates, facing and the time of day in a corner of the screen.",
+      "description": "`/where` puts them in chat, `/coords` hides or shows the panel.",
+      "authors": [
+        "Obsidian"
+      ],
+      "owners": [
+        "ludovic111"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/Gruktoolz/obsidian-better-together/tree/main/crates/obsidian-mod-sdk/examples/coords-hud",
+      "icon": "https://obsidian-rust.github.io/obsidian-mods/icons/coords_hud.png?v=565b7c33f72f",
+      "categories": ["utility"],
+      "key": "RWRhLeF+JWqGymX6oKDbTtuVOmMeqn4nv3+ZGpurRbMe/MevykmSiwGz",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-10-24",
+          "api": "0.1",
+          "side": "client",
+          "capabilities": [
+            "game-read",
+            "hud",
+            "chat"
+          ],
+          "api_level": 0,
+          "game": "26.3",
+          "file": {
+            "name": "coords_hud-0.1.0.hmod",
+            "url": "https://github.com/Gruktoolz/obsidian-better-together-mods/releases/download/coords_hud-0.1.0/coords_hud-0.1.0.hmod",
+            "size": 440,
+            "sha256": "b96ccb078a483f59699c799f27ace861b93eb70c3017a62d9499ccf4985008d2",
+            "signature": "untrusted comment: signature from minisign secret key\nRURhLeF+JWqGyjSdVc1j0oa+o1Dg8DS7ru1tBpedBj2mnVOB3AzlU3rWScUlZaQthGrmb4ZDE9uufjW4qCoWMQsAX1uuIyF76QM=\ntrusted comment: coords_hud 0.1.0\nzj42WZQWotBQmPv/eHK/7iP9ZxsWaf/51W2NmqCfGAP6LTHvkzilTDjCVd2iVZYAEAN3Lg2oRTNTnBkaD5JWDA==\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cozy",
+      "kind": "modpack",
+      "name": "Cozy",
+      "summary": "Coordinates and a calm render distance.",
+      "description": "Coordinates HUD with a calm render distance, played together as one profile.",
+      "authors": [
+        "Obsidian"
+      ],
+      "owners": [
+        "ludovic111"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/Gruktoolz/obsidian-better-together-mods",
+      "icon": "https://obsidian-rust.github.io/obsidian-mods/icons/cozy.png?v=565b7c33f72f",
+      "categories": ["lightweight"],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "published": "2026-10-24",
+          "api": "1",
+          "game": "26.3",
+          "requires": [
+            {
+              "id": "coords_hud",
+              "version": "0.1.0",
+              "sha256": "b96ccb078a483f59699c799f27ace861b93eb70c3017a62d9499ccf4985008d2"
+            }
+          ],
+          "file": {
+            "name": "cozy-1.0.0.hpack",
+            "url": "https://github.com/Gruktoolz/obsidian-better-together-mods/releases/download/cozy-1.0.0/cozy-1.0.0.hpack",
+            "size": 474,
+            "sha256": "5960adf9d106198bb124effe5b5e1e3c714e77478f9a35142838810361fdc30f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glow",
+      "kind": "shader",
+      "name": "Soft Glow",
+      "summary": "A post-processing pass over the world.",
+      "description": "A soft bloom drawn over the world after it renders, in Obsidian's own shader format.",
+      "authors": [
+        "Obsidian"
+      ],
+      "owners": [
+        "ludovic111"
+      ],
+      "license": "MIT",
+      "source": "https://github.com/Gruktoolz/obsidian-better-together-mods",
+      "icon": "https://obsidian-rust.github.io/obsidian-mods/icons/glow.png?v=565b7c33f72f",
+      "categories": ["bloom"],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "published": "2026-10-26",
+          "api": "0.1",
+          "game": "26.3",
+          "file": {
+            "name": "glow-1.0.0.hshader",
+            "url": "https://github.com/Gruktoolz/obsidian-better-together-mods/releases/download/glow-1.0.0/glow-1.0.0.hshader",
+            "size": 691,
+            "sha256": "91960036c1e336c3501efe12a0081d42fa6f077d4a102e1154b7d2027e485a14"
+          }
+        }
+      ]
+    },
+    {
+      "id": "skyblock_start",
+      "kind": "world",
+      "name": "Skyblock start",
+      "summary": "A kind this reader doesn't know yet: kept, not offered.",
+      "license": "CC0-1.0",
+      "source": "https://example.org/skyblock",
+      "future_field": true,
+      "versions": [
+        {
+          "version": "1",
+          "api": "1",
+          "game": "26.3",
+          "file": {
+            "name": "skyblock.hworld",
+            "url": "https://example.org/skyblock.hworld",
+            "size": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ]
+    }
+  ],
+  "revoked": [
+    {
+      "id": "bad_mod",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "reason": "Sent chat messages it didn't declare.",
+      "date": "2026-10-24"
+    }
+  ]
+}

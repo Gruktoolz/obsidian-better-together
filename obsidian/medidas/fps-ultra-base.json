@@ -1,0 +1,37 @@
+{
+  "dispositivo": "SM-X110",
+  "fecha": "2026-11-11",
+  "medidas": {
+    "mundo": "Mundo nuevo",
+    "ajustes": [],
+    "preset": "preset:ultra",
+    "distancia": "renderDistance:24",
+    "segundos_hasta_asentar": 22,
+    "quieto": {
+      "fps_medio": 61.3,
+      "p50_ms": 15.2,
+      "p95_ms": 21.8,
+      "p99_ms": 23.3,
+      "fps_1pct_bajo": 42.9,
+      "pct_dentro_60fps": 72,
+      "frames": 920,
+      "cpu_medio_ms": 4.2,
+      "cpu_p95_ms": 8.0,
+      "gpu_medio_ms": 14.1,
+      "gpu_p95_ms": 14.7
+    },
+    "vuelo": {
+      "fps_medio": 16.4,
+      "p50_ms": 56.0,
+      "p95_ms": 80.1,
+      "p99_ms": 221.8,
+      "fps_1pct_bajo": 4.5,
+      "pct_dentro_60fps": 0,
+      "frames": 493,
+      "cpu_medio_ms": 22.9,
+      "cpu_p95_ms": 48.6,
+      "gpu_medio_ms": 56.6,
+      "gpu_p95_ms": 75.0
+    }
+  }
+}

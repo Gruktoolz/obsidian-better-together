@@ -1,0 +1,27 @@
+{
+  "dispositivo": "2412DPC0AG",
+  "fecha": "2026-12-08",
+  "arranques": 3,
+  "medidas": {
+    "pipelines_compilados_ms": 170,
+    "reuse_fallos": 76,
+    "pantalla_titulo": 1635,
+    "am_start_ms": 528,
+    "traspaso_total": 940,
+    "ui_listo": 649,
+    "traspaso_renderer": 742,
+    "toque_a_pantalla_carga": 1939,
+    "primer_frame_tras_traspaso": 148,
+    "hasta_primer_frame": 4096,
+    "reuse_aciertos": 152,
+    "nucleo_listo": 1678,
+    "recursos_listos": 2266,
+    "proceso_game": 135,
+    "toque_a_titulo": 4398,
+    "renderer_mundo": 3777,
+    "ventana_android": 492,
+    "pantalla_carga": 1635,
+    "anr": false,
+    "crash": false
+  }
+}

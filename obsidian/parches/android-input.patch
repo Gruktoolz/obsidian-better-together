@@ -1,0 +1,101 @@
+diff --git a/crates/obsidian-client/src/game/control.rs b/crates/obsidian-client/src/game/control.rs
+index e2b3179a85f..f77162c45a0 100644
+--- a/crates/obsidian-client/src/game/control.rs
++++ b/crates/obsidian-client/src/game/control.rs
+@@ -1355,3 +1356,4 @@ impl Game<'_> {
+ 
+-    fn control_key_down(&mut self, key: KeyCode, raw: KeyCode) -> Result<()> {
++    // obsidian:hook android-input
++    pub(super) fn control_key_down(&mut self, key: KeyCode, raw: KeyCode) -> Result<()> {
+         self.physical_keys.insert(key);
+diff --git a/crates/obsidian-client/src/game/loading_screen.rs b/crates/obsidian-client/src/game/loading_screen.rs
+index 00d3a90f427..aa7a805ef9a 100644
+--- a/crates/obsidian-client/src/game/loading_screen.rs
++++ b/crates/obsidian-client/src/game/loading_screen.rs
+@@ -397,2 +450,23 @@ pub(super) enum App {
+ impl ApplicationHandler for App {
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, event_loop: &ActiveEventLoop, event: ()) {
++        match self {
++            App::Ready(game) => game.user_event(event_loop, event),
++            // Nothing types during loading: drop what the keyboard queued.
++            App::Loading(_) => drop(obsidian_client::android::take_ime_input()),
++        }
++    }
++    #[cfg(target_os = "android")]
++    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
++        match self {
++            App::Loading(loading) => {
++                loading.touch_pointer.clear();
++                if let Some(renderer) = &mut loading.renderer {
++                    renderer.suspend_surface();
++                }
++            }
++            App::Ready(game) => game.suspended(event_loop),
++        }
++    }
+     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+diff --git a/crates/obsidian-client/src/game/split.rs b/crates/obsidian-client/src/game/split.rs
+index 1ef45bd3a29..3af65d736c0 100644
+--- a/crates/obsidian-client/src/game/split.rs
++++ b/crates/obsidian-client/src/game/split.rs
+@@ -604,2 +604,11 @@ impl<'a> Split<'a> {
+ impl ApplicationHandler for Split<'_> {
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, event_loop: &ActiveEventLoop, event: ()) {
++        self.host.user_event(event_loop, event);
++    }
++    #[cfg(target_os = "android")]
++    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
++        self.host.suspended(event_loop);
++    }
+     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -384,3 +462,42 @@ impl ApplicationHandler for Game<'_> {
+     }
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
++        // Obsidian (game/android_input.rs): Back and the system keyboard.
++        self.android_user_event();
++    }
+     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        #[cfg(target_os = "android")]
++        self.sync_android_ime();
++        #[cfg(target_os = "android")]
++        if self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
++            crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
++            event_loop.set_control_flow(ControlFlow::Wait);
++            return;
++        }
++        // obsidian:hook estabilidad
++        // obsidian:hook precarga - hidden behind the launcher the menu is already drawn: no frames
++        // until Play (the last one stays on the transparent window), only a look at the go.
++        if crate::obsidian_prewarm::hidden() {
++            crate::obsidian_prewarm::mark_ready();
++            crate::obsidian_stall::sleeping();
++            event_loop.set_control_flow(ControlFlow::WaitUntil(
++                std::time::Instant::now() + std::time::Duration::from_millis(100),
++            ));
++            return;
++        }
++        // obsidian:hook precarga
++        if crate::obsidian_prewarm::take_refresh() {
++            self.refresh_launch_options();
++        }
++        #[cfg(target_os = "android")]
++        // obsidian:hook entrada-tactil
++        self.apply_gyroscope(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        crate::obsidian_refresco::mantener(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        // obsidian:hook controles-perfiles
++        self.perfiles_pulso(); // obsidian:hook controles-perfiles
++        // obsidian:hook estabilidad
++        crate::obsidian_stall::beat(); // obsidian:hook estabilidad
+         self.idle(event_loop);

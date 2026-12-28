@@ -1,0 +1,61 @@
+diff --git a/crates/obsidian-client/src/game/packs.rs b/crates/obsidian-client/src/game/packs.rs
+index cc572bd6413..fa6c93466a5 100644
+--- a/crates/obsidian-client/src/game/packs.rs
++++ b/crates/obsidian-client/src/game/packs.rs
+@@ -37,2 +37,6 @@ mod folder;
+ pub fn open_folder(dir: &Path) {
++    // obsidian:hook archivos - Android has no `xdg-open`: the activity opens its file manager.
++    if crate::obsidian_files::open_path(dir) {
++        return;
++    }
+     if let Err(e) = folder::command(dir).and_then(|mut command| command.spawn()) {
+@@ -43,2 +47,6 @@ pub fn open_folder(dir: &Path) {
+ pub fn open_uri(uri: &str) {
++    // obsidian:hook archivos
++    if crate::obsidian_files::open_url(uri) {
++        return;
++    }
+     // URLs need Windows' registered protocol handler, not Explorer's path
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;
+diff --git a/crates/obsidian-client/src/title/world_management.rs b/crates/obsidian-client/src/title/world_management.rs
+index b4dde81c54e..d40418a078e 100644
+--- a/crates/obsidian-client/src/title/world_management.rs
++++ b/crates/obsidian-client/src/title/world_management.rs
+@@ -120,2 +120,6 @@ pub(super) fn open_folder(path: &Path) -> crate::Result<()> {
+     let path = fs::canonicalize(path)?;
++    // obsidian:hook archivos - Android has no `xdg-open`: the activity opens its file manager.
++    if crate::phone::open_path(&path) {
++        return Ok(());
++    }
+     let program = if cfg!(target_os = "windows") {

@@ -1,0 +1,148 @@
+{
+ "version": 1,
+ "nombre": "Bedrock",
+ "estilo": "La disposición de Minecraft Bedrock en el móvil, medida de una captura, sin los botones repetidos.",
+ "controles": [
+  {
+   "id": "cam",
+   "tipo": "camara",
+   "etiqueta": "",
+   "x": 0.55,
+   "y": 0.5,
+   "tam": 0.1,
+   "ancho": 0.62,
+   "alto": 1.0,
+   "opacidad": 0.3,
+   "sensibilidad": 1.0
+  },
+  {
+   "id": "joy",
+   "tipo": "joystick",
+   "etiqueta": "",
+   "x": 0.16,
+   "y": 0.735,
+   "tam": 0.32,
+   "opacidad": 0.6,
+   "zonaMuerta": 0.2,
+   "flotante": false,
+   "correr": true,
+   "correrAuto": false
+  },
+  {
+   "id": "persp",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.42,
+   "y": 0.07,
+   "tam": 0.09,
+   "opacidad": 0.85,
+   "accion": "perspectiva",
+   "modo": "tap",
+   "icono": "ojo"
+  },
+  {
+   "id": "emote",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.4775,
+   "y": 0.07,
+   "tam": 0.09,
+   "opacidad": 0.85,
+   "accion": "emote",
+   "modo": "tap",
+   "icono": "emote"
+  },
+  {
+   "id": "chat",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.535,
+   "y": 0.07,
+   "tam": 0.09,
+   "opacidad": 0.85,
+   "accion": "chat",
+   "modo": "tap"
+  },
+  {
+   "id": "pausa",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.5925,
+   "y": 0.07,
+   "tam": 0.09,
+   "opacidad": 0.85,
+   "accion": "pausa",
+   "modo": "tap"
+  },
+  {
+   "id": "saltar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.93,
+   "y": 0.43,
+   "tam": 0.14,
+   "opacidad": 0.85,
+   "accion": "saltar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "agachar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.93,
+   "y": 0.645,
+   "tam": 0.12,
+   "opacidad": 0.85,
+   "accion": "agachar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "usar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.82,
+   "y": 0.85,
+   "tam": 0.14,
+   "opacidad": 0.85,
+   "accion": "usar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "atacar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.82,
+   "y": 0.62,
+   "tam": 0.14,
+   "opacidad": 0.85,
+   "accion": "atacar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "inv",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.7,
+   "y": 0.955,
+   "tam": 0.075,
+   "opacidad": 0.95,
+   "accion": "inventario",
+   "modo": "tap",
+   "contexto": "juego"
+  },
+  {
+   "id": "hotbar",
+   "tipo": "hotbar",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.5,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95
+  }
+ ]
+}

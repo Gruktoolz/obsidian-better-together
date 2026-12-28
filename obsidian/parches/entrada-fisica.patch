@@ -1,0 +1,604 @@
+diff --git a/crates/obsidian-client-input/src/window.rs b/crates/obsidian-client-input/src/window.rs
+index 4356e55e9ee..89f872f7f5f 100644
+--- a/crates/obsidian-client-input/src/window.rs
++++ b/crates/obsidian-client-input/src/window.rs
+@@ -91,2 +91,11 @@ pub fn throttle_reason(c: FrameContext) -> ThrottleReason {
+ pub fn framerate_limit(option_limit: i32, c: FrameContext) -> i32 {
++    // obsidian:hook entrada-tactil - on a phone only a window that is really out of sight is throttled. Vanilla's inactivity limit
++    // (30 FPS after a minute without input, 10 after ten) and its 60 FPS cap in menus read as an FPS limit that appears out of
++    // nowhere to someone who plays by gyroscope or just looks; the player's own limit (the option) is the only one left.
++    if cfg!(target_os = "android") {
++        return match throttle_reason(c) {
++            ThrottleReason::WindowIconified => 10,
++            _ => option_limit,
++        };
++    }
+     match throttle_reason(c) {
+diff --git a/crates/obsidian-client-render/src/audio.rs b/crates/obsidian-client-render/src/audio.rs
+index f3468ab3a06..a53b4b0145e 100644
+--- a/crates/obsidian-client-render/src/audio.rs
++++ b/crates/obsidian-client-render/src/audio.rs
+@@ -1460,4 +1506,8 @@ impl Audio {
+         // change fills it. Elsewhere it starts with every device listed, as before.
++        // obsidian:hook activity-bridge
++        // obsidian:hook activity-bridge - nor does the phone list them here: it cost about 0.8 s on the
++        // thread that draws, before the first frame. The first look is the background one in
++        // `should_change_device`; the output opened now is the one it is compared to.
+         #[cfg(feature = "audio")]
+-        let devices = if live && cards.is_none() {
++        let devices = if live && cards.is_none() && !cfg!(target_os = "android") {
+             output_devices()
+@@ -1494,3 +1550,9 @@ impl Audio {
+             #[cfg(feature = "audio")]
+-            default_seen: if live { default_output_name() } else { None },
++            default_seen: if cfg!(target_os = "android") {
++                opened_name
++            } else if live {
++                default_output_name()
++            } else {
++                None
++            },
+             #[cfg(feature = "audio")]
+diff --git a/crates/obsidian-client-render/src/controller_ui.rs b/crates/obsidian-client-render/src/controller_ui.rs
+index 261dde4aa22..22de91b923c 100644
+--- a/crates/obsidian-client-render/src/controller_ui.rs
++++ b/crates/obsidian-client-render/src/controller_ui.rs
+@@ -327,3 +327,17 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
+         ),
+-    ]
++    ];
++    // obsidian:hook entrada-fisica - on a phone the pad's opener opens the custom HUD's wheels
++    // (game/obsidian_entrada.rs): Obsidian's own wheel pages would be a second system.
++    if cfg!(target_os = "android") {
++        for (page, groups) in &mut all {
++            if *page == Page::Bindings {
++                groups.retain(|g| g.0 != RADIAL_GROUP);
++            }
++            // Nor Obsidian's gameplay guide: the custom HUD's buttons show the pad's glyphs.
++            for group in groups.iter_mut() {
++                group.1.retain(|setting| !matches!(setting.item, Item::Option(Opt::PadGameplayGuide)));
++            }
++        }
++    }
++    all
+ }
+diff --git a/crates/obsidian-client-render/src/gfx.rs b/crates/obsidian-client-render/src/gfx.rs
+index bb9ebde464e..b8b885656c1 100644
+--- a/crates/obsidian-client-render/src/gfx.rs
++++ b/crates/obsidian-client-render/src/gfx.rs
+@@ -5076,3 +5116,6 @@ impl Renderer {
+             packed_on: packed_wanted(),
+-            cull_on: cull.is_some(),
++            // obsidian:hook shaders-moviles
++            // Off on Android unless OBSIDIAN_GPU_CULL asks for it (it saved no GPU
++            // time on an Adreno 740, and the compute pass is where weak GPUs lose the device).
++            cull_on: cull.is_some() && (!cfg!(target_os = "android") || cull_env.is_ok()),
+             sides_on: true,
+@@ -7130,2 +7222,5 @@ impl Renderer {
+     pub fn set_frame_generation(&mut self, on: bool) {
++        // obsidian:hook shaders-moviles
++        // Not on a phone: FSR 3.1's optical flow and its own present thread crashed testers' phones.
++        let on = on && !cfg!(target_os = "android");
+         if !on {
+diff --git a/crates/obsidian-client-render/src/gfx/hdr.rs b/crates/obsidian-client-render/src/gfx/hdr.rs
+index 6e48c81fd74..c2c556c9291 100644
+--- a/crates/obsidian-client-render/src/gfx/hdr.rs
++++ b/crates/obsidian-client-render/src/gfx/hdr.rs
+@@ -49,3 +49,8 @@ const NAMES: [(Output, &str); 2] = [(Output::Pq, "pq"), (Output::ScRgb, "scrgb")
+ /// `OBSIDIAN_HDR_OUTPUT=pq` or `scrgb` allows only that one.
++// obsidian:hook shaders-moviles
+ pub fn output(caps: &wgpu::SurfaceCapabilities) -> Option<Output> {
++    // obsidian:hook shaders-moviles
++    if cfg!(target_os = "android") {
++        return None;
++    }
+     pick(caps, std::env::var("OBSIDIAN_HDR_OUTPUT").ok().as_deref())
+@@ -61,3 +66,8 @@ fn pick(caps: &wgpu::SurfaceCapabilities, only: Option<&str>) -> Option<Output>
+ /// only the one `OBSIDIAN_HDR_OUTPUT` names, for HDR screenshots without an HDR display.
++// obsidian:hook shaders-moviles
+ pub fn offscreen_output() -> Option<Output> {
++    // obsidian:hook shaders-moviles
++    if cfg!(target_os = "android") {
++        return None;
++    }
+     named(std::env::var("OBSIDIAN_HDR_OUTPUT").ok().as_deref())
+diff --git a/crates/obsidian-client-render/src/graphics.rs b/crates/obsidian-client-render/src/graphics.rs
+index cb10d70b419..c9e7ebafa6a 100644
+--- a/crates/obsidian-client-render/src/graphics.rs
++++ b/crates/obsidian-client-render/src/graphics.rs
+@@ -704,3 +704,8 @@ pub const INTEGRATED_LOD_DISTANCE: u32 = 128;
+ pub fn lod_capped(info: &wgpu::AdapterInfo) -> bool {
+-    info.device_type == wgpu::DeviceType::IntegratedGpu && !info.name.starts_with("Apple")
++    // obsidian:hook shaders-moviles
++    // obsidian:hook shaders-moviles - a phone's GPU reports as integrated: no cap there, the distance is the player's.
++    // (a low-memory phone keeps the cap)
++    (!cfg!(target_os = "android") || crate::phone::low_ram_device())
++        && info.device_type == wgpu::DeviceType::IntegratedGpu
++        && !info.name.starts_with("Apple")
+ }
+diff --git a/crates/obsidian-client-render/src/graphics_ui.rs b/crates/obsidian-client-render/src/graphics_ui.rs
+index 72dd094c91b..e1edcd6788f 100644
+--- a/crates/obsidian-client-render/src/graphics_ui.rs
++++ b/crates/obsidian-client-render/src/graphics_ui.rs
+@@ -1326,2 +1519,53 @@ fn shown(item: Item, s: &Settings) -> bool {
+         Item::Extra(crate::extras::Item::Fullbright) => !s.fullbright_held,
++        // The phone's screen is always full: Obsidian hides the window settings (their values stay).
++        // obsidian:hook menu-semantico
++        Item::Vanilla(Opt::Fullscreen | Opt::ExclusiveFullscreen | Opt::ExclusiveMode) => {
++            !cfg!(target_os = "android")
++        }
++        // No menu blur on the phone (the effect is off): no row.
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - Opt::MenuBlur is hidden on the phone.
++        Item::Vanilla(Opt::MenuBlur) => !cfg!(target_os = "android"),
++        // Automatic on the phone (default on, guarded inside): no menu row, the saved value stays.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(H::CaveCulling | H::CacheSigns) => !cfg!(target_os = "android"),
++        // Phone performance: shown on the phone only (`phone::switches`, `Graphics::world_scale`).
++        Item::Obsidian(
++            // obsidian:hook shaders-moviles
++            H::ShaderAuto | H::ShaderResolution | H::AutoQuality | H::ThermalGuard,
++        ) => cfg!(target_os = "android"),
++        Item::Obsidian(H::LowPower | H::ScreenAspect | H::RamLimit) => cfg!(target_os = "android"),
++        // The size within the ratio chosen: only once a ratio is.
++        Item::Obsidian(H::ScreenResolution) => cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0,
++        // The phone's menu holds what a player can use. The rest the minimal profile sets (the saved
++        // values stay, and the options remain on a computer): the block-entity caches, LOD and BlueMap,
++        // chunk loading, GPU culling, shadow cache, translucent batching and HDR.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(
++            H::CacheShulkerBoxes
++            | H::CacheDecoratedPots
++            | H::CacheBells
++            | H::CacheChests
++            | H::CacheBanners
++            | H::CacheCopperGolemStatues
++            | H::DitherCutoutMips
++            | H::ChunkUpdates
++            | H::UploadBudget
++            | H::Workers
++            | H::GpuCulling
++            | H::EntityCullingPrecheck
++            | H::OpaqueIce
++            | H::ShadowCache
++            | H::TranslucentBatching
++            | H::Hdr
++            | H::HdrSmoothGradients
++            | H::HdrCalibrate,
++        ) => !cfg!(target_os = "android"),
++        // Frame Generation is not offered on a phone (it crashed testers' phones).
++        Item::Obsidian(H::FrameGeneration) => !cfg!(target_os = "android"),
++        // obsidian:hook perfiles-moviles
++        // The device-class button is gone: one minimal profile for every phone.
++        Item::Obsidian(H::RecommendedReset) => false,
++        // No presets on a phone: the minimal profile, and each player turns on what theirs can carry.
++        Item::Obsidian(H::Preset) => !cfg!(target_os = "android"),
+         _ => true,
+diff --git a/crates/obsidian-client-render/src/options_ui.rs b/crates/obsidian-client-render/src/options_ui.rs
+index 5ff0d1781cb..2e970400af8 100644
+--- a/crates/obsidian-client-render/src/options_ui.rs
++++ b/crates/obsidian-client-render/src/options_ui.rs
+@@ -310,3 +312,24 @@ impl Opt {
+             Opt::PadLightbar => "obsidian.options.lightbar",
+-            Opt::PadLookSensitivity => "obsidian.options.look_sensitivity",
++            Opt::PadLookSensitivity => "obsidian.controls.pad.sens",
++            // obsidian:hook entrada-tactil
++            Opt::TouchSens => "obsidian.touch.sens",
++            Opt::TouchSensX => "obsidian.touch.sens_x",
++            Opt::TouchSensY => "obsidian.touch.sens_y",
++            Opt::TouchProfile => "obsidian.touch.profile",
++            Opt::TouchAccel => "obsidian.touch.accel",
++            Opt::Gyro => "obsidian.gyro.enabled",
++            // obsidian:hook camara-carrera
++            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::caption(o),
++            // obsidian:hook entrada-fisica
++            Opt::HudHidePad => "obsidian.hud.hide_pad",
++            Opt::HudHideKeys => "obsidian.hud.hide_keys",
++            Opt::MouseProfile => "obsidian.mouse.profile",
++            Opt::MouseAccel => "obsidian.mouse.accel",
++            Opt::PadProfile => "obsidian.pad.profile",
++            Opt::PadAccel => "obsidian.pad.accel",
++            Opt::GyroMode => "obsidian.gyro.mode",
++            // obsidian:hook controles-perfiles
++            Opt::GyroSens => "obsidian.gyro.sens",
++            Opt::GyroSensX => "obsidian.gyro.sens_x",
++            Opt::GyroSensY => "obsidian.gyro.sens_y",
+             Opt::PadPointerSpeed => "obsidian.options.pointer_speed",
+@@ -401,2 +424,24 @@ impl Opt {
+             Opt::PadLookSensitivity => Kind::Slider(s.controller.look_sensitivity),
++            // obsidian:hook entrada-tactil
++            Opt::TouchSens | Opt::TouchSensX | Opt::TouchSensY | Opt::GyroSens | Opt::GyroSensX
++            | Opt::GyroSensY => {
++                let t = s.extras.touch;
++                let percent = match self {
++                    Opt::TouchSens => t.sens,
++                    Opt::TouchSensX => t.sens_x,
++                    Opt::TouchSensY => t.sens_y,
++                    Opt::GyroSens => t.gyro_sens,
++                    Opt::GyroSensX => t.gyro_sens_x,
++                    _ => t.gyro_sens_y,
++                } * 100.0;
++                Kind::Slider(crate::touch_camera::percent_to_unit(percent))
++            }
++            Opt::TouchAccel => {
++                Kind::Slider(s.extras.touch.accel)
++            }
++            // obsidian:hook camara-carrera
++            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => Kind::Slider(crate::obsidian_camara::slider(o, s)),
++            // obsidian:hook entrada-fisica
++            Opt::MouseAccel => Kind::Slider(s.extras.touch.mouse_accel),
++            Opt::PadAccel => Kind::Slider(s.extras.touch.pad_accel),
+             Opt::PadPointerSpeed => unit(s.controller.pointer_speed, 0.25, 3.0),
+@@ -666,2 +713,48 @@ impl Opt {
+             Opt::PadLookSensitivity => percent(c, 2.0 * s.controller.look_sensitivity),
++            // obsidian:hook entrada-tactil
++            Opt::TouchSens | Opt::TouchSensX | Opt::TouchSensY | Opt::GyroSens | Opt::GyroSensX
++            | Opt::GyroSensY => {
++                let t = s.extras.touch;
++                let value = match self {
++                    Opt::TouchSens => t.sens,
++                    Opt::TouchSensX => t.sens_x,
++                    Opt::TouchSensY => t.sens_y,
++                    Opt::GyroSens => t.gyro_sens,
++                    Opt::GyroSensX => t.gyro_sens_x,
++                    _ => t.gyro_sens_y,
++                };
++                generic(c, Text::literal(format!("{}%", (value * 100.0).round() as i32)))
++            }
++            Opt::TouchAccel => {
++                let t = s.extras.touch;
++                generic(c, Text::literal(format!("{}%", (t.accel * 100.0).round() as i32)))
++            }
++            Opt::GyroMode => generic(
++                c,
++                Text::literal(s.extras.touch.gyro_mode.name()),
++            ),
++            Opt::TouchProfile => generic(
++                c,
++                Text::literal(s.extras.touch.profile.name()),
++            ),
++            // obsidian:hook entrada-fisica
++            Opt::MouseProfile => generic(c, Text::literal(s.extras.touch.mouse_profile.name())),
++            Opt::PadProfile => generic(c, Text::literal(s.extras.touch.pad_profile.name())),
++            Opt::MouseAccel => generic(c, Text::literal(format!("{}%", (s.extras.touch.mouse_accel * 100.0).round() as i32))),
++            Opt::PadAccel => generic(c, Text::literal(format!("{}%", (s.extras.touch.pad_accel * 100.0).round() as i32))),
++            Opt::HudHidePad => generic(c, tr(if s.extras.touch.hide_with_pad { "options.on" } else { "options.off" })),
++            // obsidian:hook camara-carrera
++            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => generic(c, match crate::obsidian_camara::value(o, s) {
++                crate::obsidian_camara::Value::Key(k) => tr(k),
++                crate::obsidian_camara::Value::Degrees(d) => Text::literal(format!("{d}°")),
++            }),
++            Opt::HudHideKeys => generic(c, tr(if s.extras.touch.hide_with_keys { "options.on" } else { "options.off" })),
++            Opt::Gyro => generic(
++                c,
++                tr(if s.extras.touch.gyro {
++                    "options.on"
++                } else {
++                    "options.off"
++                }),
++            ),
+             Opt::PadPointerSpeed => percent(c, s.controller.pointer_speed),
+@@ -954,2 +1044,23 @@ impl Opt {
+             Opt::PadLookSensitivity => s.controller.look_sensitivity = v,
++            // obsidian:hook entrada-tactil
++            Opt::TouchSens => put_touch(s, crate::touch_camera::SENS, v),
++            Opt::TouchSensX => put_touch(s, crate::touch_camera::SENS_X, v),
++            Opt::TouchSensY => put_touch(s, crate::touch_camera::SENS_Y, v),
++            Opt::GyroSens => put_touch(s, crate::touch_camera::GYRO_SENS, v),
++            Opt::GyroSensX => put_touch(s, crate::touch_camera::GYRO_SENS_X, v),
++            Opt::GyroSensY => put_touch(s, crate::touch_camera::GYRO_SENS_Y, v),
++            Opt::TouchAccel => {
++                s.extras
++                    .touch
++                    .parse_line(crate::touch_camera::ACCEL, &((v * 100.0).round() as i32).to_string());
++                crate::touch_camera::sync(&s.extras.touch);
++            }
++            // obsidian:hook camara-carrera
++            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => crate::obsidian_camara::set_slider(o, s, v),
++            // obsidian:hook entrada-fisica
++            Opt::MouseAccel | Opt::PadAccel => {
++                let key = if matches!(self, Opt::MouseAccel) { crate::touch_camera::MOUSE_ACCEL } else { crate::touch_camera::PAD_ACCEL };
++                s.extras.touch.parse_line(key, &((v * 100.0).round() as i32).to_string());
++                crate::touch_camera::sync(&s.extras.touch);
++            }
+             Opt::PadPointerSpeed => s.controller.pointer_speed = step(25.0, 300.0) / 100.0,
+@@ -1004,2 +1115,31 @@ impl Opt {
+         match self {
++            // obsidian:hook entrada-tactil
++            Opt::TouchProfile => {
++                let now = s.extras.touch.profile.index();
++                s.extras.touch.profile =
++                    crate::touch_camera::Profile::from_index((now + if back { 2 } else { 1 }) % 3);
++                crate::touch_camera::sync(&s.extras.touch);
++            }
++            Opt::GyroMode => {
++                let now = s.extras.touch.gyro_mode.index();
++                s.extras.touch.gyro_mode =
++                    crate::touch_camera::GyroMode::from_index((now + if back { 2 } else { 1 }) % 3);
++                crate::touch_camera::sync(&s.extras.touch);
++            }
++            Opt::Gyro => {
++                s.extras.touch.gyro = !s.extras.touch.gyro;
++                crate::touch_camera::sync(&s.extras.touch);
++            }
++            // obsidian:hook entrada-fisica
++            Opt::HudHidePad | Opt::HudHideKeys | Opt::MouseProfile | Opt::PadProfile => {
++                let t = &mut s.extras.touch;
++                let next = |p: crate::touch_camera::Profile| crate::touch_camera::Profile::from_index((p.index() + if back { 2 } else { 1 }) % 3);
++                match self {
++                    Opt::HudHidePad => t.hide_with_pad = !t.hide_with_pad,
++                    Opt::HudHideKeys => t.hide_with_keys = !t.hide_with_keys,
++                    Opt::MouseProfile => t.mouse_profile = next(t.mouse_profile),
++                    _ => t.pad_profile = next(t.pad_profile),
++                }
++                crate::touch_camera::sync(&s.extras.touch);
++            }
+             Opt::GuiScale => {
+diff --git a/crates/obsidian-client-render/src/settings.rs b/crates/obsidian-client-render/src/settings.rs
+index bdd7292287a..0c4156c1d4a 100644
+--- a/crates/obsidian-client-render/src/settings.rs
++++ b/crates/obsidian-client-render/src/settings.rs
+@@ -860,2 +876,27 @@ pub enum Opt {
+     PadLookSensitivity,
++    // obsidian:hook entrada-tactil - touch camera and gyroscope (`touch_camera.rs`, in options.txt)
++    TouchSens,
++    TouchSensX,
++    TouchSensY,
++    TouchProfile,
++    TouchAccel,
++    Gyro,
++    GyroMode,
++    GyroSens,
++    GyroSensX,
++    GyroSensY,
++    // obsidian:hook entrada-fisica
++    HudHidePad,
++    HudHideKeys,
++    MouseProfile,
++    MouseAccel,
++    PadProfile,
++    PadAccel,
++    // obsidian:hook camara-carrera - Obsidian Reborn's camera options (`obsidian_camara.rs`)
++    ObsFirstPersonFov,
++    ObsFov,
++    ObsThirdPersonFov,
++    ObsFirstPersonBody,
++    ObsOverShoulder,
++    ObsShoulderMode,
+     PadPointerSpeed,
+diff --git a/crates/obsidian-client/src/game/hud_room.rs b/crates/obsidian-client/src/game/hud_room.rs
+index f67d982dd8d..b5fbf1d6109 100644
+--- a/crates/obsidian-client/src/game/hud_room.rs
++++ b/crates/obsidian-client/src/game/hud_room.rs
+@@ -86,3 +86,6 @@ impl Game<'_> {
+         self.draw_toasts(batch, hidden);
+-        self.draw_tutorial_toasts(batch, hidden);
++        // obsidian:hook controles-perfiles - on a phone the tutorial's hints ("use the mouse") cover the touch controls.
++        if !cfg!(target_os = "android") {
++            self.draw_tutorial_toasts(batch, hidden);
++        }
+         self.draw_pack_toasts(batch, hidden);
+diff --git a/crates/obsidian-client/src/game/pad.rs b/crates/obsidian-client/src/game/pad.rs
+index bbf44226ee3..c518a6b158d 100644
+--- a/crates/obsidian-client/src/game/pad.rs
++++ b/crates/obsidian-client/src/game/pad.rs
+@@ -205,2 +205,6 @@ mod hardware {
+         pub(super) fn read(&mut self) -> PadState {
++            // obsidian:hook entrada-fisica
++            #[cfg(target_os = "android")]
++            return super::super::obsidian_entrada::pad_state();
++            #[cfg(not(target_os = "android"))]
+             PadState::default()
+@@ -592,2 +596,7 @@ impl Game<'_> {
+         }
++        // obsidian:hook entrada-fisica - a custom HUD wheel the pad holds open takes its presses.
++        #[cfg(target_os = "android")]
++        if down && self.obs_rueda_boton(button)? {
++            return Ok(());
++        }
+         // While the radial menu is open its presses are its own, but for the triggers'.
+@@ -646,2 +655,6 @@ impl Game<'_> {
+         match route {
++            // obsidian:hook entrada-fisica - on a phone the opener opens the custom HUD's wheels.
++            #[cfg(target_os = "android")]
++            Route::Radial => self.obs_rueda_mando(down),
++            #[cfg(not(target_os = "android"))]
+             Route::Radial => {
+diff --git a/crates/obsidian-client/src/game/pad/guide.rs b/crates/obsidian-client/src/game/pad/guide.rs
+index cea3fa13fff..d2dfa8d08cf 100644
+--- a/crates/obsidian-client/src/game/pad/guide.rs
++++ b/crates/obsidian-client/src/game/pad/guide.rs
+@@ -33,3 +33,6 @@ impl Game<'_> {
+         let settings = &self.settings.controller;
+-        settings.enabled
++        // obsidian:hook entrada-fisica - on a phone the custom HUD's buttons carry the pad's glyphs
++        // (game/obsidian_entrada.rs): Obsidian's guide in the corners would be a second way.
++        !cfg!(target_os = "android")
++            && settings.enabled
+             && settings.guide_detail != GuideDetail::Off
+diff --git a/crates/obsidian-client/src/game/pad_menu.rs b/crates/obsidian-client/src/game/pad_menu.rs
+index dd1d57df732..fbda8049f96 100644
+--- a/crates/obsidian-client/src/game/pad_menu.rs
++++ b/crates/obsidian-client/src/game/pad_menu.rs
+@@ -364,2 +368,8 @@ impl Game<'_> {
+     pub(super) fn pad_navigation_mode(&self) -> bool {
++        // obsidian:hook entrada-fisica
++        (self.prompt_open() || !self.pad_pointer_screen()) && !self.pad.menu.free
++    }
++
++    /// A menu focus drives, whether or not the right stick has taken a free cursor on it.
++    fn pad_focus_screen(&self) -> bool {
+         self.prompt_open() || !self.pad_pointer_screen()
+@@ -1034,2 +1060,4 @@ impl Game<'_> {
+         }
++        // obsidian:hook entrada-fisica - the D-pad (or the left stick) steps the focus again.
++        self.pad_leave_free();
+         if self.pad_focus_mode() {
+@@ -1511,2 +1540,13 @@ impl Game<'_> {
+         }
++        // obsidian:hook entrada-fisica - the right stick takes a free cursor on a focus menu.
++        #[cfg(target_os = "android")]
++        if !self.pad.menu.free
++            && !self.pad.menu.keyboard
++            && self.pad.menu.osk.is_none()
++            && self.pad_focus_screen()
++            && gamepad::radial(self.pad.state.right, self.settings.controller.look_deadzone) != [0.0, 0.0]
++        {
++            self.pad.menu.free = true;
++            self.pad.menu.glide = None;
++        }
+         let focus_mode = self.pad_focus_mode();
+@@ -1559,3 +1599,11 @@ impl Game<'_> {
+             }
+-            let (dx, dy) = gamepad::cursor_delta(state.left, move_deadzone, speed);
++            // obsidian:hook entrada-fisica - in a free cursor the right stick drives it too (the stronger of the two).
++            let stick = if self.pad.menu.free
++                && obsidian_client_input::radial::stick_length(state.right) > obsidian_client_input::radial::stick_length(state.left)
++            {
++                state.right
++            } else {
++                state.left
++            };
++            let (dx, dy) = gamepad::cursor_delta(stick, move_deadzone, speed);
+             if dx != 0.0 || dy != 0.0 {
+@@ -1590,2 +1638,5 @@ impl Game<'_> {
+             [0.0, 0.0]
++        } else if self.pad.menu.free {
++            // obsidian:hook entrada-fisica - the right stick is the cursor: the triggers scroll (left up, right down).
++            [0.0, state.triggers[0] - state.triggers[1]]
+         } else {
+@@ -2581,2 +2633,12 @@ impl Game<'_> {
+         self.draw_pad_action_glyphs(batch);
++        // obsidian:hook entrada-fisica - the free cursor (right stick) and the inventory's pointer frame what they are over.
++        if cfg!(target_os = "android") {
++            let under = self.pad_visible_targets().into_iter().find(|t| {
++                let [tx, ty, tw, th] = t.rect;
++                x >= tx && x < tx + tw && y >= ty && y < ty + th
++            });
++            if let Some(target) = under {
++                key_focus::draw_green_frame(&self.gui.atlas, batch, target.rect);
++            }
++        }
+         // A crosshair centred on the point it clicks: inventories, and a
+diff --git a/crates/obsidian-client/src/game/screen_backgrounds.rs b/crates/obsidian-client/src/game/screen_backgrounds.rs
+index 249f740c4af..6c4f9f8cf64 100644
+--- a/crates/obsidian-client/src/game/screen_backgrounds.rs
++++ b/crates/obsidian-client/src/game/screen_backgrounds.rs
+@@ -101,2 +101,7 @@ impl Game<'_> {
+     pub(super) fn menu_blur(&self) -> Option<f32> {
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - no menu blur on the phone: it costs a full-screen pass.
++        if cfg!(target_os = "android") {
++            return None;
++        }
+         let blurred = self.remote_loading()
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -102,2 +102,5 @@ impl Game<'_> {
+             }
++            // obsidian:hook entrada-fisica
++            #[cfg(target_os = "android")]
++            self.obs_modificadores();
+         }
+@@ -233,2 +236,7 @@ impl Game<'_> {
+         }
++        // obsidian:hook entrada-fisica
++        #[cfg(target_os = "android")]
++        self.obs_entrada_frame();
++        // obsidian:hook camara-carrera
++        self.obs_libre_frame();
+         obsidian_client::spans::time("pads", || self.poll_pads(event_loop));
+@@ -336,2 +370,43 @@ impl ApplicationHandler for Game<'_> {
+     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
++        // obsidian:hook entrada-fisica
++        #[cfg(target_os = "android")]
++        if self.obs_entrada(&event) {
++            return;
++        }
++        // Obsidian touch (game/touch.rs): the inventory's own Close and Shift buttons.
++        #[cfg(target_os = "android")]
++        if matches!(
++            &event,
++            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }
++        ) {
++            // obsidian:hook touch
++            if self.android_inventory_shift_button_hit() {
++                self.reset_inventory_clicks();
++                self.android_ui_button_click("shift");
++                self.obs.inventory_shift = !self.obs.inventory_shift;
++                return;
++            }
++            if self.android_inventory_close_button_hit() {
++                self.android_ui_button_click("close");
++                self.close_android_inventory();
++                return;
++            }
++        }
++        #[cfg(target_os = "android")]
++        if self.window.as_ref().is_some_and(|w| w.id() == id) {
++            if let WindowEvent::Touch(touch) = &event {
++                if let Err(error) = self.touch_event(event_loop, id, *touch) {
++                    self.error = Some(error);
++                    event_loop.exit();
++                }
++                return;
++            }
++            if matches!(event, WindowEvent::Focused(false) | WindowEvent::Resized(_)) {
++                self.clear_touch();
++            }
++            if matches!(event, WindowEvent::Focused(true)) {
++                // obsidian:hook controles-perfiles
++                self.perfiles_recargar(); // obsidian:hook controles-perfiles
++            }
++        }
+         let key = if self.window.as_ref().is_some_and(|w| w.id() == id)
+@@ -380,2 +455,5 @@ impl ApplicationHandler for Game<'_> {
+             );
++            // obsidian:hook entrada-fisica
++            #[cfg(target_os = "android")]
++            let (x, y) = self.obs_raton(x, y);
+             self.mouse.on_move(0.0, 0.0, x, y, true, true);
+diff --git a/crates/obsidian-client/src/title.rs b/crates/obsidian-client/src/title.rs
+index f00b8255f00..6d85fbd93ce 100644
+--- a/crates/obsidian-client/src/title.rs
++++ b/crates/obsidian-client/src/title.rs
+@@ -860,3 +860,5 @@ impl Title {
+         self.search.clear();
+-        self.search_focused = true;
++        // obsidian:hook estabilidad - vanilla focuses the search; on a touch screen that opens the
++        // system keyboard over the list and hides Play and Back until the player dismisses it.
++        self.search_focused = !cfg!(target_os = "android");
+         self.scroll.set(crate::ui::Scroll::default());
+@@ -2723,3 +2725,5 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
+                 }
+-                let version = format!("Obsidian {} (Rust)", obsidian_core::VANILLA_VERSION);
++                // obsidian:hook branding
++                let brand = if cfg!(target_os = "android") { "Obsidian" } else { "Obsidian" };
++                let version = format!("{brand} {} (Rust)", obsidian_core::VANILLA_VERSION);
+                 batch.text(atlas, &version, 2.0, h - 10.0, u32::MAX, true);
+diff --git a/crates/obsidian-client/src/ui_theme.rs b/crates/obsidian-client/src/ui_theme.rs
+index 9a694486e16..94ebd214468 100644
+--- a/crates/obsidian-client/src/ui_theme.rs
++++ b/crates/obsidian-client/src/ui_theme.rs
+@@ -653,2 +653,5 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
+     // once the bundle is in) must not leak through.
++    // obsidian:hook pantalla-carga
++    // obsidian:hook pantalla-carga - the phone's boot frame is the window's own dark violet, no wordmark: no loading screen
++    let background = if cfg!(target_os = "android") { 0x0E0A17 } else { 0x000000 };
+     batch.fill(
+@@ -659,6 +662,10 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
+         batch.height,
+-        color::hex(0x000000, 255),
++        color::hex(background, 255),
+     );
+-    wordmark(atlas, batch);
+-    draw_boot_log(atlas, batch, logs);
++    // obsidian:hook pantalla-carga
++    // obsidian:hook pantalla-carga - the phone shows no console on its loading screen
++    if !cfg!(target_os = "android") {
++        wordmark(atlas, batch);
++        draw_boot_log(atlas, batch, logs);
++    }
+ }

@@ -1,0 +1,148 @@
+diff --git a/crates/obsidian-client-render/src/gfx/pack_post.rs b/crates/obsidian-client-render/src/gfx/pack_post.rs
+index 15bad7c8700..c07172955a2 100644
+--- a/crates/obsidian-client-render/src/gfx/pack_post.rs
++++ b/crates/obsidian-client-render/src/gfx/pack_post.rs
+@@ -1469,18 +1501,41 @@ fn compile(
+         .map_or(1, |n| n.get())
+-        .clamp(1, 8)
+-        .min(jobs.len().max(1));
++        .clamp(1, 8);
++    // obsidian:hook shaders-moviles
++    let threads = crate::phone::pack_compile_threads(threads).min(jobs.len().max(1));
+     let next = AtomicUsize::new(0);
+     let refused = std::sync::Mutex::new(None);
++    // A driver compiler walks a big program's expression tree deep: on Mali the game died with a stack fault in these
++    // threads while the biggest programs of a pack compiled. They get a stack of their own, large (address space, not memory).
++    // obsidian:hook compat-gpu
++    const WORKER_STACK: usize = 128 << 20;
++    let work = || {
++        {
++            while !cancel.load(Ordering::Relaxed)
++                && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
++            {
++                // obsidian:hook shaders-moviles
++                if cfg!(target_os = "android") && crate::phone::memory_pressure() {
++                    // Android is about to kill the game for memory: stop here, and tell the pack apart.
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), OUT_OF_MEMORY.to_owned()));
++                    next.store(usize::MAX / 2, Ordering::Relaxed);
++                    break;
++                }
++                // obsidian:hook reportes
++                // A driver that kills the process (Mali's compiler) leaves no error: the last of these lines in the
++                // report is the program it died on.
++                log::info!("shader pack: compiling {}", job.label());
++                if let Err(e) = checked(device, || job.create(device)) {
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), e));
++                }
++            }
++        }
++    };
+     std::thread::scope(|scope| {
+         for _ in 0..threads {
+-            scope.spawn(|| {
+-                while !cancel.load(Ordering::Relaxed)
+-                    && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
+-                {
+-                    if let Err(e) = checked(device, || job.create(device)) {
+-                        let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
+-                        refused.get_or_insert((job.label().to_owned(), e));
+-                    }
+-                }
+-            });
++            // Without the big stack the thread still builds (what it did before).
++            if std::thread::Builder::new().stack_size(WORKER_STACK).spawn_scoped(scope, &work).is_err() {
++                scope.spawn(&work);
++            }
+         }
+diff --git a/crates/obsidian-client-render/src/gfx/surface_setup.rs b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+index f230aba7e67..4753a308fda 100644
+--- a/crates/obsidian-client-render/src/gfx/surface_setup.rs
++++ b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+@@ -190,2 +194,24 @@ pub(super) async fn open_adapter(
+     };
++    // obsidian:hook reportes - the reports name the backend and GPU the game runs on.
++    crate::phone::note_adapter(&format!("{:?}", info.backend), &info.name, driver.trim());
++    // obsidian:hook reportes - the limits that decide what a GPU can run (texture size, bindings, storage, workgroups).
++    {
++        let l = device.limits();
++        crate::phone::note_gpu_caps(serde_json::json!({
++            "device_type": format!("{:?}", info.device_type),
++            "vendor_id": info.vendor,
++            "device_id": info.device,
++            "tex_astc": device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_ASTC),
++            "tex_etc2": device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_ETC2),
++            "tex_bc": device.features().contains(wgpu::Features::TEXTURE_COMPRESSION_BC),
++            "max_texture_2d": l.max_texture_dimension_2d,
++            "max_bind_groups": l.max_bind_groups,
++            "max_storage_buffer_mb": l.max_storage_buffer_binding_size / (1024 * 1024),
++            "max_buffer_mb": l.max_buffer_size / (1024 * 1024),
++            "max_sampled_textures": l.max_sampled_textures_per_shader_stage,
++            "max_storage_textures": l.max_storage_textures_per_shader_stage,
++            "max_workgroup_invocations": l.max_compute_invocations_per_workgroup,
++            "features": format!("{:?}", device.features()),
++        }));
++    }
+     let device_lost = Arc::new(std::sync::atomic::AtomicBool::new(false));
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -11456,2 +11516,5 @@ impl Game<'_> {
+                         self.fps_frames += 1;
++                        // obsidian:hook reportes
++                        #[cfg(target_os = "android")]
++                        obsidian_informe::fotograma();
+                         obsidian_client::crash::debug_crash_tick();
+diff --git a/crates/obsidian-client/src/game/shader_packs.rs b/crates/obsidian-client/src/game/shader_packs.rs
+index 0fc28051e31..087e3335b0b 100644
+--- a/crates/obsidian-client/src/game/shader_packs.rs
++++ b/crates/obsidian-client/src/game/shader_packs.rs
+@@ -266,2 +320,10 @@ impl Game<'_> {
+                     remember(&path, fingerprint(&path), Some(Api::V0_1));
++                    // obsidian:hook reportes
++                    // obsidian:hook reportes - how long the pack took to build and what the compiler said about it.
++                    let (translate_ms, compile_ms, stages) = obsidian_shaders::translate_stats();
++                    obsidian_client::phone::note_shader_build(serde_json::json!({
++                        "pack": name, "programs": programs.len(), "ms": started.elapsed().as_millis() as u64,
++                        "translate_ms": translate_ms, "compile_ms": compile_ms, "stages": stages,
++                        "notes": notes.iter().take(40).map(|n| n.chars().take(500).collect::<String>()).collect::<Vec<_>>(),
++                    }));
+                     for note in notes {
+@@ -280,2 +342,7 @@ impl Game<'_> {
+                 Err(refused) => {
++                    obsidian_client::phone::note_shader_build(serde_json::json!({
++                        "pack": name, "failed": refused.reason.chars().take(2000).collect::<String>(),
++                        "ms": started.elapsed().as_millis() as u64,
++                        "notes": refused.notes.iter().take(40).map(|n| n.chars().take(500).collect::<String>()).collect::<Vec<_>>(),
++                    })); // obsidian:hook reportes
+                     for note in refused.notes {
+@@ -564,2 +639,4 @@ impl Game<'_> {
+         log::error!("shader pack {name}: turned off: {error}");
++        // obsidian:hook reportes
++        obsidian_client::phone::note_shader_failure(name, error); // obsidian:hook reportes
+         self.pack_ids = None;
+diff --git a/crates/obsidian-client/src/save.rs b/crates/obsidian-client/src/save.rs
+index 46906346c72..9733632923a 100644
+--- a/crates/obsidian-client/src/save.rs
++++ b/crates/obsidian-client/src/save.rs
+@@ -223,2 +233,18 @@ pub fn upgrade_older_world_with(
+     }
++    // obsidian:hook reportes
++    // An old world copied in from outside the game's folder can be read-only: say so, instead of dying half way
++    // through the upgrade with a bare "Permission denied" (5 reports of beta.4 on one phone).
++    let probe = world.join(".obsidian-write-test");
++    match std::fs::write(&probe, b"") {
++        Ok(()) => {
++            let _ = std::fs::remove_file(&probe);
++        }
++        Err(e) => {
++            return Err(format!(
++                "this world is saved with an older version and needs upgrading, but its folder cannot be written ({e}); \
++                 copy the world into the game's saves folder and open it from there"
++            )
++            .into());
++        }
++    }
+     obsidian_world::datafix::files::upgrade_world_with(world, progress)

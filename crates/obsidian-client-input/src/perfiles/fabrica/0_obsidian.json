@@ -1,0 +1,355 @@
+{
+ "version": 1,
+ "nombre": "Obsidian",
+ "estilo": "El HUD de Obsidian (por defecto), con la distribución de PUBG Mobile: pulgar derecho en arco, disparo a ambos lados, mochila abajo a la izquierda y tres ruedas avanzadas.",
+ "controles": [
+  {
+   "id": "cam",
+   "tipo": "camara",
+   "etiqueta": "",
+   "x": 0.55,
+   "y": 0.5,
+   "tam": 0.1,
+   "ancho": 0.62,
+   "alto": 1.0,
+   "opacidad": 0.3,
+   "sensibilidad": 1.0
+  },
+  {
+   "id": "joy",
+   "tipo": "joystick",
+   "etiqueta": "",
+   "x": 0.1745,
+   "y": 0.7022,
+   "tam": 0.27,
+   "opacidad": 0.95,
+   "zonaMuerta": 0.2,
+   "flotante": false,
+   "correr": true,
+   "correrAuto": true
+  },
+  {
+   "id": "correr",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.1735,
+   "y": 0.1889,
+   "tam": 0.12,
+   "opacidad": 0.95,
+   "accion": "correr",
+   "modo": "toggle"
+  },
+  {
+   "id": "persp",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.9325,
+   "y": 0.52,
+   "tam": 0.105,
+   "opacidad": 0.95,
+   "accion": "perspectiva",
+   "modo": "tap"
+  },
+  {
+   "id": "chat",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.9325,
+   "y": 0.3633,
+   "tam": 0.09,
+   "opacidad": 0.95,
+   "accion": "chat",
+   "modo": "tap"
+  },
+  {
+   "id": "pausa",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.87,
+   "y": 0.0722,
+   "tam": 0.085,
+   "opacidad": 0.95,
+   "accion": "pausa",
+   "modo": "tap"
+  },
+  {
+   "id": "atacar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.845,
+   "y": 0.7467,
+   "tam": 0.18,
+   "opacidad": 0.95,
+   "accion": "atacar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "usar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.7475,
+   "y": 0.8167,
+   "tam": 0.13,
+   "opacidad": 0.95,
+   "accion": "usar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "saltar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.928,
+   "y": 0.6889,
+   "tam": 0.125,
+   "opacidad": 0.95,
+   "accion": "saltar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "agachar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.84,
+   "y": 0.9278,
+   "tam": 0.105,
+   "opacidad": 0.95,
+   "accion": "agachar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "inv",
+   "tipo": "boton",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.0915,
+   "y": 0.9111,
+   "tam": 0.09,
+   "opacidad": 0.8,
+   "accion": "inventario",
+   "modo": "tap"
+  },
+  {
+   "id": "atajos",
+   "tipo": "deslizar",
+   "contexto": "juego",
+   "etiqueta": "Atajos",
+   "x": 0.774,
+   "y": 0.9489,
+   "tam": 0.095,
+   "opacidad": 0.8,
+   "accion": "usar_mano2",
+   "modo": "tap",
+   "dirs": {
+    "arriba": "soltar",
+    "abajo": "perspectiva",
+    "izq": "ocultar_hud",
+    "der": "emote"
+   }
+  },
+  {
+   "id": "hotbar",
+   "tipo": "hotbar",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.5,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95
+  },
+  {
+   "id": "mano2",
+   "tipo": "item",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.3045,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95,
+   "accion": "usar_mano2",
+   "modo": "tap"
+  },
+  {
+   "id": "atacar2",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.089,
+   "y": 0.5111,
+   "tam": 0.15,
+   "opacidad": 0.75,
+   "accion": "atacar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "emote",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.775,
+   "y": 0.1756,
+   "tam": 0.085,
+   "opacidad": 0.8,
+   "accion": "emote",
+   "modo": "tap"
+  },
+  {
+   "id": "herr",
+   "tipo": "radial",
+   "etiqueta": "Herramientas",
+   "x": 0.9025,
+   "y": 0.9278,
+   "tam": 0.105,
+   "opacidad": 0.75,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "Comando",
+     "accion": "comando"
+    },
+    {
+     "etiqueta": "Teclado",
+     "accion": "teclado_telefono"
+    },
+    {
+     "etiqueta": "Foto",
+     "accion": "tecla:f2"
+    },
+    {
+     "etiqueta": "Sin HUD",
+     "accion": "ocultar_hud"
+    },
+    {
+     "etiqueta": "Emote",
+     "accion": "emote"
+    },
+    {
+     "etiqueta": "Cámara",
+     "accion": "perspectiva"
+    },
+    {
+     "etiqueta": "Soltar",
+     "accion": "soltar"
+    },
+    {
+     "etiqueta": "Mano 2",
+     "accion": "usar_mano2"
+    }
+   ]
+  },
+  {
+   "id": "mundo",
+   "tipo": "radial",
+   "etiqueta": "Mundo",
+   "x": 0.8035,
+   "y": 0.3633,
+   "tam": 0.1,
+   "opacidad": 0.75,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "Mapa",
+     "accion": "tecla:m"
+    },
+    {
+     "etiqueta": "F3",
+     "accion": "f3"
+    },
+    {
+     "etiqueta": "Zoom",
+     "accion": "tecla:c"
+    },
+    {
+     "etiqueta": "Captura",
+     "accion": "tecla:f2"
+    },
+    {
+     "etiqueta": "Chat",
+     "accion": "chat"
+    },
+    {
+     "etiqueta": "Jugadores",
+     "accion": "tecla:tab"
+    }
+   ]
+  },
+  {
+   "id": "msgs",
+   "tipo": "radial",
+   "etiqueta": "Mensajes",
+   "x": 0.09,
+   "y": 0.28,
+   "tam": 0.1,
+   "opacidad": 0.75,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "Ayuda",
+     "accion": "msg:¡Ayuda!"
+    },
+    {
+     "etiqueta": "Aquí",
+     "accion": "msg:¡Vengan aquí!"
+    },
+    {
+     "etiqueta": "Gracias",
+     "accion": "msg:Gracias"
+    },
+    {
+     "etiqueta": "Voy",
+     "accion": "msg:Voy para allá"
+    }
+   ]
+  },
+  {
+   "id": "barra",
+   "tipo": "radial",
+   "etiqueta": "Barra",
+   "x": 0.665,
+   "y": 0.585,
+   "tam": 0.115,
+   "opacidad": 0.75,
+   "vinculada": true,
+   "sectores": [
+    {
+     "etiqueta": "",
+     "accion": "hotbar_1"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_2"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_3"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_4"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_5"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_6"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_7"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_8"
+    },
+    {
+     "etiqueta": "",
+     "accion": "hotbar_9"
+    }
+   ]
+  }
+ ]
+}

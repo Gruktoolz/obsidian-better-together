@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.Obsidian" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Sólo el launcher: la ventana nace con el fondo de la entrada (sin destello gris). -->
+    <style name="Theme.Obsidian.Launcher" parent="Theme.Obsidian">
+        <item name="android:windowBackground">@color/launcher_intro_background</item>
+    </style>
+
+    <!-- Obsidian (precarga): la ventana del juego es translúcida y sin fondo: oculta, deja ver el
+         launcher debajo; si algo falla se ve el launcher, nunca negro. -->
+    <!-- obsidian:hook precarga -->
+    <!-- obsidian:hook controles-perfiles - the controls editor: translucent, so over the game the real game shows behind it. -->
+    <style name="Theme.Obsidian.Controles" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    # obsidian:hook precarga
+    <style name="Theme.Obsidian.Game" parent="Theme.Obsidian">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>

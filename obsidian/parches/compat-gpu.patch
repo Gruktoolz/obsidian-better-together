@@ -1,0 +1,532 @@
+diff --git a/crates/obsidian-client-render/src/entity.wgsl b/crates/obsidian-client-render/src/entity.wgsl
+index 68770d7dfff..bfb667ea9c9 100644
+--- a/crates/obsidian-client-render/src/entity.wgsl
++++ b/crates/obsidian-client-render/src/entity.wgsl
+@@ -206,20 +206,27 @@ struct CloudInfo {
+ // rendertype_end_portal.fsh: the layer colours.
+-const PORTAL_COLORS = array<vec3<f32>, 16>(
+-    vec3(0.022087, 0.098399, 0.110818),
+-    vec3(0.011892, 0.095924, 0.089485),
+-    vec3(0.027636, 0.101689, 0.100326),
+-    vec3(0.046564, 0.109883, 0.114838),
+-    vec3(0.064901, 0.117696, 0.097189),
+-    vec3(0.063761, 0.086895, 0.123646),
+-    vec3(0.084817, 0.111994, 0.166380),
+-    vec3(0.097489, 0.154120, 0.091064),
+-    vec3(0.106152, 0.131144, 0.195191),
+-    vec3(0.097721, 0.110188, 0.187229),
+-    vec3(0.133516, 0.138278, 0.148582),
+-    vec3(0.070006, 0.243332, 0.235792),
+-    vec3(0.196766, 0.142899, 0.214696),
+-    vec3(0.047281, 0.315338, 0.321970),
+-    vec3(0.204675, 0.390010, 0.302066),
+-    vec3(0.080955, 0.314821, 0.661491),
+-);
++// Read through a switch, not a constant array indexed by the layer: Adreno's Vulkan
++// compiler fails to link a shader that indexes a constant array at run time.
++// obsidian:hook compat-gpu
++fn portal_color(i: i32) -> vec3<f32> {
++    var c: vec3<f32>;
++    switch i {
++        case 0: { c = vec3(0.022087, 0.098399, 0.110818); }
++        case 1: { c = vec3(0.011892, 0.095924, 0.089485); }
++        case 2: { c = vec3(0.027636, 0.101689, 0.100326); }
++        case 3: { c = vec3(0.046564, 0.109883, 0.114838); }
++        case 4: { c = vec3(0.064901, 0.117696, 0.097189); }
++        case 5: { c = vec3(0.063761, 0.086895, 0.123646); }
++        case 6: { c = vec3(0.084817, 0.111994, 0.166380); }
++        case 7: { c = vec3(0.097489, 0.154120, 0.091064); }
++        case 8: { c = vec3(0.106152, 0.131144, 0.195191); }
++        case 9: { c = vec3(0.097721, 0.110188, 0.187229); }
++        case 10: { c = vec3(0.133516, 0.138278, 0.148582); }
++        case 11: { c = vec3(0.070006, 0.243332, 0.235792); }
++        case 12: { c = vec3(0.196766, 0.142899, 0.214696); }
++        case 13: { c = vec3(0.047281, 0.315338, 0.321970); }
++        case 14: { c = vec3(0.204675, 0.390010, 0.302066); }
++        default: { c = vec3(0.080955, 0.314821, 0.661491); }
++    }
++    return c;
++}
+ // textureProj on a repeating texture that lives in the atlas at `rect`.
+diff --git a/crates/obsidian-client-render/src/gfx.rs b/crates/obsidian-client-render/src/gfx.rs
+index bb9ebde464e..b8b885656c1 100644
+--- a/crates/obsidian-client-render/src/gfx.rs
++++ b/crates/obsidian-client-render/src/gfx.rs
+@@ -2600,2 +2621,13 @@ fn on_off(on: bool) -> &'static str {
+ }
++// obsidian:hook compat-gpu
++impl Drop for Renderer {
++    /// A frame still on the submit thread (or frame generation's present thread) holds the
++    /// swapchain's acquire semaphore, and the surface field drops before the queue's own wait:
++    /// wgpu-hal then panics "Trying to destroy a SwapchainAcquireSemaphore that is still in use"
++    /// (the graphics-device-loss rebuild of a Samsung A26 in the 0.7.0 beta reports).
++    fn drop(&mut self) {
++        self.frame_gen.stop();
++        self.queue.wait();
++    }
++}
+ impl Renderer {
+@@ -6972,8 +7051,21 @@ impl Renderer {
+     ) -> std::result::Result<(), String> {
+-        let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
+-        let memory = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+-        surface.configure(device, config);
+-        let memory = pollster::block_on(memory.pop());
+-        if let Some(e) = memory.or(pollster::block_on(validation.pop())) {
+-            return Err(e.to_string());
++        // obsidian:hook compat-gpu
++        let mut idle_waits = 0u32;
++        loop {
++            let validation = device.push_error_scope(wgpu::ErrorFilter::Validation);
++            let memory = device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
++            surface.configure(device, config);
++            let memory = pollster::block_on(memory.pop());
++            let Some(e) = memory.or(pollster::block_on(validation.pop())) else {
++                break;
++            };
++            // wgpu waits for the GPU to go idle and fails the configuration when another thread
++            // (an upload, the submit thread) put work in the queue meanwhile: a race, not a broken
++            // surface. Every start of an OPPO PowerVR phone died of it (beta 0.7.0 reports); the
++            // next try finds the queue empty.
++            idle_waits += 1;
++            if idle_waits >= 5 || !e.to_string().contains("come idle") {
++                return Err(e.to_string());
++            }
++            std::thread::sleep(std::time::Duration::from_millis(25 * u64::from(idle_waits)));
+         }
+@@ -7390,2 +7485,4 @@ impl Renderer {
+             .name("Shader pack".into())
++            // obsidian:hook compat-gpu - the pack's translation and its pipelines (see `WORKER_STACK` in pack_post.rs).
++            .stack_size(128 << 20)
+             .spawn(move || crate::crash::contain(build));
+@@ -14114,2 +14328,36 @@ mod tests {
+                 }
++                // Qualcomm's Adreno Vulkan compiler (Adreno 720/740) fails to link a shader that
++                // indexes a constant, `let` or function array at run time (naga makes it a
++                // private array), and wgpu reports the failed pipeline as a lost device: the game
++                // never starts. Tables are read through a switch or written out instead.
++                // Improved transparency and frame generation are opt-in and keep theirs.
++                let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
++                // obsidian:hook compat-gpu
++                let opt_in = name.starts_with("oit")
++                    || path.components().any(|c| c.as_os_str() == "frame_gen");
++                if !opt_in {
++                    for (handle, expression) in function.expressions.iter() {
++                        let naga::Expression::Access { base, .. } = *expression else {
++                            continue;
++                        };
++                        let private = match *function_info[base].ty.inner_with(&module.types) {
++                            naga::TypeInner::Array { .. } => true,
++                            naga::TypeInner::Pointer { base, space } => {
++                                matches!(module.types[base].inner, naga::TypeInner::Array { .. })
++                                    && matches!(
++                                        space,
++                                        naga::AddressSpace::Function | naga::AddressSpace::Private
++                                    )
++                            }
++                            _ => false,
++                        };
++                        assert!(
++                            !private,
++                            "{} {:?}: an array indexed at run time ({handle:?}) breaks Adreno; \
++                             use a switch or write the taps out",
++                            path.display(),
++                            function.name
++                        );
++                    }
++                }
+             }
+diff --git a/crates/obsidian-client-render/src/gfx/cull.wgsl b/crates/obsidian-client-render/src/gfx/cull.wgsl
+index 0788016fda3..7692a3ebaee 100644
+--- a/crates/obsidian-client-render/src/gfx/cull.wgsl
++++ b/crates/obsidian-client-render/src/gfx/cull.wgsl
+@@ -36,7 +36,18 @@ struct Test {
+ // The corners (bit 0: x, bit 1: y, bit 2: z) of the box's 12 triangles,
+-// counter-clockwise seen from outside.
+-const CORNERS = array<u32, 36>(
+-    0u, 6u, 2u, 0u, 4u, 6u, 1u, 3u, 7u, 1u, 7u, 5u, 0u, 1u, 5u, 0u, 5u, 4u,
+-    2u, 7u, 3u, 2u, 6u, 7u, 0u, 3u, 1u, 0u, 2u, 3u, 4u, 5u, 7u, 4u, 7u, 6u,
+-);
++// counter-clockwise seen from outside: 0 6 2, 0 4 6, 1 3 7, 1 7 5, 0 1 5, 0 5 4,
++// 2 7 3, 2 6 7, 0 3 1, 0 2 3, 4 5 7, 4 7 6.
++// Packed four bits each, eight a word, read through a switch: a constant array indexed by the
++// vertex would be a private array, which Adreno's Vulkan compiler (build 0676.41) fails to link.
++// obsidian:hook compat-gpu
++fn box_triangle_corner(v: u32) -> u32 {
++    var word: u32;
++    switch v / 8u {
++        case 0u: { word = 0x31640260u; }
++        case 1u: { word = 0x05105717u; }
++        case 2u: { word = 0x76237245u; }
++        case 3u: { word = 0x54320130u; }
++        default: { word = 0x00006747u; }
++    }
++    return (word >> (v % 8u * 4u)) & 0xfu;
++}
+ 
+diff --git a/crates/obsidian-client-render/src/gfx/flat.rs b/crates/obsidian-client-render/src/gfx/flat.rs
+index 0f97dfb3766..152d9f7c80e 100644
+--- a/crates/obsidian-client-render/src/gfx/flat.rs
++++ b/crates/obsidian-client-render/src/gfx/flat.rs
+@@ -181,3 +181,6 @@ pub const MIN_SECTIONS: usize = 1600;
+ pub fn wanted(adapter: &wgpu::Adapter, device: &wgpu::Device) -> bool {
+-    std::env::var("OBSIDIAN_FLAT_DRAWS").as_deref() != Ok("0") && supported(adapter, device)
++    // obsidian:hook compat-gpu
++    !crate::phone::flat_forbidden()
++        && std::env::var("OBSIDIAN_FLAT_DRAWS").as_deref() != Ok("0")
++        && supported(adapter, device)
+ }
+diff --git a/crates/obsidian-client-render/src/gfx/gpu_occlusion.wgsl b/crates/obsidian-client-render/src/gfx/gpu_occlusion.wgsl
+index 2cc195c75fc..33c9f7b67b7 100644
+--- a/crates/obsidian-client-render/src/gfx/gpu_occlusion.wgsl
++++ b/crates/obsidian-client-render/src/gfx/gpu_occlusion.wgsl
+@@ -11,7 +11,17 @@
+ // The corners (bit 0: x, bit 1: y, bit 2: z) of the box's 12 triangles,
+-// counter-clockwise seen from outside (cull.wgsl's).
+-const CORNERS = array<u32, 36>(
+-    0u, 6u, 2u, 0u, 4u, 6u, 1u, 3u, 7u, 1u, 7u, 5u, 0u, 1u, 5u, 0u, 5u, 4u,
+-    2u, 7u, 3u, 2u, 6u, 7u, 0u, 3u, 1u, 0u, 2u, 3u, 4u, 5u, 7u, 4u, 7u, 6u,
+-);
++// counter-clockwise seen from outside (cull.wgsl's `box_triangle_corner`).
++// Packed four bits each, eight a word, read through a switch: a constant array indexed by the
++// vertex would be a private array, which Adreno's Vulkan compiler (build 0676.41) fails to link.
++// obsidian:hook compat-gpu
++fn box_triangle_corner(v: u32) -> u32 {
++    var word: u32;
++    switch v / 8u {
++        case 0u: { word = 0x31640260u; }
++        case 1u: { word = 0x05105717u; }
++        case 2u: { word = 0x76237245u; }
++        case 3u: { word = 0x54320130u; }
++        default: { word = 0x00006747u; }
++    }
++    return (word >> (v % 8u * 4u)) & 0xfu;
++}
+ 
+diff --git a/crates/obsidian-client-render/src/gfx/pack_post.rs b/crates/obsidian-client-render/src/gfx/pack_post.rs
+index 15bad7c8700..c07172955a2 100644
+--- a/crates/obsidian-client-render/src/gfx/pack_post.rs
++++ b/crates/obsidian-client-render/src/gfx/pack_post.rs
+@@ -1396,2 +1396,10 @@ impl Job {
+     fn create(&self, device: &wgpu::Device) {
++        // The program the driver is compiling stays noted until it is done: if the compiler kills the game, the
++        // next start says which one it was (`phone::compiling`).
++        // obsidian:hook compat-gpu
++        let _compiling = crate::phone::compiling(self.label());
++        // A program that crashed the compiler before is built without the driver's optimizations (they build one
++        // at a time once a pack has crashed it, so nothing else is made meanwhile).
++        // obsidian:hook compat-gpu
++        let _unoptimized = Unoptimized::for_program(self.label());
+         match self {
+@@ -1469,18 +1501,41 @@ fn compile(
+         .map_or(1, |n| n.get())
+-        .clamp(1, 8)
+-        .min(jobs.len().max(1));
++        .clamp(1, 8);
++    // obsidian:hook shaders-moviles
++    let threads = crate::phone::pack_compile_threads(threads).min(jobs.len().max(1));
+     let next = AtomicUsize::new(0);
+     let refused = std::sync::Mutex::new(None);
++    // A driver compiler walks a big program's expression tree deep: on Mali the game died with a stack fault in these
++    // threads while the biggest programs of a pack compiled. They get a stack of their own, large (address space, not memory).
++    // obsidian:hook compat-gpu
++    const WORKER_STACK: usize = 128 << 20;
++    let work = || {
++        {
++            while !cancel.load(Ordering::Relaxed)
++                && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
++            {
++                // obsidian:hook shaders-moviles
++                if cfg!(target_os = "android") && crate::phone::memory_pressure() {
++                    // Android is about to kill the game for memory: stop here, and tell the pack apart.
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), OUT_OF_MEMORY.to_owned()));
++                    next.store(usize::MAX / 2, Ordering::Relaxed);
++                    break;
++                }
++                // obsidian:hook reportes
++                // A driver that kills the process (Mali's compiler) leaves no error: the last of these lines in the
++                // report is the program it died on.
++                log::info!("shader pack: compiling {}", job.label());
++                if let Err(e) = checked(device, || job.create(device)) {
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), e));
++                }
++            }
++        }
++    };
+     std::thread::scope(|scope| {
+         for _ in 0..threads {
+-            scope.spawn(|| {
+-                while !cancel.load(Ordering::Relaxed)
+-                    && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
+-                {
+-                    if let Err(e) = checked(device, || job.create(device)) {
+-                        let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
+-                        refused.get_or_insert((job.label().to_owned(), e));
+-                    }
+-                }
+-            });
++            // Without the big stack the thread still builds (what it did before).
++            if std::thread::Builder::new().stack_size(WORKER_STACK).spawn_scoped(scope, &work).is_err() {
++                scope.spawn(&work);
++            }
+         }
+@@ -2785,5 +2847,12 @@ impl PackPost {
+         let shadow_programs = [post.shadow_entities, post.shadow_block];
++        // The entity vertex table is storage read by a vertex stage: OpenGL ES on a Mali-G57 lacks it, and wgpu's
++        // answer to the layout was a panic that turned the whole pack off (7 reports of beta.4). Without it the
++        // entities keep Obsidian's own draw and the rest of the pack stays on.
++        // obsidian:hook compat-gpu
+         let entity_vertices = (programs.iter().chain(&shadow_programs))
+             .any(Option::is_some)
+-            .then(|| PackEntities::new(device, &draws.layout));
++            .then_some(())
++            // obsidian:hook compat-gpu
++            .filter(|_| gpu.vertex_storage)
++            .map(|()| PackEntities::new(device, &draws.layout));
+         let entity_buffers = super::pack_entities::buffers();
+diff --git a/crates/obsidian-client-render/src/gfx/panorama.wgsl b/crates/obsidian-client-render/src/gfx/panorama.wgsl
+index d1e8b4f371d..e5d6927cf8e 100644
+--- a/crates/obsidian-client-render/src/gfx/panorama.wgsl
++++ b/crates/obsidian-client-render/src/gfx/panorama.wgsl
+@@ -10,15 +10,24 @@ struct Out {
+ }
++// The cube's corner of each of its 36 vertices (CubeMap's indices): 4 7 6, 4 6 5, 5 6 2,
++// 5 2 1, 1 2 3, 1 3 0, 0 3 7, 0 7 4, 7 3 2, 7 2 6, 0 4 5, 0 5 1.
++// Packed four bits each, eight a word, read through a switch: a constant array indexed by the
++// vertex would be a private array, which Adreno's Vulkan compiler (build 0676.41) fails to link.
++// obsidian:hook compat-gpu
++fn cube_corner(v: u32) -> u32 {
++    var word: u32;
++    switch v / 8u {
++        case 0u: { word = 0x65564674u; }
++        case 1u: { word = 0x13211252u; }
++        case 2u: { word = 0x47073003u; }
++        case 3u: { word = 0x40627237u; }
++        default: { word = 0x00001505u; }
++    }
++    return (word >> (v % 8u * 4u)) & 0xfu;
++}
+ @vertex fn vs_panorama(@builtin(vertex_index) index: u32) -> Out {
+-    let corners = array<vec3<f32>, 8>(
+-        vec3(-1.0, -1.0, -1.0), vec3(1.0, -1.0, -1.0),
+-        vec3(1.0, 1.0, -1.0), vec3(-1.0, 1.0, -1.0),
+-        vec3(-1.0, -1.0, 1.0), vec3(1.0, -1.0, 1.0),
+-        vec3(1.0, 1.0, 1.0), vec3(-1.0, 1.0, 1.0),
+-    );
+-    let indices = array<u32, 36>(
+-        4, 7, 6, 4, 6, 5, 5, 6, 2, 5, 2, 1,
+-        1, 2, 3, 1, 3, 0, 0, 3, 7, 0, 7, 4,
+-        7, 3, 2, 7, 2, 6, 0, 4, 5, 0, 5, 1,
+-    );
+-    let position = corners[indices[index]];
++    // CubeMap's corners: -1 or 1 on each axis, x 1 at corners 1, 2, 5 and 6, y at 2, 3, 6
++    // and 7, z at 4 to 7.
++    let c = cube_corner(index);
++    let high = vec3((c ^ (c >> 1u)) & 1u, c & 2u, c & 4u) != vec3(0u);
++    let position = select(vec3(-1.0), vec3(1.0), high);
+     var out: Out;
+diff --git a/crates/obsidian-client-render/src/gfx/surface_setup.rs b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+index f230aba7e67..4753a308fda 100644
+--- a/crates/obsidian-client-render/src/gfx/surface_setup.rs
++++ b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+@@ -200,2 +226,16 @@ pub(super) async fn open_adapter(
+     });
++    // obsidian:hook compat-gpu
++    let lost_for_errors = device_lost.clone();
++    device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
++        // Once the device is lost every call on its resources (a readback's `map_async`, a bind
++        // group) answers with a validation error, and wgpu's own handler panics on it: the vivo
++        // V2509 with a shader pack died on `map_async` of a buffer of the lost device, and the
++        // renderer was about to be rebuilt anyway. Before a loss the answer stays the default one.
++        if lost_for_errors.load(std::sync::atomic::Ordering::Relaxed) {
++            log::warn!("Obsidian renderer: error ignored after the device was lost ({error})");
++            return;
++        }
++        log::error!("[wgpu::backend::wgpu_core] Handling wgpu errors as fatal by default");
++        panic!("wgpu error: {error}\n");
++    }));
+     let configured = match (surface, caps) {
+diff --git a/crates/obsidian-client-render/src/hud.rs b/crates/obsidian-client-render/src/hud.rs
+index 4dfbe22ccaf..a9bafa8eb30 100644
+--- a/crates/obsidian-client-render/src/hud.rs
++++ b/crates/obsidian-client-render/src/hud.rs
+@@ -129,2 +129,23 @@ pub const GLYPH_ROWS: u32 = 512;
+ pub const MAX_ATLAS_SIZE: u32 = 16384;
++/// The 2D texture limit of the GPU the game runs on, set by the renderer when it opens its
++/// device: a phone's PowerVR GE8320 allows 4096, and the default resources alone need 4096x5120.
++static GPU_TEXTURE_LIMIT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(MAX_ATLAS_SIZE);
++// obsidian:hook shaders-moviles
++pub fn set_gpu_texture_limit(side: u32) {
++    let side = side.clamp(2048, MAX_ATLAS_SIZE);
++    GPU_TEXTURE_LIMIT.store(side, std::sync::atomic::Ordering::Relaxed);
++    // obsidian:hook compat-gpu
++    crate::phone::remember_texture_limit(side);
++}
++/// The largest atlas side this GPU takes (at most `MAX_ATLAS_SIZE`). On a phone the atlas can be
++/// laid out before the renderer opens its device (the hidden prewarmed game): it then takes the
++/// limit the last device had, or 4096 the first time (11 PowerVR crashes in beta.2).
++fn atlas_side_limit() -> u32 {
++    let side = GPU_TEXTURE_LIMIT.load(std::sync::atomic::Ordering::Relaxed);
++    // obsidian:hook compat-gpu
++    if side == MAX_ATLAS_SIZE && cfg!(target_os = "android") {
++        return crate::phone::remembered_texture_limit().unwrap_or(4096).min(side);
++    }
++    side
++}
+ /// 128x128 atlas slots for map textures. A lobby paints its signs as walls of
+diff --git a/crates/obsidian-client-render/src/hud.wgsl b/crates/obsidian-client-render/src/hud.wgsl
+index aa3882e8412..2f7d7459987 100644
+--- a/crates/obsidian-client-render/src/hud.wgsl
++++ b/crates/obsidian-client-render/src/hud.wgsl
+@@ -97,20 +97,27 @@ struct CitSlots {
+ // rendertype_end_portal.fsh (entity.wgsl has the same for portal blocks).
+-const PORTAL_COLORS = array<vec3<f32>, 16>(
+-    vec3(0.022087, 0.098399, 0.110818),
+-    vec3(0.011892, 0.095924, 0.089485),
+-    vec3(0.027636, 0.101689, 0.100326),
+-    vec3(0.046564, 0.109883, 0.114838),
+-    vec3(0.064901, 0.117696, 0.097189),
+-    vec3(0.063761, 0.086895, 0.123646),
+-    vec3(0.084817, 0.111994, 0.166380),
+-    vec3(0.097489, 0.154120, 0.091064),
+-    vec3(0.106152, 0.131144, 0.195191),
+-    vec3(0.097721, 0.110188, 0.187229),
+-    vec3(0.133516, 0.138278, 0.148582),
+-    vec3(0.070006, 0.243332, 0.235792),
+-    vec3(0.196766, 0.142899, 0.214696),
+-    vec3(0.047281, 0.315338, 0.321970),
+-    vec3(0.204675, 0.390010, 0.302066),
+-    vec3(0.080955, 0.314821, 0.661491),
+-);
++// Read through a switch, not a constant array indexed by the layer: Adreno's Vulkan
++// compiler fails to link a shader that indexes a constant array at run time.
++// obsidian:hook compat-gpu
++fn portal_color(i: i32) -> vec3<f32> {
++    var c: vec3<f32>;
++    switch i {
++        case 0: { c = vec3(0.022087, 0.098399, 0.110818); }
++        case 1: { c = vec3(0.011892, 0.095924, 0.089485); }
++        case 2: { c = vec3(0.027636, 0.101689, 0.100326); }
++        case 3: { c = vec3(0.046564, 0.109883, 0.114838); }
++        case 4: { c = vec3(0.064901, 0.117696, 0.097189); }
++        case 5: { c = vec3(0.063761, 0.086895, 0.123646); }
++        case 6: { c = vec3(0.084817, 0.111994, 0.166380); }
++        case 7: { c = vec3(0.097489, 0.154120, 0.091064); }
++        case 8: { c = vec3(0.106152, 0.131144, 0.195191); }
++        case 9: { c = vec3(0.097721, 0.110188, 0.187229); }
++        case 10: { c = vec3(0.133516, 0.138278, 0.148582); }
++        case 11: { c = vec3(0.070006, 0.243332, 0.235792); }
++        case 12: { c = vec3(0.196766, 0.142899, 0.214696); }
++        case 13: { c = vec3(0.047281, 0.315338, 0.321970); }
++        case 14: { c = vec3(0.204675, 0.390010, 0.302066); }
++        default: { c = vec3(0.080955, 0.314821, 0.661491); }
++    }
++    return c;
++}
+ fn portal_sample(rect: vec4<f32>, p: vec4<f32>) -> vec3<f32> {
+diff --git a/crates/obsidian-client-render/src/overlay.rs b/crates/obsidian-client-render/src/overlay.rs
+index 2d27629a594..34789e0f6e3 100644
+--- a/crates/obsidian-client-render/src/overlay.rs
++++ b/crates/obsidian-client-render/src/overlay.rs
+@@ -49,4 +49,7 @@ pub fn wgsl_constants() -> String {
+     let [r, g, b, a] = HURT_TEXEL.map(|v| format!("{v}.0 / 255.0"));
+-    let white: Vec<String> = (0..16)
+-        .map(|u| format!("{}.0 / 255.0", white_alpha(u)))
++    // A switch, not a constant array: an array indexed by the vertex's overlay is a private
++    // array, which Adreno's Vulkan compiler fails to link (the renderer never starts).
++    // obsidian:hook compat-gpu
++    let cases: String = (0..15)
++        .map(|u| format!("        case {u}u: {{ a = {}.0 / 255.0; }}\n", white_alpha(u)))
+         .collect();
+diff --git a/crates/obsidian-client-render/src/terrain.wgsl b/crates/obsidian-client-render/src/terrain.wgsl
+index a135edf257f..db7971077b6 100644
+--- a/crates/obsidian-client-render/src/terrain.wgsl
++++ b/crates/obsidian-client-render/src/terrain.wgsl
+@@ -163,8 +163,9 @@ fn rotated_grid(uv: vec2<f32>, layer: u32, pixel: vec2<f32>, du: vec2<f32>,
+     // level is that mix: four texture instructions where the shader mix took eight.
+-    var offsets = array<vec2<f32>, 4>(
+-        vec2(0.125, 0.375), vec2(-0.125, -0.375), vec2(0.375, -0.125), vec2(-0.375, 0.125));
+-    var sum = vec4(0.0);
+-    for (var i = 0; i < 4; i++) {
+-        sum += sprite_level(uv + offsets[i] * pixel, layer, exact);
+-    }
++    // The four taps written out: an array indexed in the loop is a private array, which
++    // Adreno's Vulkan compiler can fail to link.
++    // obsidian:hook compat-gpu
++    let sum = sprite_level(uv + vec2(0.125, 0.375) * pixel, layer, exact)
++        + sprite_level(uv + vec2(-0.125, -0.375) * pixel, layer, exact)
++        + sprite_level(uv + vec2(0.375, -0.125) * pixel, layer, exact)
++        + sprite_level(uv + vec2(-0.375, 0.125) * pixel, layer, exact);
+     return sum * 0.25;
+@@ -305,4 +306,9 @@ fn faded(code: u32, local: vec3<f32>, dx: vec3<f32>, dy: vec3<f32>) -> bool {
+     let p = vec2<u32>(bitcast<vec2<u32>>(vec2<i32>(floor(plane / unit)))) & vec2(3u);
+-    let bayer = array<u32, 16>(0u, 8u, 2u, 10u, 12u, 4u, 14u, 6u, 3u, 11u, 1u, 9u, 15u, 7u, 13u, 5u);
+-    return (f32(bayer[p.y * 4u + p.x]) + 0.5) / 16.0 >= shown;
++    // The 4x4 Bayer matrix by rows, 0 8 2 10, 12 4 14 6, 3 11 1 9, 15 7 13 5: four bits each,
++    // two rows a word (a constant array indexed by the pixel would be a private array, which
++    // Adreno's Vulkan compiler, build 0676.41, fails to link).
++    // obsidian:hook compat-gpu
++    let rows = select(0x6e4ca280u, 0x5d7f91b3u, p.y >= 2u);
++    let bayer = (rows >> (((p.y & 1u) * 4u + p.x) * 4u)) & 0xfu;
++    return (f32(bayer) + 0.5) / 16.0 >= shown;
+ }
+diff --git a/crates/obsidian-client-render/src/visbuffer.wgsl b/crates/obsidian-client-render/src/visbuffer.wgsl
+index cc926d6f151..d154fcb3681 100644
+--- a/crates/obsidian-client-render/src/visbuffer.wgsl
++++ b/crates/obsidian-client-render/src/visbuffer.wgsl
+@@ -68,2 +60,10 @@ fn vis_sprite(tiled: vec2<f32>, layer: u32, du: vec2<f32>, dv: vec2<f32>) -> vec
+ 
++// obsidian:hook compat-gpu
++fn rgss_taps(uv: vec2<f32>, layer: u32, pixel: vec2<f32>, level: f32) -> vec4<f32> {
++    return sprite_level(uv + vec2(0.125, 0.375) * pixel, layer, level)
++        + sprite_level(uv + vec2(-0.125, -0.375) * pixel, layer, level)
++        + sprite_level(uv + vec2(0.375, -0.125) * pixel, layer, level)
++        + sprite_level(uv + vec2(-0.375, 0.125) * pixel, layer, level);
++}
++
+ struct VisIdOut {
+diff --git a/crates/obsidian-client/src/game/loading_window.rs b/crates/obsidian-client/src/game/loading_window.rs
+index 0bb721f63f6..ea8a76804fc 100644
+--- a/crates/obsidian-client/src/game/loading_window.rs
++++ b/crates/obsidian-client/src/game/loading_window.rs
+@@ -52,6 +52,7 @@ pub(super) fn build_renderer(
+     // Made here when the worker did not: the renderer's own fallback has no LabPBR maps.
+-    let prepared = Some(prepared.unwrap_or_else(|| prepare_renderer_textures(pack)));
++    let mut prepared = Some(prepared.unwrap_or_else(|| prepare_renderer_textures(pack)));
+     let atlas_pixels = atlas.pixels();
+-    let mut renderer = pollster::block_on(Renderer::new(
+-        window,
++    // obsidian:hook compat-gpu
++    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| pollster::block_on(Renderer::new(
++        window.clone(),
+         offscreen,
+@@ -132,4 +133,5 @@ pub(super) fn loading_renderer(
+     }
+-    let mut renderer = pollster::block_on(Renderer::new(
+-        window,
++    // obsidian:hook compat-gpu
++    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| pollster::block_on(Renderer::new(
++        window.clone(),
+         offscreen,
+diff --git a/crates/obsidian-client/src/game/shader_packs.rs b/crates/obsidian-client/src/game/shader_packs.rs
+index 0fc28051e31..087e3335b0b 100644
+--- a/crates/obsidian-client/src/game/shader_packs.rs
++++ b/crates/obsidian-client/src/game/shader_packs.rs
+@@ -348,2 +421,4 @@ impl Game<'_> {
+                         let inputs = renderer.pack_inputs();
++                        // obsidian:hook compat-gpu - programs that killed this phone's shader compiler before stay out.
++                        obsidian_shaders::set_skipped_programs(obsidian_client::phone::programs_to_skip(name));
+                         let mut post = load_post(&pack, &folder, &properties, &macros, &inputs);
+diff --git a/third_party/wgpu-hal/src/gles/device.rs b/third_party/wgpu-hal/src/gles/device.rs
+index 1c61cf3b70c..00360e985fc 100644
+--- a/third_party/wgpu-hal/src/gles/device.rs
++++ b/third_party/wgpu-hal/src/gles/device.rs
+@@ -537,2 +537,6 @@ impl super::Device {
+         if !linked_ok {
++            // Obsidian (compat-gpu): some drivers (Adreno 642L, driver V@0530.57) refuse to link with an empty log.
++            // The limits the program may have gone over go in the message, which ends up in the game's report.
++            // obsidian:hook compat-gpu
++            let msg = format!("{msg} [GL limits: {}]", unsafe { link_limits(gl) });
+             return Err(crate::PipelineError::Linkage(has_stages, msg));

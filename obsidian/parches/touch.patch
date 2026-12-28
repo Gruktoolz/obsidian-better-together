@@ -1,0 +1,136 @@
+diff --git a/crates/obsidian-client-input/src/lib.rs b/crates/obsidian-client-input/src/lib.rs
+index aa143533ff0..fd72f3cfa35 100644
+--- a/crates/obsidian-client-input/src/lib.rs
++++ b/crates/obsidian-client-input/src/lib.rs
+@@ -18,4 +18,8 @@ pub mod modifiers;
+ pub mod mouse;
++// obsidian:hook controles-perfiles
++pub mod perfiles;
+ pub mod radial;
+ pub mod snap;
++// obsidian:hook touch
++pub mod touch;
+ pub mod window;
+diff --git a/crates/obsidian-client-render/src/lib.rs b/crates/obsidian-client-render/src/lib.rs
+index 26bfb4a52bd..bfb0438241a 100644
+--- a/crates/obsidian-client-render/src/lib.rs
++++ b/crates/obsidian-client-render/src/lib.rs
+@@ -146,2 +155,3 @@ pub mod testgen;
+ pub mod title_edition;
++// obsidian:hook touch
+ pub mod touch;
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -2257,2 +2262,16 @@ struct Game<'a> {
+     physical_keys: HashSet<KeyCode>,
++    #[cfg(target_os = "android")]
++    // obsidian:hook touch
++    touch: obsidian_client_input::touch::Controls,
++    #[cfg(target_os = "android")]
++    touch_pointer: obsidian_client_input::touch::Pointer,
++    /// All of Obsidian's state in one field (game/obsidian_estado.rs).
++    // obsidian:hook obsidian-estado
++    obs: obsidian_estado::ObsEstado,
++    /// Obsidian touch: a one-shot button's pressed feedback.
++    #[cfg(target_os = "android")]
++    android_ui_feedback: Option<(&'static str, Instant)>,
++    /// Obsidian touch: whether the system keyboard is requested (None: sync on first frame).
++    #[cfg(target_os = "android")]
++    android_ime_allowed: Option<bool>,
+     physical_buttons: HashSet<MouseButton>,
+diff --git a/crates/obsidian-client/src/game/loading_screen.rs b/crates/obsidian-client/src/game/loading_screen.rs
+index 00d3a90f427..aa7a805ef9a 100644
+--- a/crates/obsidian-client/src/game/loading_screen.rs
++++ b/crates/obsidian-client/src/game/loading_screen.rs
+@@ -188,2 +203,10 @@ impl Loading {
+         }
++        #[cfg(target_os = "android")]
++        if let WindowEvent::Touch(touch) = event {
++            // obsidian:hook touch
++            for event in self.touch_pointer.events(touch, 8.0) {
++                self.window_event(event_loop, id, event);
++            }
++            return;
++        }
+         follow_keymap(&mut event);
+diff --git a/crates/obsidian-client/src/game/pad/radial_play.rs b/crates/obsidian-client/src/game/pad/radial_play.rs
+index 86481c47ee3..eeb356b96a7 100644
+--- a/crates/obsidian-client/src/game/pad/radial_play.rs
++++ b/crates/obsidian-client/src/game/pad/radial_play.rs
+@@ -473,2 +473,16 @@ impl Game<'_> {
+         self.draw_pad_cursor(batch);
++        #[cfg(target_os = "android")]
++        // obsidian:hook touch
++        self.draw_touch(batch);
++        #[cfg(target_os = "android")]
++        if self.perfiles_inventario_activo() {
++            // obsidian:hook controles-perfiles
++            self.draw_perfiles(batch); // obsidian:hook controles-perfiles
++        }
++        #[cfg(target_os = "android")]
++        {
++            self.draw_android_inventory_close_button(batch);
++            self.draw_android_inventory_shift_button(batch);
++            self.draw_android_inventory_hold_progress(batch);
++        }
+     }
+diff --git a/crates/obsidian-client/src/game/pad_menu.rs b/crates/obsidian-client/src/game/pad_menu.rs
+index dd1d57df732..fbda8049f96 100644
+--- a/crates/obsidian-client/src/game/pad_menu.rs
++++ b/crates/obsidian-client/src/game/pad_menu.rs
+@@ -2358,3 +2409,4 @@ impl Game<'_> {
+     /// screens of the jigsaw, structure and test blocks.
+-    fn pad_typing(&self) -> bool {
++    // obsidian:hook touch
++    pub(super) fn pad_typing(&self) -> bool {
+         (self.screen == Screen::Chat && self.title.is_none())
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -336,2 +370,43 @@ impl ApplicationHandler for Game<'_> {
+     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
++        // obsidian:hook entrada-fisica
++        #[cfg(target_os = "android")]
++        if self.obs_entrada(&event) {
++            return;
++        }
++        // Obsidian touch (game/touch.rs): the inventory's own Close and Shift buttons.
++        #[cfg(target_os = "android")]
++        if matches!(
++            &event,
++            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }
++        ) {
++            // obsidian:hook touch
++            if self.android_inventory_shift_button_hit() {
++                self.reset_inventory_clicks();
++                self.android_ui_button_click("shift");
++                self.obs.inventory_shift = !self.obs.inventory_shift;
++                return;
++            }
++            if self.android_inventory_close_button_hit() {
++                self.android_ui_button_click("close");
++                self.close_android_inventory();
++                return;
++            }
++        }
++        #[cfg(target_os = "android")]
++        if self.window.as_ref().is_some_and(|w| w.id() == id) {
++            if let WindowEvent::Touch(touch) = &event {
++                if let Err(error) = self.touch_event(event_loop, id, *touch) {
++                    self.error = Some(error);
++                    event_loop.exit();
++                }
++                return;
++            }
++            if matches!(event, WindowEvent::Focused(false) | WindowEvent::Resized(_)) {
++                self.clear_touch();
++            }
++            if matches!(event, WindowEvent::Focused(true)) {
++                // obsidian:hook controles-perfiles
++                self.perfiles_recargar(); // obsidian:hook controles-perfiles
++            }
++        }
+         let key = if self.window.as_ref().is_some_and(|w| w.id() == id)

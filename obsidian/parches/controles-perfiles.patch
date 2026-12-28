@@ -1,0 +1,354 @@
+diff --git a/android-launcher/app/proguard-rules.pro b/android-launcher/app/proguard-rules.pro
+new file mode 100644
+index 00000000000..b22315e3a82
+--- /dev/null
++++ b/android-launcher/app/proguard-rules.pro
+@@ -0,0 +1,28 @@
++# R8 only drops what nothing reaches: Compose, AndroidX and Kotlin code the
++# launcher never calls. Classes that native code or the Java engine reach by
++# name (JNI FindClass/RegisterNatives, callbacks from LWJGL and the JVM) are
++# kept whole, with their names.
++
++# Readable stack traces in diagnostics and tombstones; no renaming at all, so
++# no name that JNI looks up can change.
++-dontobfuscate
++
++# The launcher, the Rust bridge (NativeBridge, ObsidianNativeActivity) and the
++# Java engine's Android side.
++-keep class dev.obsidianreborn.android.** { *; }
++-keep class dev.obsidian.uikit.** { *; }
++
++# Called from the Java engine's native libraries (pojavexec, LWJGL, the JVM
++# launcher) by their fixed names.
++-keep class org.lwjgl.** { *; }
++-keep class com.movtery.** { *; }
++-keep class com.oracle.dalvik.** { *; }
++-keep class com.bytedance.** { *; }
++
++-keepclasseswithmembernames,includedescriptorclasses class * {
++    native <methods>;
++}
++-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
++
++# obsidian:hook controles-perfiles - the editor finds its fonts by name in R.
++-keep class dev.obsidianreborn.android.R$font { *; }
+diff --git a/android-launcher/app/src/main/res/values/themes.xml b/android-launcher/app/src/main/res/values/themes.xml
+new file mode 100644
+index 00000000000..9d67ba0b4b3
+--- /dev/null
++++ b/android-launcher/app/src/main/res/values/themes.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++
++    <style name="Theme.Obsidian" parent="android:Theme.Material.NoActionBar">
++        <item name="android:windowFullscreen">true</item>
++        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++    </style>
++
++    <!-- Sólo el launcher: la ventana nace con el fondo de la entrada (sin destello gris). -->
++    <style name="Theme.Obsidian.Launcher" parent="Theme.Obsidian">
++        <item name="android:windowBackground">@color/launcher_intro_background</item>
++    </style>
++
++    <!-- Obsidian (precarga): la ventana del juego es translúcida y sin fondo: oculta, deja ver el
++         launcher debajo; si algo falla se ve el launcher, nunca negro. -->
++    <!-- obsidian:hook precarga -->
++    <!-- obsidian:hook controles-perfiles - the controls editor: translucent, so over the game the real game shows behind it. -->
++    <style name="Theme.Obsidian.Controles" parent="android:Theme.Material.NoActionBar">
++        <item name="android:windowIsTranslucent">true</item>
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowAnimationStyle">@null</item>
++        <item name="android:windowFullscreen">true</item>
++    </style>
++    # obsidian:hook precarga
++    <style name="Theme.Obsidian.Game" parent="Theme.Obsidian">
++        <item name="android:windowIsTranslucent">true</item>
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowAnimationStyle">@null</item>
++    </style>
++</resources>
+\ No newline at end of file
+diff --git a/crates/obsidian-client-input/src/lib.rs b/crates/obsidian-client-input/src/lib.rs
+index aa143533ff0..fd72f3cfa35 100644
+--- a/crates/obsidian-client-input/src/lib.rs
++++ b/crates/obsidian-client-input/src/lib.rs
+@@ -18,4 +18,8 @@ pub mod modifiers;
+ pub mod mouse;
++// obsidian:hook controles-perfiles
++pub mod perfiles;
+ pub mod radial;
+ pub mod snap;
++// obsidian:hook touch
++pub mod touch;
+ pub mod window;
+diff --git a/crates/obsidian-client-render/src/hud.rs b/crates/obsidian-client-render/src/hud.rs
+index 4dfbe22ccaf..a9bafa8eb30 100644
+--- a/crates/obsidian-client-render/src/hud.rs
++++ b/crates/obsidian-client-render/src/hud.rs
+@@ -1434,2 +1548,4 @@ impl HudAtlas {
+             }
++            // obsidian:hook controles-perfiles - the profile controls' own artwork.
++            images.extend(crate::obsidian_controles_arte::imagenes()?);
+             Self::slots(&mut images, crate::trims::slot_size(root), mod_image);
+diff --git a/crates/obsidian-client-render/src/lib.rs b/crates/obsidian-client-render/src/lib.rs
+index 26bfb4a52bd..bfb0438241a 100644
+--- a/crates/obsidian-client-render/src/lib.rs
++++ b/crates/obsidian-client-render/src/lib.rs
+@@ -66,2 +66,6 @@ pub mod java_text;
+ mod jei_sprites;
++// obsidian:hook controles-perfiles
++pub mod obsidian_controles_arte; // obsidian:hook controles-perfiles
++// obsidian:hook menu-semantico
++pub mod obsidian_hud_menu; // obsidian:hook menu-semantico
+ pub mod jigsaw_block;
+diff --git a/crates/obsidian-client-render/src/options_ui.rs b/crates/obsidian-client-render/src/options_ui.rs
+index 5ff0d1781cb..2e970400af8 100644
+--- a/crates/obsidian-client-render/src/options_ui.rs
++++ b/crates/obsidian-client-render/src/options_ui.rs
+@@ -310,3 +312,24 @@ impl Opt {
+             Opt::PadLightbar => "obsidian.options.lightbar",
+-            Opt::PadLookSensitivity => "obsidian.options.look_sensitivity",
++            Opt::PadLookSensitivity => "obsidian.controls.pad.sens",
++            // obsidian:hook entrada-tactil
++            Opt::TouchSens => "obsidian.touch.sens",
++            Opt::TouchSensX => "obsidian.touch.sens_x",
++            Opt::TouchSensY => "obsidian.touch.sens_y",
++            Opt::TouchProfile => "obsidian.touch.profile",
++            Opt::TouchAccel => "obsidian.touch.accel",
++            Opt::Gyro => "obsidian.gyro.enabled",
++            // obsidian:hook camara-carrera
++            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::caption(o),
++            // obsidian:hook entrada-fisica
++            Opt::HudHidePad => "obsidian.hud.hide_pad",
++            Opt::HudHideKeys => "obsidian.hud.hide_keys",
++            Opt::MouseProfile => "obsidian.mouse.profile",
++            Opt::MouseAccel => "obsidian.mouse.accel",
++            Opt::PadProfile => "obsidian.pad.profile",
++            Opt::PadAccel => "obsidian.pad.accel",
++            Opt::GyroMode => "obsidian.gyro.mode",
++            // obsidian:hook controles-perfiles
++            Opt::GyroSens => "obsidian.gyro.sens",
++            Opt::GyroSensX => "obsidian.gyro.sens_x",
++            Opt::GyroSensY => "obsidian.gyro.sens_y",
+             Opt::PadPointerSpeed => "obsidian.options.pointer_speed",
+@@ -4166,2 +4371,4 @@ impl OptionsUi {
+                         Act::HudEditor => events.push(Event::HudEditor),
++                        // obsidian:hook controles-perfiles
++                        Act::ControlsEditor => events.push(Event::ControlsEditor),
+                         Act::AccessibilityHelp => events.push(Event::AccessibilityHelp),
+@@ -5063,2 +5270,3 @@ impl OptionsUi {
+                         Act::HudEditor => events.push(Event::HudEditor),
++                        Act::ControlsEditor => events.push(Event::ControlsEditor),
+                         Act::AccessibilityHelp => events.push(Event::AccessibilityHelp),
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -5986,2 +6011,7 @@ impl Game<'_> {
+             self.gui_layer("minecraft:hotbar", &mut batch, |g, batch| {
++                // obsidian:hook controles-perfiles - with the profile's off-hand frame the game does not draw its own sprite.
++                #[cfg(target_os = "android")]
++                let perfil_mano2 = g.perfiles_tiene_mano2();
++                #[cfg(not(target_os = "android"))]
++                let perfil_mano2 = false;
+                 if spectator {
+@@ -6016,2 +6048,7 @@ impl Game<'_> {
+                     }
++                    // obsidian:hook controles-perfiles - the hotbar is drawn where the profile puts it, at its size.
++                    #[cfg(target_os = "android")]
++                    if let Some((px, py, k)) = g.perfiles_hotbar_transformacion(batch.width, batch.height) {
++                        batch.scale_since(hotbar_desde, px, py, k, k);
++                    }
+                 }
+@@ -9052,2 +9096,8 @@ impl Game<'_> {
+     fn render(&mut self) -> Result<bool> {
++        // obsidian:hook entrada-tactil - the gyroscope's latest angle, right before the camera is built.
++        #[cfg(target_os = "android")]
++        self.apply_gyroscope();
++        #[cfg(target_os = "android")]
++        // obsidian:hook controles-perfiles
++        self.perfiles_pulso(); // obsidian:hook controles-perfiles
+         if self.screenshot_sequence.is_some() {
+diff --git a/crates/obsidian-client/src/game/hud_room.rs b/crates/obsidian-client/src/game/hud_room.rs
+index f67d982dd8d..b5fbf1d6109 100644
+--- a/crates/obsidian-client/src/game/hud_room.rs
++++ b/crates/obsidian-client/src/game/hud_room.rs
+@@ -86,3 +86,6 @@ impl Game<'_> {
+         self.draw_toasts(batch, hidden);
+-        self.draw_tutorial_toasts(batch, hidden);
++        // obsidian:hook controles-perfiles - on a phone the tutorial's hints ("use the mouse") cover the touch controls.
++        if !cfg!(target_os = "android") {
++            self.draw_tutorial_toasts(batch, hidden);
++        }
+         self.draw_pack_toasts(batch, hidden);
+diff --git a/crates/obsidian-client/src/game/options.rs b/crates/obsidian-client/src/game/options.rs
+index e10f7d53659..074d88839a9 100644
+--- a/crates/obsidian-client/src/game/options.rs
++++ b/crates/obsidian-client/src/game/options.rs
+@@ -486,2 +486,7 @@ impl Game<'_> {
+                 Event::HudEditor => self.open_hud_editor(true),
++                // obsidian:hook controles-perfiles
++                Event::ControlsEditor => {
++                    #[cfg(target_os = "android")]
++                    self.abrir_editor_perfiles();
++                }
+                 // AccessibilityOptionsScreen's link button: ConfirmLinkScreen
+diff --git a/crates/obsidian-client/src/game/pad.rs b/crates/obsidian-client/src/game/pad.rs
+index bbf44226ee3..c518a6b158d 100644
+--- a/crates/obsidian-client/src/game/pad.rs
++++ b/crates/obsidian-client/src/game/pad.rs
+@@ -796,2 +809,12 @@ impl Game<'_> {
+     pub(super) fn pad_move(&self) -> Option<[f32; 2]> {
++        #[cfg(target_os = "android")]
++        if self.touch_playing() && self.focused {
++            if let Some(movement) = self.touch.movement() {
++                return Some(movement);
++            }
++            // obsidian:hook controles-perfiles - the profile joystick's analog vector.
++            if let Some(movement) = self.perfiles_movimiento() {
++                return Some(movement);
++            }
++        }
+         let settings = &self.settings.controller;
+diff --git a/crates/obsidian-client/src/game/pad/radial_play.rs b/crates/obsidian-client/src/game/pad/radial_play.rs
+index 86481c47ee3..eeb356b96a7 100644
+--- a/crates/obsidian-client/src/game/pad/radial_play.rs
++++ b/crates/obsidian-client/src/game/pad/radial_play.rs
+@@ -473,2 +473,16 @@ impl Game<'_> {
+         self.draw_pad_cursor(batch);
++        #[cfg(target_os = "android")]
++        // obsidian:hook touch
++        self.draw_touch(batch);
++        #[cfg(target_os = "android")]
++        if self.perfiles_inventario_activo() {
++            // obsidian:hook controles-perfiles
++            self.draw_perfiles(batch); // obsidian:hook controles-perfiles
++        }
++        #[cfg(target_os = "android")]
++        {
++            self.draw_android_inventory_close_button(batch);
++            self.draw_android_inventory_shift_button(batch);
++            self.draw_android_inventory_hold_progress(batch);
++        }
+     }
+diff --git a/crates/obsidian-client/src/game/startup_menu.rs b/crates/obsidian-client/src/game/startup_menu.rs
+index 91bdfb48a2c..2fb7118766e 100644
+--- a/crates/obsidian-client/src/game/startup_menu.rs
++++ b/crates/obsidian-client/src/game/startup_menu.rs
+@@ -672,3 +687,3 @@ impl Loading {
+                 // The HUD editor needs a world: its button is inactive here.
+-                Event::NativeSettings(_) | Event::NativeButton(..) | Event::HudEditor => {}
++                Event::NativeSettings(_) | Event::NativeButton(..) | Event::HudEditor | Event::ControlsEditor => {}
+                 // The startup menu runs before the game opens a control socket,
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -336,2 +370,43 @@ impl ApplicationHandler for Game<'_> {
+     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
++        // obsidian:hook entrada-fisica
++        #[cfg(target_os = "android")]
++        if self.obs_entrada(&event) {
++            return;
++        }
++        // Obsidian touch (game/touch.rs): the inventory's own Close and Shift buttons.
++        #[cfg(target_os = "android")]
++        if matches!(
++            &event,
++            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }
++        ) {
++            // obsidian:hook touch
++            if self.android_inventory_shift_button_hit() {
++                self.reset_inventory_clicks();
++                self.android_ui_button_click("shift");
++                self.obs.inventory_shift = !self.obs.inventory_shift;
++                return;
++            }
++            if self.android_inventory_close_button_hit() {
++                self.android_ui_button_click("close");
++                self.close_android_inventory();
++                return;
++            }
++        }
++        #[cfg(target_os = "android")]
++        if self.window.as_ref().is_some_and(|w| w.id() == id) {
++            if let WindowEvent::Touch(touch) = &event {
++                if let Err(error) = self.touch_event(event_loop, id, *touch) {
++                    self.error = Some(error);
++                    event_loop.exit();
++                }
++                return;
++            }
++            if matches!(event, WindowEvent::Focused(false) | WindowEvent::Resized(_)) {
++                self.clear_touch();
++            }
++            if matches!(event, WindowEvent::Focused(true)) {
++                // obsidian:hook controles-perfiles
++                self.perfiles_recargar(); // obsidian:hook controles-perfiles
++            }
++        }
+         let key = if self.window.as_ref().is_some_and(|w| w.id() == id)
+@@ -384,3 +462,42 @@ impl ApplicationHandler for Game<'_> {
+     }
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
++        // Obsidian (game/android_input.rs): Back and the system keyboard.
++        self.android_user_event();
++    }
+     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        #[cfg(target_os = "android")]
++        self.sync_android_ime();
++        #[cfg(target_os = "android")]
++        if self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
++            crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
++            event_loop.set_control_flow(ControlFlow::Wait);
++            return;
++        }
++        // obsidian:hook estabilidad
++        // obsidian:hook precarga - hidden behind the launcher the menu is already drawn: no frames
++        // until Play (the last one stays on the transparent window), only a look at the go.
++        if crate::obsidian_prewarm::hidden() {
++            crate::obsidian_prewarm::mark_ready();
++            crate::obsidian_stall::sleeping();
++            event_loop.set_control_flow(ControlFlow::WaitUntil(
++                std::time::Instant::now() + std::time::Duration::from_millis(100),
++            ));
++            return;
++        }
++        // obsidian:hook precarga
++        if crate::obsidian_prewarm::take_refresh() {
++            self.refresh_launch_options();
++        }
++        #[cfg(target_os = "android")]
++        // obsidian:hook entrada-tactil
++        self.apply_gyroscope(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        crate::obsidian_refresco::mantener(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        // obsidian:hook controles-perfiles
++        self.perfiles_pulso(); // obsidian:hook controles-perfiles
++        // obsidian:hook estabilidad
++        crate::obsidian_stall::beat(); // obsidian:hook estabilidad
+         self.idle(event_loop);
+diff --git a/crates/obsidian-client/src/ui_theme.rs b/crates/obsidian-client/src/ui_theme.rs
+index 9a694486e16..94ebd214468 100644
+--- a/crates/obsidian-client/src/ui_theme.rs
++++ b/crates/obsidian-client/src/ui_theme.rs
+@@ -659,6 +662,10 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
+         batch.height,
+-        color::hex(0x000000, 255),
++        color::hex(background, 255),
+     );
+-    wordmark(atlas, batch);
+-    draw_boot_log(atlas, batch, logs);
++    // obsidian:hook pantalla-carga
++    // obsidian:hook pantalla-carga - the phone shows no console on its loading screen
++    if !cfg!(target_os = "android") {
++        wordmark(atlas, batch);
++        draw_boot_log(atlas, batch, logs);
++    }
+ }

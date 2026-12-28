@@ -1,0 +1,47 @@
+# Reglas de autoarreglo de obsidian/ciclo.py: si el registro de una herramienta que falla encaja con `patron`
+# (expresión regular), se ejecuta `arreglo` (orden de shell) y se reintenta. `esperar` = segundos antes de reintentar.
+# Añadir una regla nueva cuando una incidencia se resuelva a mano: la próxima vez se arregla sola.
+
+[[regla]]
+nombre = "adb sin dispositivo"
+patron = "device '.*' not found|no devices/emulators found|device offline"
+arreglo = "adb kill-server; adb start-server; adb devices"
+esperar = 20
+
+[[regla]]
+nombre = "red caída o lenta"
+patron = "timed out|Temporary failure in name resolution|Connection reset|Network is unreachable|Could not resolve host"
+arreglo = ""
+esperar = 60
+
+[[regla]]
+nombre = "cargo o rustup bloqueado por otro proceso"
+patron = "Blocking waiting for file lock|database is locked"
+arreglo = ""
+esperar = 30
+
+[[regla]]
+nombre = "cargo no está en el PATH"
+patron = "cargo: (orden no encontrada|command not found)|No such file or directory.*cargo"
+arreglo = "export PATH=$HOME/.cargo/bin:$PATH"
+esperar = 1
+entorno = { PATH_EXTRA = "~/.cargo/bin" }
+
+[[regla]]
+nombre = "copia limpia del código obsoleta o con enlaces"
+patron = "symlinks are not supported|E_IO: No such file or directory"
+arreglo = "rm -rf ~/Obsidian-Mods/herramientas/espacio ~/Obsidian-Mods/herramientas/aplicado ~/Obsidian-Mods/herramientas/lote"
+esperar = 2
+
+[[regla]]
+nombre = "disco lleno"
+patron = "No space left on device"
+arreglo = "rm -rf ~/Obsidian-Mods/herramientas/target-97 ~/Obsidian-Mods/herramientas/aplicado97"
+esperar = 5
+
+[[regla]]
+nombre = "copia sin el jar del wrapper de Gradle"
+patron = "GradleWrapperMain"
+arreglo = "mkdir -p ~/Obsidian-Mods/herramientas/aplicado/android-launcher/gradle/wrapper && cp -f android-launcher/gradle/wrapper/gradle-wrapper.jar ~/Obsidian-Mods/herramientas/aplicado/android-launcher/gradle/wrapper/"
+esperar = 2
+# reintento 1794460440

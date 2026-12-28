@@ -1,0 +1,55 @@
+{
+  "dispositivo": "SM-X110",
+  "fecha": "2026-11-11",
+  "medidas": {
+    "mundo": "Mundo nuevo",
+    "ajustes": [],
+    "preset": "preset:custom",
+    "escala": "resolutionScale:100",
+    "distancia": "renderDistance:16",
+    "segundos_hasta_asentar": 29,
+    "chunks": 1057,
+    "quieto": {
+      "fps_medio": 57.0,
+      "p50_ms": 17.5,
+      "p95_ms": 22.2,
+      "p99_ms": 24.6,
+      "fps_1pct_bajo": 40.7,
+      "pct_dentro_60fps": 49,
+      "frames": 856,
+      "cpu_medio_ms": 5.5,
+      "cpu_p95_ms": 8.2,
+      "gpu_medio_ms": 15.6,
+      "gpu_p95_ms": 21.1,
+      "gpu_pasadas_ms": {
+        "World": 4.37,
+        "Screen effects": 0.92,
+        "Hand": 0.71,
+        "Post": 0.55,
+        "World after culling": 0.49,
+        "HUD": 0.48
+      }
+    },
+    "vuelo": {
+      "fps_medio": 57.1,
+      "p50_ms": 16.7,
+      "p95_ms": 22.8,
+      "p99_ms": 31.9,
+      "fps_1pct_bajo": 31.3,
+      "pct_dentro_60fps": 60,
+      "frames": 1713,
+      "cpu_medio_ms": 6.4,
+      "cpu_p95_ms": 13.4,
+      "gpu_medio_ms": 15.5,
+      "gpu_p95_ms": 19.6,
+      "gpu_pasadas_ms": {
+        "World": 8.43,
+        "Screen effects": 0.86,
+        "Hand": 0.74,
+        "World after culling": 0.64,
+        "Post": 0.59,
+        "HUD": 0.43
+      }
+    }
+  }
+}

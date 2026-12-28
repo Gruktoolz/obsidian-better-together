@@ -1,0 +1,27 @@
+[package]
+name = "obsidian-official"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The official game executable: the platform's game with Obsidian's own in-game parts plugged in (docs/layers.md)"
+
+[[bin]]
+name = "obsidian-official"
+path = "src/main.rs"
+
+[dependencies]
+obsidian-game = { path = "../obsidian-game" }
+obsidian-platform = { path = "../obsidian-platform" }
+obsidian-heartbeat = { path = "../obsidian-heartbeat" }
+obsidian-friends = { path = "../obsidian-friends", features = ["game"] }
+obsidian-official-servers = { path = "../obsidian-official-servers" }
+obsidian-discord = { path = "../obsidian-discord" }
+log = "0.4"
+
+[build-dependencies]
+# The build script runs on the host, but embeds resources based on the target OS.
+winresource = "0.1"
+
+[lints]
+workspace = true

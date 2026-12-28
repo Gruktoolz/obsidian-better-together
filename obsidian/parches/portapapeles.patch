@@ -1,0 +1,13 @@
+diff --git a/crates/obsidian-client-input/src/clipboard.rs b/crates/obsidian-client-input/src/clipboard.rs
+index eaf2a2274f8..8126f8f08f0 100644
+--- a/crates/obsidian-client-input/src/clipboard.rs
++++ b/crates/obsidian-client-input/src/clipboard.rs
+@@ -165,2 +177,8 @@ impl Clipboard for SystemClipboard {
+         self.copied = Some(text.to_owned());
++        #[cfg(target_os = "android")]
++        if let Some(set) = ANDROID_SET.get() {
++            // obsidian:hook portapapeles
++            set(text); // obsidian:hook portapapeles
++        }
++        #[cfg(not(target_os = "android"))]
+         if let Some(system) = self.system()

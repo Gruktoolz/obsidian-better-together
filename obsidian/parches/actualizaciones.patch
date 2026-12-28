@@ -1,0 +1,11 @@
+diff --git a/crates/obsidian-client/src/game/startup_menu.rs b/crates/obsidian-client/src/game/startup_menu.rs
+index 91bdfb48a2c..2fb7118766e 100644
+--- a/crates/obsidian-client/src/game/startup_menu.rs
++++ b/crates/obsidian-client/src/game/startup_menu.rs
+@@ -410,2 +421,6 @@ pub(super) fn spawn_loader(
+             .map_err(|error| error.to_string());
++            // obsidian:hook actualizaciones
++            if let Err(error) = &result {
++                super::obsidian_actualizaciones::resources_failed(error);
++            }
+             let _ = sender.send(LoaderMsg::Done(result));

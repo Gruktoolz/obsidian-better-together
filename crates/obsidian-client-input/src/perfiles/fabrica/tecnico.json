@@ -1,0 +1,225 @@
+{
+ "version": 1,
+ "nombre": "Técnico",
+ "estilo": "Construcción y redstone con la distribución de PUBG Mobile: romper y colocar grandes, bloque en el lugar del visor, depuración y teclas en ruedas.",
+ "controles": [
+  {
+   "id": "joy",
+   "tipo": "joystick",
+   "etiqueta": "",
+   "x": 0.1745,
+   "y": 0.7022,
+   "tam": 0.27,
+   "opacidad": 0.6,
+   "zonaMuerta": 0.2,
+   "flotante": false,
+   "correr": true,
+   "correrAuto": false
+  },
+  {
+   "id": "romper",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.845,
+   "y": 0.7467,
+   "tam": 0.18,
+   "opacidad": 0.7,
+   "accion": "atacar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "colocar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.7425,
+   "y": 0.8367,
+   "tam": 0.15,
+   "opacidad": 0.7,
+   "accion": "usar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "saltar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.928,
+   "y": 0.6889,
+   "tam": 0.125,
+   "opacidad": 0.7,
+   "accion": "saltar",
+   "modo": "tap",
+   "girar": true
+  },
+  {
+   "id": "agachar",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.84,
+   "y": 0.9278,
+   "tam": 0.105,
+   "opacidad": 0.7,
+   "accion": "agachar",
+   "modo": "toggle",
+   "girar": true
+  },
+  {
+   "id": "bloque",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.9325,
+   "y": 0.52,
+   "tam": 0.105,
+   "opacidad": 0.7,
+   "accion": "clic_central",
+   "modo": "tap"
+  },
+  {
+   "id": "depurar",
+   "tipo": "radial",
+   "etiqueta": "Debug",
+   "x": 0.9025,
+   "y": 0.9278,
+   "tam": 0.105,
+   "opacidad": 0.7,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "F3",
+     "accion": "f3"
+    },
+    {
+     "etiqueta": "Chunks",
+     "accion": "f3+tecla:g"
+    },
+    {
+     "etiqueta": "Hitbox",
+     "accion": "f3+tecla:b"
+    },
+    {
+     "etiqueta": "Objetos",
+     "accion": "f3+tecla:h"
+    },
+    {
+     "etiqueta": "Recarga",
+     "accion": "f3+tecla:a"
+    },
+    {
+     "etiqueta": "Coords",
+     "accion": "f3+tecla:c"
+    },
+    {
+     "etiqueta": "Guardar",
+     "accion": "tecla:c+hotbar_1"
+    },
+    {
+     "etiqueta": "Cargar",
+     "accion": "tecla:x+hotbar_1"
+    }
+   ]
+  },
+  {
+   "id": "inv",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.0915,
+   "y": 0.9111,
+   "tam": 0.09,
+   "opacidad": 0.7,
+   "accion": "inventario",
+   "modo": "tap"
+  },
+  {
+   "id": "cmd",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.87,
+   "y": 0.0722,
+   "tam": 0.09,
+   "opacidad": 0.7,
+   "accion": "comando",
+   "modo": "tap"
+  },
+  {
+   "id": "pausa",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.795,
+   "y": 0.0722,
+   "tam": 0.09,
+   "opacidad": 0.7,
+   "accion": "pausa",
+   "modo": "tap"
+  },
+  {
+   "id": "hotbar",
+   "tipo": "hotbar",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.5,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95
+  },
+  {
+   "id": "mano2",
+   "tipo": "item",
+   "contexto": "juego",
+   "etiqueta": "",
+   "x": 0.3045,
+   "y": 0.955,
+   "tam": 0.082,
+   "opacidad": 0.95,
+   "accion": "usar_mano2",
+   "modo": "tap"
+  },
+  {
+   "id": "correr",
+   "tipo": "boton",
+   "etiqueta": "",
+   "x": 0.1735,
+   "y": 0.1889,
+   "tam": 0.12,
+   "opacidad": 0.8,
+   "accion": "correr",
+   "modo": "toggle"
+  },
+  {
+   "id": "teclas",
+   "tipo": "radial",
+   "etiqueta": "Teclas",
+   "x": 0.09,
+   "y": 0.28,
+   "tam": 0.1,
+   "opacidad": 0.75,
+   "vinculada": false,
+   "sectores": [
+    {
+     "etiqueta": "Ctrl",
+     "accion": "mod_ctrl"
+    },
+    {
+     "etiqueta": "Shift",
+     "accion": "mod_shift"
+    },
+    {
+     "etiqueta": "Alt",
+     "accion": "mod_alt"
+    },
+    {
+     "etiqueta": "Pick",
+     "accion": "clic_central"
+    },
+    {
+     "etiqueta": "Mano 2",
+     "accion": "usar_mano2"
+    },
+    {
+     "etiqueta": "Soltar",
+     "accion": "soltar"
+    }
+   ]
+  }
+ ]
+}

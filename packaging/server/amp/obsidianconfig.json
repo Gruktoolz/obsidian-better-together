@@ -1,0 +1,107 @@
+[
+    {
+        "DisplayName": "Accept the Minecraft EULA",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Ticked accepts the Minecraft EULA for this server. The first start fails until it is ticked.",
+        "Keywords": "obsidian,eula",
+        "FieldName": "ObsidianEula",
+        "InputType": "checkbox",
+        "ParamFieldName": "ObsidianEula",
+        "DefaultValue": "false",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    },
+    {
+        "DisplayName": "Obsidian release",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "The GitHub release tag to install: nightly (the current Nightly) or an exact tag. Read at install and reinstall only.",
+        "Keywords": "obsidian,version",
+        "FieldName": "ObsidianVersion",
+        "InputType": "text",
+        "ParamFieldName": "ObsidianVersion",
+        "DefaultValue": "nightly",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "World name",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "The world's folder name. Read on the first start only.",
+        "Keywords": "obsidian,world",
+        "FieldName": "ObsidianWorld",
+        "InputType": "text",
+        "ParamFieldName": "ObsidianWorld",
+        "DefaultValue": "world",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "World seed",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "The world's seed; empty picks a random one. Read on the first start only.",
+        "Keywords": "obsidian,seed",
+        "FieldName": "ObsidianSeed",
+        "InputType": "text",
+        "ParamFieldName": "ObsidianSeed",
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Whitelist",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Ticked turns the whitelist on, as in vanilla. Read on the first start only.",
+        "Keywords": "obsidian,whitelist",
+        "FieldName": "ObsidianWhitelist",
+        "InputType": "checkbox",
+        "ParamFieldName": "ObsidianWhitelist",
+        "DefaultValue": "true",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    },
+    {
+        "DisplayName": "Whitelisted players",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Names separated by commas, added to the whitelist. Read on the first start only.",
+        "Keywords": "obsidian,players",
+        "FieldName": "ObsidianPlayers",
+        "InputType": "text",
+        "ParamFieldName": "ObsidianPlayers",
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Operator",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "A player to make an operator. Read on the first start only.",
+        "Keywords": "obsidian,op",
+        "FieldName": "ObsidianOp",
+        "InputType": "text",
+        "ParamFieldName": "ObsidianOp",
+        "DefaultValue": "",
+        "EnumValues": {}
+    },
+    {
+        "DisplayName": "Online mode",
+        "Category": "Obsidian:public",
+        "Subcategory": "Server:dns:1",
+        "Description": "Ticked checks players' Minecraft accounts, as vanilla's online mode does (docs/hosting.md). Read on the first start only.",
+        "Keywords": "obsidian,online",
+        "FieldName": "ObsidianOnline",
+        "InputType": "checkbox",
+        "ParamFieldName": "ObsidianOnline",
+        "DefaultValue": "true",
+        "EnumValues": {
+            "False": "false",
+            "True": "true"
+        }
+    }
+]

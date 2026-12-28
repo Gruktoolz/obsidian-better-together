@@ -1,0 +1,9 @@
+[package]
+name = "mod-{id}"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# The launcher points this at the Obsidian source it builds the game from. Any other
+# dependency must be a crate and version in Obsidian's Cargo.lock.
+obsidian-client = { git = "https://github.com/Gruktoolz/obsidian-better-together"{rev} }

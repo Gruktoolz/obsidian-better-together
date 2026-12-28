@@ -1,0 +1,644 @@
+diff --git a/crates/obsidian-client-render/src/gfx.rs b/crates/obsidian-client-render/src/gfx.rs
+index bb9ebde464e..b8b885656c1 100644
+--- a/crates/obsidian-client-render/src/gfx.rs
++++ b/crates/obsidian-client-render/src/gfx.rs
+@@ -458,2 +463,9 @@ impl<'a> MeshFacts<'a> {
+             empty: mesh.solid.is_empty() && mesh.translucent.is_empty(),
++            // obsidian:hook shaders-moviles
++            sky_dark: !(mesh.solid.is_empty() && mesh.translucent.is_empty())
++                && mesh
++                    .solid
++                    .iter()
++                    .chain(&mesh.translucent)
++                    .all(|v| v.light & 0xFF == 0),
+         }
+@@ -1411,2 +1425,7 @@ pub struct Renderer {
+     block_entity_revision: u64,
++    /// Sections whose every vertex has sky light 0 (`MeshFacts::sky_dark`): the shader pack's
++    /// shadow pass leaves them out. Always on; the shadow of a section the sun cannot reach is
++    /// never seen.
++    // obsidian:hook shaders-moviles
++    sky_dark: crate::fast_hash::FxHashSet<SectionKey>,
+     /// The light sources of each section and their revision, for `block_light`.
+@@ -1458,2 +1477,4 @@ pub struct Renderer {
+     native: Option<native_pack::NativePack>,
++    /// obsidian:hook shaders-moviles — a native pack building on its own thread (`load_native_shader_pack`).
++    native_loading: Option<NativeLoading>,
+     /// Time the shader pack's passes on the GPU (F3, or `OBSIDIAN_SHADER_PACK_TIMING`).
+@@ -3700,2 +3734,4 @@ impl Renderer {
+         let limit = device.limits().max_texture_dimension_2d;
++        // obsidian:hook shaders-moviles
++        crate::hud::set_gpu_texture_limit(limit);
+         if atlas_width.max(atlas_height) > limit {
+@@ -4825,3 +4861,6 @@ impl Renderer {
+         // their opaque quads first, so each pass draws its part in a run or two.
+-        crate::mesher::group_parts(adapter.get_info().backend == wgpu::Backend::Metal);
++        // obsidian:hook shaders-moviles
++        crate::mesher::group_parts(
++            adapter.get_info().backend == wgpu::Backend::Metal || crate::phone::split_terrain(),
++        );
+         // Readable as storage where flat draws run: a shader pack's terrain program reads them.
+@@ -5076,3 +5116,6 @@ impl Renderer {
+             packed_on: packed_wanted(),
+-            cull_on: cull.is_some(),
++            // obsidian:hook shaders-moviles
++            // Off on Android unless OBSIDIAN_GPU_CULL asks for it (it saved no GPU
++            // time on an Adreno 740, and the compute pass is where weak GPUs lose the device).
++            cull_on: cull.is_some() && (!cfg!(target_os = "android") || cull_env.is_ok()),
+             sides_on: true,
+@@ -5405,4 +5450,12 @@ impl Renderer {
+         }
++        // obsidian:hook shaders-moviles
++        let cap = crate::phone::shared_map_cap();
++        let total: u64 = maps.iter().flatten().map(|m| m.pixels.len() as u64).sum();
++        if total > cap {
++            log::info!("Obsidian: shared atlas maps over the low-power cap, left out");
++        }
+         self.shared_material_maps = maps.each_ref().map(|map| {
+-            let map = map.as_ref().filter(|m| m.width.max(m.height) <= limit)?;
++            let map = map
++                .as_ref()
++                .filter(|m| total <= cap && m.width.max(m.height) <= limit)?;
+             Some(self.device.create_texture_with_data(
+@@ -5898,2 +5965,8 @@ impl Renderer {
+         self.occlusion.set(key, mesh.visibility);
++        if mesh.sky_dark {
++            // obsidian:hook shaders-moviles
++            self.sky_dark.insert(key);
++        } else {
++            self.sky_dark.remove(&key);
++        }
+         let changed = if mesh.block_entities.is_empty() {
+@@ -7130,2 +7222,5 @@ impl Renderer {
+     pub fn set_frame_generation(&mut self, on: bool) {
++        // obsidian:hook shaders-moviles
++        // Not on a phone: FSR 3.1's optical flow and its own present thread crashed testers' phones.
++        let on = on && !cfg!(target_os = "android");
+         if !on {
+@@ -8605,2 +8803,5 @@ impl Renderer {
+         // an Iris-format pack, only those whose shadow can fall into the camera's view.
++        // obsidian:hook shaders-moviles - the shadow update rate: reuse the last map between updates.
++        let shadow_reuse = !frame.title
++            && crate::phone::shadow_begin(frame.camera, frame.sky.sun_angle, frame.sky.moon_angle);
+         let shadow_view = self
+@@ -8780,4 +8981,12 @@ impl Renderer {
+                 boxed.clear();
+-                self.sections
+-                    .visible(camera, radius, &light, |_| true, |_, _| false, &mut boxed);
++                let dark = &self.sky_dark;
++                self.sections.visible(
++                    camera,
++                    radius,
++                    &light,
++                    // obsidian:hook shaders-moviles
++                    |key| !dark.contains(&key),
++                    |_, _| false,
++                    &mut boxed,
++                );
+                 seen.clear();
+@@ -8963,3 +9172,6 @@ impl Renderer {
+         // cutout pass.
+-        let split_solid = self.info.backend == wgpu::Backend::Metal && !warp_on;
++        let split_solid = (self.info.backend == wgpu::Backend::Metal
++            // obsidian:hook shaders-moviles
++            || crate::phone::split_terrain())
++            && !warp_on;
+         let parts = |fading: bool| -> &'static [(u8, Quads)] {
+@@ -10510,3 +10723,4 @@ impl Renderer {
+         // would double the solid draw calls and vertex work for nothing.
+-        let split_solid = self.info.backend == wgpu::Backend::Metal && !warp_on;
++        let split_solid = (self.info.backend == wgpu::Backend::Metal || crate::phone::split_terrain())
++            && !warp_on;
+         let translucent_pipeline = match warped {
+diff --git a/crates/obsidian-client-render/src/gfx/arena.rs b/crates/obsidian-client-render/src/gfx/arena.rs
+index 68b4f513261..25ec76d5034 100644
+--- a/crates/obsidian-client-render/src/gfx/arena.rs
++++ b/crates/obsidian-client-render/src/gfx/arena.rs
+@@ -616,3 +616,6 @@ impl Arena {
+     fn grown(&self, current: u64, len: u64) -> u64 {
+-        let step = current.min(PAGE_BYTES / self.stride);
++        // obsidian:hook shaders-moviles
++        let step = current
++            .min(PAGE_BYTES / self.stride)
++            .min((crate::phone::grow_step_cap() / self.stride).max(1));
+         (current + step).max(current + len).min(self.page_limit)
+diff --git a/crates/obsidian-client-render/src/gfx/hdr.rs b/crates/obsidian-client-render/src/gfx/hdr.rs
+index 6e48c81fd74..c2c556c9291 100644
+--- a/crates/obsidian-client-render/src/gfx/hdr.rs
++++ b/crates/obsidian-client-render/src/gfx/hdr.rs
+@@ -49,3 +49,8 @@ const NAMES: [(Output, &str); 2] = [(Output::Pq, "pq"), (Output::ScRgb, "scrgb")
+ /// `OBSIDIAN_HDR_OUTPUT=pq` or `scrgb` allows only that one.
++// obsidian:hook shaders-moviles
+ pub fn output(caps: &wgpu::SurfaceCapabilities) -> Option<Output> {
++    // obsidian:hook shaders-moviles
++    if cfg!(target_os = "android") {
++        return None;
++    }
+     pick(caps, std::env::var("OBSIDIAN_HDR_OUTPUT").ok().as_deref())
+@@ -61,3 +66,8 @@ fn pick(caps: &wgpu::SurfaceCapabilities, only: Option<&str>) -> Option<Output>
+ /// only the one `OBSIDIAN_HDR_OUTPUT` names, for HDR screenshots without an HDR display.
++// obsidian:hook shaders-moviles
+ pub fn offscreen_output() -> Option<Output> {
++    // obsidian:hook shaders-moviles
++    if cfg!(target_os = "android") {
++        return None;
++    }
+     named(std::env::var("OBSIDIAN_HDR_OUTPUT").ok().as_deref())
+diff --git a/crates/obsidian-client-render/src/gfx/pack_post.rs b/crates/obsidian-client-render/src/gfx/pack_post.rs
+index 15bad7c8700..c07172955a2 100644
+--- a/crates/obsidian-client-render/src/gfx/pack_post.rs
++++ b/crates/obsidian-client-render/src/gfx/pack_post.rs
+@@ -1469,18 +1501,41 @@ fn compile(
+         .map_or(1, |n| n.get())
+-        .clamp(1, 8)
+-        .min(jobs.len().max(1));
++        .clamp(1, 8);
++    // obsidian:hook shaders-moviles
++    let threads = crate::phone::pack_compile_threads(threads).min(jobs.len().max(1));
+     let next = AtomicUsize::new(0);
+     let refused = std::sync::Mutex::new(None);
++    // A driver compiler walks a big program's expression tree deep: on Mali the game died with a stack fault in these
++    // threads while the biggest programs of a pack compiled. They get a stack of their own, large (address space, not memory).
++    // obsidian:hook compat-gpu
++    const WORKER_STACK: usize = 128 << 20;
++    let work = || {
++        {
++            while !cancel.load(Ordering::Relaxed)
++                && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
++            {
++                // obsidian:hook shaders-moviles
++                if cfg!(target_os = "android") && crate::phone::memory_pressure() {
++                    // Android is about to kill the game for memory: stop here, and tell the pack apart.
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), OUT_OF_MEMORY.to_owned()));
++                    next.store(usize::MAX / 2, Ordering::Relaxed);
++                    break;
++                }
++                // obsidian:hook reportes
++                // A driver that kills the process (Mali's compiler) leaves no error: the last of these lines in the
++                // report is the program it died on.
++                log::info!("shader pack: compiling {}", job.label());
++                if let Err(e) = checked(device, || job.create(device)) {
++                    let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
++                    refused.get_or_insert((job.label().to_owned(), e));
++                }
++            }
++        }
++    };
+     std::thread::scope(|scope| {
+         for _ in 0..threads {
+-            scope.spawn(|| {
+-                while !cancel.load(Ordering::Relaxed)
+-                    && let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed))
+-                {
+-                    if let Err(e) = checked(device, || job.create(device)) {
+-                        let mut refused = refused.lock().unwrap_or_else(|e| e.into_inner());
+-                        refused.get_or_insert((job.label().to_owned(), e));
+-                    }
+-                }
+-            });
++            // Without the big stack the thread still builds (what it did before).
++            if std::thread::Builder::new().stack_size(WORKER_STACK).spawn_scoped(scope, &work).is_err() {
++                scope.spawn(&work);
++            }
+         }
+@@ -5011,2 +5080,9 @@ impl PackPost {
+     ) {
++        // The shadow update rate (`phone::shadow_begin`): between updates the last map stands.
++        // obsidian:hook shaders-moviles
++        if crate::phone::shadow_reusing() && self.shadow_targets.is_some() && self.images.is_empty() {
++            crate::phone::note_shadow_pass(true);
++            return;
++        }
++        crate::phone::note_shadow_pass(false);
+         // Opt-in only (`obsidian-graphics.txt` shadowCache). Off: always redraw, drop any cache.
+diff --git a/crates/obsidian-client-render/src/gfx/pack_uniforms.rs b/crates/obsidian-client-render/src/gfx/pack_uniforms.rs
+index 5ad9aca7965..535e21ccdc8 100644
+--- a/crates/obsidian-client-render/src/gfx/pack_uniforms.rs
++++ b/crates/obsidian-client-render/src/gfx/pack_uniforms.rs
+@@ -529,2 +527,13 @@ fn shadow_angle(frame: &Frame) -> f32 {
+ 
++/// The sky angles and the camera the shadow uses: the frame's own, or, while frames reuse a
++/// shadow map drawn a moment ago (`phone::shadow_frozen`), those it was drawn with.
++// obsidian:hook shaders-moviles
++fn shadow_sky(frame: &Frame) -> (f32, f32) {
++    crate::phone::shadow_frozen().map_or((frame.sky.sun_angle, frame.sky.moon_angle), |f| (f.1, f.2))
++}
++// obsidian:hook shaders-moviles
++fn shadow_eye(frame: &Frame) -> DVec3 {
++    crate::phone::shadow_frozen().map_or(frame.camera, |f| f.0)
++}
++
+ /// The angle in degrees `shadowModelView` turns the light's path by, from `shadowAngle`:
+@@ -567,2 +576,10 @@ pub fn shadow_model_view(frame: &Frame, shadow: &Shadow) -> (Mat4, Mat4) {
+     }
++    // A reused map was drawn around the camera of that moment; packs look it up from positions
++    // relative to the camera now, so the lookup moves by the camera's way since, or the shadows
++    // swim with every step the player takes.
++    // obsidian:hook shaders-moviles
++    if let Some((drawn_at, ..)) = crate::phone::shadow_frozen() {
++        let moved = (frame.camera - drawn_at).as_vec3();
++        m.translate(moved.x, moved.y, moved.z);
++    }
+     let inverse = m
+diff --git a/crates/obsidian-client-render/src/graphics.rs b/crates/obsidian-client-render/src/graphics.rs
+index cb10d70b419..c9e7ebafa6a 100644
+--- a/crates/obsidian-client-render/src/graphics.rs
++++ b/crates/obsidian-client-render/src/graphics.rs
+@@ -704,3 +704,8 @@ pub const INTEGRATED_LOD_DISTANCE: u32 = 128;
+ pub fn lod_capped(info: &wgpu::AdapterInfo) -> bool {
+-    info.device_type == wgpu::DeviceType::IntegratedGpu && !info.name.starts_with("Apple")
++    // obsidian:hook shaders-moviles
++    // obsidian:hook shaders-moviles - a phone's GPU reports as integrated: no cap there, the distance is the player's.
++    // (a low-memory phone keeps the cap)
++    (!cfg!(target_os = "android") || crate::phone::low_ram_device())
++        && info.device_type == wgpu::DeviceType::IntegratedGpu
++        && !info.name.starts_with("Apple")
+ }
+@@ -826,2 +831,31 @@ pub struct Graphics {
+     pub resolution_scale: u32,
++    /// Shader packs on a phone start from one of the pack's own lighter profiles, with the shadow
++    /// map capped, under whatever the player chose (`obsidian_shaders::auto_profile`). On by default
++    /// on Android; off runs the pack exactly as its defaults say. Not in the menu.
++    // obsidian:hook shaders-moviles
++    pub shader_auto: bool,
++    /// The world's resolution, in percent of the screen's, while a shader pack runs (never above
++    /// `resolution_scale`): packs pay for every pixel. 70 on Android, 100 elsewhere. Not in the menu.
++    pub shader_resolution_scale: u32,
++    /// Automatic quality and the thermal guard (`phone::switches`, `game/phone_perf.rs`): on by
++    /// default on a phone.
++    // obsidian:hook shaders-moviles
++    pub auto_quality: bool,
++    pub thermal_guard: bool,
++    /// Low-power mode (Obsidian, `phone`): keeps memory use down on every phone: reacts to memory
++    /// pressure and caps the shared atlas's PBR maps on a low tier.
++    pub low_power: bool,
++    /// Screen resolution (Obsidian, `phone`): the aspect ratio (0: the screen's own, 1 to 11:
++    /// `phone::ASPECTS`) and the size within it; the window's buffer is made that size and Android
++    /// stretches it to the screen. The launcher reads `bufferWidth`/`bufferHeight` when the game starts.
++    pub buffer_aspect: u8,
++    pub buffer_resolution: u8,
++    /// Obsidian: percent of the screen kept free at each edge by the menus and the F3 overlay (0 to 20),
++    /// and the F3 overlay's GUI scale (0 follows the GUI scale).
++    pub safe_zone: u32,
++    /// Obsidian: shadow map updates a second (0: every frame).
++    pub shadow_rate: u32,
++    /// Obsidian: the memory the game may use, in MiB (0: no limit; `phone::set_ram_limit`).
++    pub ram_limit: u32,
++    pub debug_size: u32,
+     /// FXAA over the world.
+@@ -909,4 +943,5 @@ impl Default for Graphics {
+             cache_copper_golem_statues: false,
+-            chunk_updates: 0,
+-            upload_budget_kib: 0,
++            // obsidian:hook shaders-moviles
++            chunk_updates: crate::phone::mobile_upload_budget().0,
++            upload_budget_kib: crate::phone::mobile_upload_budget().1,
+             texture_budget_mib: 0,
+@@ -922,2 +957,15 @@ impl Default for Graphics {
+             resolution_scale: 100,
++            shader_auto: false,
++            // obsidian:hook shaders-moviles
++            // A pack pays for every pixel: 70% of them on a phone, whichever it is.
++            shader_resolution_scale: 100,
++            auto_quality: false,
++            thermal_guard: false,
++            low_power: false,
++            buffer_aspect: 0,
++            buffer_resolution: 0,
++            safe_zone: 0,
++            shadow_rate: 0,
++            ram_limit: 0,
++            debug_size: 0,
+             fxaa: false,
+@@ -1135,5 +1198,16 @@ impl Graphics {
+     }
++    /// The world's resolution as a fraction of the screen's: `resolution_scale`, and no more than
++    /// `shader_resolution_scale` while a shader pack runs.
++    // obsidian:hook shaders-moviles
++    pub fn world_scale(&self, shader_pack_active: bool) -> f32 {
++        let scale = if shader_pack_active {
++            self.resolution_scale.min(self.shader_resolution_scale)
++        } else {
++            self.resolution_scale
++        };
++        scale as f32 / 100.0
++    }
+     pub fn serialize(&self) -> String {
+         let mut text = format!(
+-            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nentityCullingPrecheck:{}\nparticleCulling:{}\nleafCulling:{}\nopaqueIce:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nupscalingSharpness:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiNits:{}\nhdrLighting:{}\nbatteryMode:{}\nshadowCache:{}\ngraphicsApi:{}\npickedShaderPack:{}\nbatchTranslucent:{}\nhdrSmoothGradients:{}\ngpuCulling:{}\n",
++            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nentityCullingPrecheck:{}\nparticleCulling:{}\nleafCulling:{}\nopaqueIce:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nupscalingSharpness:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiNits:{}\nhdrLighting:{}\nbatteryMode:{}\nshadowCache:{}\ngraphicsApi:{}\npickedShaderPack:{}\nbatchTranslucent:{}\nhdrSmoothGradients:{}\ngpuCulling:{}\nshaderAuto:{}\nshaderResolutionScale:{}\nautoQuality:{}\nthermalGuard:{}\nlowPower:{}\nbufferAspect:{}\nbufferResolution:{}\nbufferWidth:{}\nbufferHeight:{}\nsafeZone:{}\ndebugSize:{}\nshadowRate:{}\nramLimit:{}\n",
+             self.preset.name(),
+@@ -1296,4 +1383,5 @@ pub fn apply_preset(preset: Preset, s: &mut crate::settings::Settings) {
+     g.animated_textures = true;
+-    g.chunk_updates = 0;
+-    g.upload_budget_kib = 0;
++    // obsidian:hook shaders-moviles
++    g.chunk_updates = crate::phone::mobile_upload_budget().0;
++    g.upload_budget_kib = crate::phone::mobile_upload_budget().1;
+     g.sky = true;
+diff --git a/crates/obsidian-client-render/src/graphics_ui.rs b/crates/obsidian-client-render/src/graphics_ui.rs
+index 72dd094c91b..e1edcd6788f 100644
+--- a/crates/obsidian-client-render/src/graphics_ui.rs
++++ b/crates/obsidian-client-render/src/graphics_ui.rs
+@@ -530,2 +605,18 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
+                     ),
++                    // obsidian:hook shaders-moviles
++                    h(
++                        H::ShadowRate,
++                        Saves,
++                        "How many times a second the pack's shadow map is drawn again; between them the last one stands and the shadows lag a little. Fewer is faster.",
++                    ),
++                    h(
++                        H::ShaderAuto,
++                        Saves,
++                        "Starts a pack from one of its own lighter profiles with a smaller shadow map. Your pack options always win.",
++                    ),
++                    h(
++                        H::ShaderResolution,
++                        Saves,
++                        "The world's resolution while a shader pack runs: packs pay for every pixel.",
++                    ),
+                 ],
+@@ -1326,2 +1519,53 @@ fn shown(item: Item, s: &Settings) -> bool {
+         Item::Extra(crate::extras::Item::Fullbright) => !s.fullbright_held,
++        // The phone's screen is always full: Obsidian hides the window settings (their values stay).
++        // obsidian:hook menu-semantico
++        Item::Vanilla(Opt::Fullscreen | Opt::ExclusiveFullscreen | Opt::ExclusiveMode) => {
++            !cfg!(target_os = "android")
++        }
++        // No menu blur on the phone (the effect is off): no row.
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - Opt::MenuBlur is hidden on the phone.
++        Item::Vanilla(Opt::MenuBlur) => !cfg!(target_os = "android"),
++        // Automatic on the phone (default on, guarded inside): no menu row, the saved value stays.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(H::CaveCulling | H::CacheSigns) => !cfg!(target_os = "android"),
++        // Phone performance: shown on the phone only (`phone::switches`, `Graphics::world_scale`).
++        Item::Obsidian(
++            // obsidian:hook shaders-moviles
++            H::ShaderAuto | H::ShaderResolution | H::AutoQuality | H::ThermalGuard,
++        ) => cfg!(target_os = "android"),
++        Item::Obsidian(H::LowPower | H::ScreenAspect | H::RamLimit) => cfg!(target_os = "android"),
++        // The size within the ratio chosen: only once a ratio is.
++        Item::Obsidian(H::ScreenResolution) => cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0,
++        // The phone's menu holds what a player can use. The rest the minimal profile sets (the saved
++        // values stay, and the options remain on a computer): the block-entity caches, LOD and BlueMap,
++        // chunk loading, GPU culling, shadow cache, translucent batching and HDR.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(
++            H::CacheShulkerBoxes
++            | H::CacheDecoratedPots
++            | H::CacheBells
++            | H::CacheChests
++            | H::CacheBanners
++            | H::CacheCopperGolemStatues
++            | H::DitherCutoutMips
++            | H::ChunkUpdates
++            | H::UploadBudget
++            | H::Workers
++            | H::GpuCulling
++            | H::EntityCullingPrecheck
++            | H::OpaqueIce
++            | H::ShadowCache
++            | H::TranslucentBatching
++            | H::Hdr
++            | H::HdrSmoothGradients
++            | H::HdrCalibrate,
++        ) => !cfg!(target_os = "android"),
++        // Frame Generation is not offered on a phone (it crashed testers' phones).
++        Item::Obsidian(H::FrameGeneration) => !cfg!(target_os = "android"),
++        // obsidian:hook perfiles-moviles
++        // The device-class button is gone: one minimal profile for every phone.
++        Item::Obsidian(H::RecommendedReset) => false,
++        // No presets on a phone: the minimal profile, and each player turns on what theirs can carry.
++        Item::Obsidian(H::Preset) => !cfg!(target_os = "android"),
+         _ => true,
+@@ -1456,5 +1697,13 @@ impl Screen for GraphicsScreen {
+                 })
+-                .collect(),
+-            listed: true,
+-            heading: None,
++                .collect();
++            // obsidian:hook shaders-moviles
++            let listed = groups.iter().any(|g| !g.rows.is_empty());
++            Sheet {
++                id: page,
++                name: lang::get(page.name()),
++                about: lang::get(page.about()),
++                groups,
++                listed,
++                heading: None,
++            }
+         };
+diff --git a/crates/obsidian-client-render/src/hud.rs b/crates/obsidian-client-render/src/hud.rs
+index 4dfbe22ccaf..a9bafa8eb30 100644
+--- a/crates/obsidian-client-render/src/hud.rs
++++ b/crates/obsidian-client-render/src/hud.rs
+@@ -129,2 +129,23 @@ pub const GLYPH_ROWS: u32 = 512;
+ pub const MAX_ATLAS_SIZE: u32 = 16384;
++/// The 2D texture limit of the GPU the game runs on, set by the renderer when it opens its
++/// device: a phone's PowerVR GE8320 allows 4096, and the default resources alone need 4096x5120.
++static GPU_TEXTURE_LIMIT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(MAX_ATLAS_SIZE);
++// obsidian:hook shaders-moviles
++pub fn set_gpu_texture_limit(side: u32) {
++    let side = side.clamp(2048, MAX_ATLAS_SIZE);
++    GPU_TEXTURE_LIMIT.store(side, std::sync::atomic::Ordering::Relaxed);
++    // obsidian:hook compat-gpu
++    crate::phone::remember_texture_limit(side);
++}
++/// The largest atlas side this GPU takes (at most `MAX_ATLAS_SIZE`). On a phone the atlas can be
++/// laid out before the renderer opens its device (the hidden prewarmed game): it then takes the
++/// limit the last device had, or 4096 the first time (11 PowerVR crashes in beta.2).
++fn atlas_side_limit() -> u32 {
++    let side = GPU_TEXTURE_LIMIT.load(std::sync::atomic::Ordering::Relaxed);
++    // obsidian:hook compat-gpu
++    if side == MAX_ATLAS_SIZE && cfg!(target_os = "android") {
++        return crate::phone::remembered_texture_limit().unwrap_or(4096).min(side);
++    }
++    side
++}
+ /// 128x128 atlas slots for map textures. A lobby paints its signs as walls of
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -8447,6 +8486,10 @@ impl Game<'_> {
+         let now = Instant::now();
+-        if self
++        // obsidian:hook shaders-moviles
++        let again = self
+             .last_device_recovery
+-            .is_some_and(|last| now.duration_since(last) < Duration::from_secs(60))
+-        {
++            .is_some_and(|last| now.duration_since(last) < Duration::from_secs(60));
++        // A weak GPU (Adreno 610: 29 of 600 tester reports) loses the device and then loses it again
++        // right after the rebuild at the same load: each loss lightens the next frame, and only the
++        // third in a row ends the game.
++        if obsidian_client::phone::note_device_loss(again) >= 3 {
+             return Err("the graphics device was lost again after recovery".into());
+@@ -8494,2 +8537,3 @@ impl Game<'_> {
+         self.adopt_renderer(renderer);
++        self.lighten_after_device_loss(); // obsidian:hook shaders-moviles
+         log::info!("Obsidian: graphics device recovered; rebuilding world meshes");
+diff --git a/crates/obsidian-client/src/game/control.rs b/crates/obsidian-client/src/game/control.rs
+index e2b3179a85f..f77162c45a0 100644
+--- a/crates/obsidian-client/src/game/control.rs
++++ b/crates/obsidian-client/src/game/control.rs
+@@ -143,3 +143,4 @@ impl Game<'_> {
+             mipmap_levels: s.mipmap_levels.max(0) as u32,
+-            resolution_scale: s.obsidian.resolution_scale as f32 / 100.0,
++            // obsidian:hook shaders-moviles
++            resolution_scale: s.obsidian.world_scale(!s.obsidian.shader_pack.is_empty()),
+             fxaa: s.obsidian.fxaa,
+diff --git a/crates/obsidian-client/src/game/native_shaders.rs b/crates/obsidian-client/src/game/native_shaders.rs
+index b2cb442d341..82a164adfd6 100644
+--- a/crates/obsidian-client/src/game/native_shaders.rs
++++ b/crates/obsidian-client/src/game/native_shaders.rs
+@@ -49,2 +49,16 @@ pub(super) struct NativeShaders {
+     resolved_at: Option<Instant>,
++    /// obsidian:hook shaders-moviles — the pack building on the renderer's thread (`finish_pending`).
++    pending: Option<Pending>,
++}
++
++/// What the game keeps while a native pack builds: what it prints and sets once it is built.
++struct Pending {
++    path: PathBuf,
++    stamp: Option<u64>,
++    id: String,
++    version: String,
++    name: String,
++    translucent: Vec<bool>,
++    reload: bool,
++    started: Instant,
+ }
+@@ -198,2 +214,37 @@ impl Game<'_> {
+     }
++
++    /// Ends what `tick_native_shader_pack` started once the renderer's thread has built the pack.
++    // obsidian:hook shaders-moviles
++    fn finish_pending_native_shader_pack(&mut self) {
++        let Some(renderer) = &mut self.renderer else {
++            return;
++        };
++        let Some(built) = renderer.poll_native_shader_pack() else {
++            return;
++        };
++        let Some(pending) = self.native_shaders.pending.take() else {
++            return;
++        };
++        match built {
++            Ok(labels) => {
++                self.set_translucent_layers(pending.translucent);
++                log::info!(
++                    "shader pack {} {}: {} in {} ms",
++                    pending.id,
++                    pending.version,
++                    labels.join(", "),
++                    pending.started.elapsed().as_millis()
++                );
++                if pending.reload {
++                    self.system_message(Text::literal(format!("Shader pack {} reloaded", pending.name)));
++                }
++            }
++            Err(problem) => {
++                remember(&pending.path, pending.stamp, None);
++                log::warn!("shader pack {} refused: {problem}", pending.name);
++                self.system_message(Text::colored(format!("Shader pack {} refused:", pending.name), RED));
++                self.system_message(Text::colored(problem, RED));
++            }
++        }
++    }
+ }
+diff --git a/crates/obsidian-client/src/game/options.rs b/crates/obsidian-client/src/game/options.rs
+index e10f7d53659..074d88839a9 100644
+--- a/crates/obsidian-client/src/game/options.rs
++++ b/crates/obsidian-client/src/game/options.rs
+@@ -578,3 +583,4 @@ impl Game<'_> {
+             r.set_world_post(
+-                s.obsidian.resolution_scale as f32 / 100.0,
++                // obsidian:hook shaders-moviles
++                s.obsidian.world_scale(!s.obsidian.shader_pack.is_empty()),
+                 s.obsidian.fxaa,
+diff --git a/crates/obsidian-client/src/game/shader_packs.rs b/crates/obsidian-client/src/game/shader_packs.rs
+index 0fc28051e31..087e3335b0b 100644
+--- a/crates/obsidian-client/src/game/shader_packs.rs
++++ b/crates/obsidian-client/src/game/shader_packs.rs
+@@ -61,2 +61,29 @@ pub(super) fn read_shader_options(
+ 
++/// On a phone (`shaderAuto`): one of the pack's lighter profiles and a capped shadow map, under
++/// the values the player chose (`obsidian_shaders::auto_profile`).
++// obsidian:hook shaders-moviles
++fn auto_profile_values(
++    pack: &Pack,
++    name: &str,
++    chosen: BTreeMap<String, String>,
++) -> BTreeMap<String, String> {
++    let macros = Macros::standard();
++    let text = pack.read_text("shaders.properties").unwrap_or_default();
++    let properties = Properties::parse(&text, &obsidian_shaders::properties_macros(pack, &macros));
++    let options = obsidian_shaders::options(pack);
++    let (values, picked) = obsidian_shaders::auto_profile::auto_values(
++        &properties,
++        &options,
++        obsidian_shaders::auto_profile::AutoProfile::HIGH,
++        &chosen,
++    );
++    log::info!(
++        "shader pack {name}: automatic profile `{}`, {} values ({} chosen by the player)",
++        picked.as_deref().unwrap_or("none"),
++        values.len(),
++        chosen.len()
++    );
++    values
++}
++
+ /// Saves the values chosen on the Shader Options page; none chosen removes the file.
+@@ -251,2 +282,7 @@ impl Game<'_> {
+         };
++        // The shader resolution applies while a pack runs (`Graphics::world_scale`).
++        // obsidian:hook shaders-moviles
++        static SCALED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
++        let scaled = u8::from(!picked.is_empty());
++        let scale_changed = SCALED.swap(scaled, std::sync::atomic::Ordering::Relaxed) != scaled;
+         if self.native_shaders.picked != picked {
+@@ -259,2 +295,20 @@ impl Game<'_> {
+         }
++        // The automatic profile switched: the pack loads again with its new values.
++        static AUTO: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
++        let auto = u8::from(self.settings.obsidian.shader_auto);
++        // obsidian:hook shaders-moviles
++        let auto_changed = AUTO.swap(auto, std::sync::atomic::Ordering::Relaxed) != auto;
++        if auto_changed && !picked.is_empty() && !scale_changed {
++            if let Some(renderer) = &mut self.renderer {
++                renderer.drop_shader_packs();
++            }
++        }
++        if scale_changed {
++            let h = &self.settings.obsidian;
++            let (scale, fxaa, taa) = (h.world_scale(!picked.is_empty()), h.fxaa, h.taa);
++            let (upscale, sharpness) = (h.upscaling.ratio(), h.upscaling_sharpness as f32 / 100.0);
++            if let Some(renderer) = &mut self.renderer {
++                renderer.set_world_post(scale, fxaa, taa, upscale, sharpness);
++            }
++        }
+         // A pack whose pipelines were building runs once they are built, or is turned off.
+@@ -315,3 +383,8 @@ impl Game<'_> {
+             let loaded = obsidian_client::crash::contain(|| {
+-                match Pack::open(&path).map(|p| p.with_chosen(chosen_shader_options(name))) {
++                match Pack::open(&path).map(|p| {
++                    let chosen = chosen_shader_options(name);
++                    // obsidian:hook shaders-moviles
++                    let chosen = if auto { auto_profile_values(&p, name, chosen) } else { chosen };
++                    p.with_chosen(chosen)
++                }) {
+                     Ok(pack) => {
+diff --git a/crates/obsidian-shaders/src/lib.rs b/crates/obsidian-shaders/src/lib.rs
+index 6c7aa6070a5..649a671b91d 100644
+--- a/crates/obsidian-shaders/src/lib.rs
++++ b/crates/obsidian-shaders/src/lib.rs
+@@ -17,2 +17,4 @@
+ 
++// obsidian:hook shaders-moviles
++pub mod auto_profile;
+ mod biomes;

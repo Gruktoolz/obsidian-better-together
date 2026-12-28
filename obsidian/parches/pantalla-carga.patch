@@ -1,0 +1,38 @@
+diff --git a/crates/obsidian-client/src/game/loading_screen.rs b/crates/obsidian-client/src/game/loading_screen.rs
+index 00d3a90f427..aa7a805ef9a 100644
+--- a/crates/obsidian-client/src/game/loading_screen.rs
++++ b/crates/obsidian-client/src/game/loading_screen.rs
+@@ -244,2 +279,9 @@ impl Loading {
+         }
++        // obsidian:hook pantalla-carga
++        // obsidian:hook pantalla-carga - the first frame is the boot screen, drawn BEFORE the title artwork's
++        // renderer rebuild (0.9 s of the main thread on the phone): the loading screen shows early.
++        #[cfg(target_os = "android")]
++        if !self.shown && self.renderer.is_some() && self.window.is_some() {
++            self.draw();
++        }
+         if let Err(error) = self.poll_menu_resources() {
+diff --git a/crates/obsidian-client/src/ui_theme.rs b/crates/obsidian-client/src/ui_theme.rs
+index 9a694486e16..94ebd214468 100644
+--- a/crates/obsidian-client/src/ui_theme.rs
++++ b/crates/obsidian-client/src/ui_theme.rs
+@@ -653,2 +653,5 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
+     // once the bundle is in) must not leak through.
++    // obsidian:hook pantalla-carga
++    // obsidian:hook pantalla-carga - the phone's boot frame is the window's own dark violet, no wordmark: no loading screen
++    let background = if cfg!(target_os = "android") { 0x0E0A17 } else { 0x000000 };
+     batch.fill(
+@@ -659,6 +662,10 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
+         batch.height,
+-        color::hex(0x000000, 255),
++        color::hex(background, 255),
+     );
+-    wordmark(atlas, batch);
+-    draw_boot_log(atlas, batch, logs);
++    // obsidian:hook pantalla-carga
++    // obsidian:hook pantalla-carga - the phone shows no console on its loading screen
++    if !cfg!(target_os = "android") {
++        wordmark(atlas, batch);
++        draw_boot_log(atlas, batch, logs);
++    }
+ }

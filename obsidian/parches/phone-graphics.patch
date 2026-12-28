@@ -1,0 +1,69 @@
+diff --git a/crates/obsidian-client-render/src/settings.rs b/crates/obsidian-client-render/src/settings.rs
+index bdd7292287a..0c4156c1d4a 100644
+--- a/crates/obsidian-client-render/src/settings.rs
++++ b/crates/obsidian-client-render/src/settings.rs
+@@ -351,2 +351,5 @@ impl Settings {
+     pub fn load(path: &Path) -> Self {
++        // Obsidian (crate::phone): a phone's first start takes its tier's settings.
++        // obsidian:hook phone-graphics
++        let first_start = cfg!(target_os = "android") && !path.exists();
+         let mut obsidian = path
+@@ -414,2 +417,15 @@ impl Settings {
+         ));
++        if first_start {
++            crate::phone::first_start(&mut settings);
++        }
++        // obsidian:hook perfiles-moviles
++        crate::phone::migrate_profile(&mut settings); // obsidian:hook perfiles-moviles
++        // obsidian:hook autorreparacion - a repair is saved at once, or the next start undoes it.
++        if crate::phone::repaired_now() {
++            settings.save(path);
++        }
++        // obsidian:hook phone-graphics - the RAM limit is known before anything sizes its memory.
++        crate::phone::set_ram_limit(settings.obsidian.ram_limit);
++        // obsidian:hook entrada-tactil
++        crate::touch_camera::sync(&settings.extras.touch); // obsidian:hook entrada-tactil
+         settings.describe_for_crashes();
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -11461,2 +11524,5 @@ impl Game<'_> {
+                             self.fps_at = Instant::now();
++                            // Obsidian: automatic quality (game/phone_perf.rs).
++                            // obsidian:hook phone-graphics
++                            self.tick_phone_perf();
+                         }
+diff --git a/crates/obsidian-client/src/game/integrated.rs b/crates/obsidian-client/src/game/integrated.rs
+index 80f701b552e..2970ab55542 100644
+--- a/crates/obsidian-client/src/game/integrated.rs
++++ b/crates/obsidian-client/src/game/integrated.rs
+@@ -808,3 +810,4 @@ impl Game<'_> {
+         // window's render distance is (Obsidian's options go to 64).
+-        let view_distance = self.settings.render_distance.max(2);
++        // obsidian:hook phone-graphics
++        let view_distance = obsidian_client::phone::capped_distance(self.settings.render_distance).max(2);
+         let config = HubConfig {
+diff --git a/crates/obsidian-client/src/game/resource_load.rs b/crates/obsidian-client/src/game/resource_load.rs
+index 263c0cce403..7ac4b6d9a2e 100644
+--- a/crates/obsidian-client/src/game/resource_load.rs
++++ b/crates/obsidian-client/src/game/resource_load.rs
+@@ -356,3 +356,6 @@ pub(super) fn load_resources(
+     obsidian_threads::jobs::configure(threads);
+-    obsidian_client::sprites::set_texture_budget(settings.obsidian.texture_budget_mib);
++    // obsidian:hook phone-graphics - the RAM limit shrinks the budget.
++    obsidian_client::sprites::set_texture_budget(obsidian_client::phone::limited_texture_budget(
++        settings.obsidian.texture_budget_mib,
++    ));
+     obsidian_client::sprites::set_labpbr_maps(shader_packs::picks_material_pack(settings));
+diff --git a/crates/obsidian-client/src/game/shader_packs.rs b/crates/obsidian-client/src/game/shader_packs.rs
+index 0fc28051e31..087e3335b0b 100644
+--- a/crates/obsidian-client/src/game/shader_packs.rs
++++ b/crates/obsidian-client/src/game/shader_packs.rs
+@@ -87,2 +114,6 @@ pub(super) fn dev_pack() -> Option<&'static str> {
+ pub(super) fn picked_pack(settings: &obsidian_client::settings::Settings) -> &str {
++    // obsidian:hook phone-graphics - a pack's passes and targets do not fit a phone with under 2.5 GiB.
++    if obsidian_client::phone::no_shader_packs() {
++        return "";
++    }
+     active_pack(

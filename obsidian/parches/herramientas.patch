@@ -1,0 +1,38 @@
+diff --git a/.githooks/pre-commit b/.githooks/pre-commit
+index abc64ac4e8d..7c855e74a22 100755
+--- a/.githooks/pre-commit
++++ b/.githooks/pre-commit
+@@ -6,2 +6,5 @@ for py in python3 python py; do
+     if "$py" -c "import sys; sys.exit(sys.version_info < (3,))" >/dev/null 2>&1; then
++        "$py" obsidian/verificar.py || exit 1
++        # obsidian:hook herramientas
++        "$py" obsidian/parches.py --guardar --silencioso && git add obsidian/parches
+         exec "$py" tools/check_public_tree.py
+diff --git a/Cargo.toml b/Cargo.toml
+index b1e33077e83..d385cbe3cd4 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -112,2 +116,11 @@ codegen-units = 1
+ 
++# obsidian:hook herramientas - the Android build with the most speed: full LTO across every crate
++# (slower to compile than `release`'s thin LTO). Panics still unwind: the game contains the ones a
++# shader pack or a driver raise instead of closing. `OBSIDIAN_RUST_PROFILE=obsidian`.
++[profile.obsidian]
++inherits = "release"
++lto = "fat"
++codegen-units = 1
++opt-level = 3
++
+ # Optimized but quick-to-link builds for iteration: cargo build --profile fast
+diff --git a/crates/obsidian-threads/src/lib.rs b/crates/obsidian-threads/src/lib.rs
+index eb31d1bb18f..b365a50dab6 100644
+--- a/crates/obsidian-threads/src/lib.rs
++++ b/crates/obsidian-threads/src/lib.rs
+@@ -8,2 +8,7 @@ pub mod heap_census;
+ pub mod jobs;
++// obsidian:hook entrada-fluida
++mod obsidian_nucleos;
++// obsidian:hook entrada-fluida
++// obsidian:hook herramientas
++pub use obsidian_nucleos::{frame_target, frame_work, pin_big, pin_helper, pgo_dump, trim_heap};
+ pub mod process_memory;

@@ -1,0 +1,49 @@
+diff --git a/crates/obsidian-client-core/src/lang.rs b/crates/obsidian-client-core/src/lang.rs
+index bf2a4cd628e..f89f6b8cf0b 100644
+--- a/crates/obsidian-client-core/src/lang.rs
++++ b/crates/obsidian-client-core/src/lang.rs
+@@ -85,3 +85,7 @@ fn bundled_code(code: &str) -> (&str, bool) {
+         "fr_ca" | "fr_ch" => ("fr_fr", false),
+-        "es_ar" | "es_cl" | "es_ec" | "es_mx" | "es_uy" | "es_ve" => ("es_es", false),
++        // Obsidian keeps one Spanish (es_mx) and one English (en_us) file; the other regional
++        // variants of each read it.
++        // obsidian:hook branding
++        code if code.starts_with("es_") => ("es_mx", false),
++        code if code.starts_with("en_") => ("en_us", false),
+         code => (code, false),
+@@ -489,2 +493,6 @@ impl Language {
+     pub fn load(sources: &[&dyn ResourceSource], code: &str) -> Self {
++        // Obsidian's kept languages (crate::branding::kept_language), on the phone build.
++        #[cfg(target_os = "android")]
++        // obsidian:hook branding
++        let code = crate::branding::kept_language(code);
+         let crate_files = CRATE_FILES.get().copied().unwrap_or_default();
+@@ -579,2 +587,8 @@ pub fn available(sources: &[&dyn ResourceSource]) -> Vec<LanguageInfo> {
+             for (code, info) in value["language"].as_object().into_iter().flatten() {
++                // Obsidian offers only the kept languages (crate::branding::kept_language).
++                #[cfg(target_os = "android")]
++                // obsidian:hook branding
++                if crate::branding::kept_language(code) != code.as_str() {
++                    continue;
++                }
+                 // Only languages whose file exists somewhere are selectable.
+@@ -599,3 +613,7 @@ pub fn available(sources: &[&dyn ResourceSource]) -> Vec<LanguageInfo> {
+ 
+-pub fn set(language: Language) {
++pub fn set(#[allow(unused_mut)] mut language: Language) {
++    // Obsidian's names (crate::branding), on the phone build.
++    #[cfg(target_os = "android")]
++    // obsidian:hook branding
++    crate::branding::apply(&language.code, &mut language.map);
+     BIDIRECTIONAL.store(language.bidirectional, Ordering::Relaxed);
+diff --git a/crates/obsidian-client/src/title.rs b/crates/obsidian-client/src/title.rs
+index f00b8255f00..6d85fbd93ce 100644
+--- a/crates/obsidian-client/src/title.rs
++++ b/crates/obsidian-client/src/title.rs
+@@ -2723,3 +2725,5 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
+                 }
+-                let version = format!("Obsidian {} (Rust)", obsidian_core::VANILLA_VERSION);
++                // obsidian:hook branding
++                let brand = if cfg!(target_os = "android") { "Obsidian" } else { "Obsidian" };
++                let version = format!("{brand} {} (Rust)", obsidian_core::VANILLA_VERSION);
+                 batch.text(atlas, &version, 2.0, h - 10.0, u32::MAX, true);

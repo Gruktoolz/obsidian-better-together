@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Obsidian
+GenericName=Game launcher
+Comment=Install, prepare and play Obsidian, Minecraft: Java Edition 26.3 rewritten in Rust
+Exec=obsidian-launcher
+Icon=obsidian
+Terminal=false
+Categories=Game;
+StartupWMClass=obsidian-launcher

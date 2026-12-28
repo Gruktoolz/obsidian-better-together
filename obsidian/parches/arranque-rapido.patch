@@ -1,0 +1,181 @@
+diff --git a/crates/obsidian-client-render/src/gfx.rs b/crates/obsidian-client-render/src/gfx.rs
+index bb9ebde464e..b8b885656c1 100644
+--- a/crates/obsidian-client-render/src/gfx.rs
++++ b/crates/obsidian-client-render/src/gfx.rs
+@@ -243,2 +243,4 @@ mod readback;
+ mod resident;
++// obsidian:hook arranque-rapido
++mod pipeline_disk;
+ mod reuse;
+@@ -2918,2 +2950,4 @@ impl Renderer {
+         let generation = reuse.begin();
++        // obsidian:hook arranque-rapido
++        reuse.open_disk(&device, &adapter.get_info());
+         let kept = reuse.on(&device);
+@@ -7514,2 +7612,4 @@ impl Renderer {
+         )?;
++        // obsidian:hook arranque-rapido
++        pipeline_disk::save_shared();
+         self.native = pack.draws().then_some(pack);
+diff --git a/crates/obsidian-client-render/src/gfx/arena.rs b/crates/obsidian-client-render/src/gfx/arena.rs
+index 68b4f513261..25ec76d5034 100644
+--- a/crates/obsidian-client-render/src/gfx/arena.rs
++++ b/crates/obsidian-client-render/src/gfx/arena.rs
+@@ -1151,4 +1154,8 @@ mod tests {
+         };
++        let reuse = crate::gfx::reuse::Reuse::default();
++        // obsidian:hook arranque-rapido
++        let kept = reuse.on(&device);
+         let mut flat = flat::Flat::new(
+             &device,
++            &kept,
+             &terrain_layout,
+diff --git a/crates/obsidian-client-render/src/gfx/flat.rs b/crates/obsidian-client-render/src/gfx/flat.rs
+index 0f97dfb3766..152d9f7c80e 100644
+--- a/crates/obsidian-client-render/src/gfx/flat.rs
++++ b/crates/obsidian-client-render/src/gfx/flat.rs
+@@ -387,2 +390,5 @@ impl Flat {
+         device: &wgpu::Device,
++        // obsidian:hook arranque-rapido - layouts kept across renderer rebuilds so the
++        // pipelines naming them match `reuse` (a fresh layout id missed all 17 terrain ones).
++        kept: &super::reuse::On<'_>,
+         terrain_layout: &wgpu::BindGroupLayout,
+diff --git a/crates/obsidian-client-render/src/gfx/reuse.rs b/crates/obsidian-client-render/src/gfx/reuse.rs
+index ae5a8f32d5e..7004951d436 100644
+--- a/crates/obsidian-client-render/src/gfx/reuse.rs
++++ b/crates/obsidian-client-render/src/gfx/reuse.rs
+@@ -15,5 +15,17 @@ use std::{
+     collections::HashMap,
+-    sync::{Mutex, PoisonError},
++    sync::{
++        Mutex, PoisonError,
++        atomic::{AtomicU64, Ordering::Relaxed},
++    },
+ };
+ 
++// Startup profile read by tools/obsidian_arranque.py: [unused, compile microseconds, hits, misses].
++// obsidian:hook arranque-rapido
++static STATS: [AtomicU64; 4] = [
++    AtomicU64::new(0),
++    AtomicU64::new(0),
++    AtomicU64::new(0),
++    AtomicU64::new(0),
++];
++
+ /// One map of kept objects with the generation each was last asked for in.
+@@ -71,2 +87,4 @@ pub struct Reuse {
+     render: Kept<wgpu::RenderPipeline>,
++    // obsidian:hook arranque-rapido
++    disk: Mutex<Option<super::pipeline_disk::Disk>>,
+ }
+@@ -83,3 +101,23 @@ impl Reuse {
+     /// used are dropped here (the renderers still alive hold their own).
++    /// Opens the driver's pipeline cache file for `device` (once; see `pipeline_disk`).
++    // obsidian:hook arranque-rapido
++    pub fn open_disk(&self, device: &wgpu::Device, info: &wgpu::AdapterInfo) {
++        let mut disk = self.disk.lock().unwrap_or_else(PoisonError::into_inner);
++        if disk.is_none() {
++            *disk = super::pipeline_disk::Disk::open(device, info);
++        }
++    }
+     pub fn finish(&self, generation: u32) {
++        if STATS[3].load(Relaxed) > 0
++            && let Some(disk) = self.disk.lock().unwrap_or_else(PoisonError::into_inner).as_mut()
++        {
++            disk.save();
++        }
++        log::info!(
++            "Obsidian renderer: reuse stats key {} us, make {} us, hits {}, misses {}",
++            STATS[0].swap(0, Relaxed),
++            STATS[1].swap(0, Relaxed),
++            STATS[2].swap(0, Relaxed),
++            STATS[3].swap(0, Relaxed)
++        );
+         self.shaders.keep_only(generation);
+@@ -150,3 +188,12 @@ impl On<'_> {
+         self.reuse.render.get(key, self.generation, || {
+-            self.device.create_render_pipeline(descriptor)
++            let disk = self.reuse.disk.lock().unwrap_or_else(PoisonError::into_inner);
++            match disk.as_ref() {
++                Some(disk) => {
++                    let mut descriptor = descriptor.clone();
++                    // obsidian:hook arranque-rapido
++                    descriptor.cache = Some(disk.cache());
++                    self.device.create_render_pipeline(&descriptor)
++                }
++                None => self.device.create_render_pipeline(descriptor),
++            }
+         })
+diff --git a/crates/obsidian-client-render/src/gfx/surface_setup.rs b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+index f230aba7e67..4753a308fda 100644
+--- a/crates/obsidian-client-render/src/gfx/surface_setup.rs
++++ b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+@@ -140,2 +142,4 @@ pub(super) async fn open_adapter(
+         | ray_query::features(adapter)
++        // obsidian:hook arranque-rapido
++        | super::pipeline_disk::features(adapter)
+         | (adapter.features()
+diff --git a/crates/obsidian-client/src/game/resource_load.rs b/crates/obsidian-client/src/game/resource_load.rs
+index 263c0cce403..7ac4b6d9a2e 100644
+--- a/crates/obsidian-client/src/game/resource_load.rs
++++ b/crates/obsidian-client/src/game/resource_load.rs
+@@ -534,2 +537,5 @@ pub(super) fn load_resources(
+                 write_prepared_files(vanilla_root);
++                // obsidian:hook arranque-rapido
++                // obsidian:hook precarga
++                crate::obsidian_prewarm::worldgen(&root, assets.registry); // obsidian:hook precarga
+                 Ok(())
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;
+diff --git a/crates/obsidian-hdr/src/lib.rs b/crates/obsidian-hdr/src/lib.rs
+index 4c359727c9e..cec76fa34d2 100644
+--- a/crates/obsidian-hdr/src/lib.rs
++++ b/crates/obsidian-hdr/src/lib.rs
+@@ -120 +121,17 @@ mod tests {
+ }
++
++/// Obsidian (module `arranque-rapido`): a pipeline cache made from the bytes a previous run saved
++/// with `PipelineCache::get_data` on this same driver (the cache key names vendor, device and
++/// driver version). The game crate forbids unsafe code, so the call is made here. Bytes the
++/// driver rejects start an empty cache (`fallback`).
++// obsidian:hook arranque-rapido
++pub fn pipeline_cache(device: &wgpu::Device, data: Option<&[u8]>) -> wgpu::PipelineCache {
++    // SAFETY: `data` is from `get_data` of a cache keyed for this driver, or None.
++    unsafe {
++        device.create_pipeline_cache(&wgpu::PipelineCacheDescriptor {
++            label: Some("Obsidian pipeline cache"),
++            data,
++            fallback: true,
++        })
++    }
++}

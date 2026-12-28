@@ -1,0 +1,111 @@
+diff --git a/crates/obsidian-client-render/src/graphics_ui.rs b/crates/obsidian-client-render/src/graphics_ui.rs
+index 72dd094c91b..e1edcd6788f 100644
+--- a/crates/obsidian-client-render/src/graphics_ui.rs
++++ b/crates/obsidian-client-render/src/graphics_ui.rs
+@@ -72,2 +72,4 @@ pub enum H {
+     Preset,
++    // obsidian:hook perfiles-moviles
++    RecommendedReset, // obsidian:hook perfiles-moviles
+     LodDistance,
+@@ -177,2 +199,8 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
+                     vec![
++                        // obsidian:hook perfiles-moviles
++                        h(
++                            H::RecommendedReset,
++                            None,
++                            "Applies the settings recommended for this device (distance, budgets, automatic quality) so it holds 60 FPS. Your other options stay.",
++                        ),
+                         h(
+@@ -842,2 +947,5 @@ impl H {
+             H::Preset => labelled("Preset", g.preset.label()),
++            // obsidian:hook perfiles-moviles
++            H::RecommendedReset => labelled("Reset to Minimal", ""),
++            H::Repair => labelled("Repair Settings", ""),
+             H::LodDistance => match g.lod_distance {
+@@ -999,2 +1153,12 @@ impl H {
+         }
++        if self == H::Repair {
++            // obsidian:hook autorreparacion
++            crate::phone::repair(s, 2); // obsidian:hook autorreparacion
++            return;
++        }
++        if self == H::RecommendedReset {
++            // obsidian:hook perfiles-moviles
++            crate::phone::apply_recommended(s); // obsidian:hook perfiles-moviles
++            return;
++        }
+         if self == H::Preset {
+@@ -1326,2 +1519,53 @@ fn shown(item: Item, s: &Settings) -> bool {
+         Item::Extra(crate::extras::Item::Fullbright) => !s.fullbright_held,
++        // The phone's screen is always full: Obsidian hides the window settings (their values stay).
++        // obsidian:hook menu-semantico
++        Item::Vanilla(Opt::Fullscreen | Opt::ExclusiveFullscreen | Opt::ExclusiveMode) => {
++            !cfg!(target_os = "android")
++        }
++        // No menu blur on the phone (the effect is off): no row.
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - Opt::MenuBlur is hidden on the phone.
++        Item::Vanilla(Opt::MenuBlur) => !cfg!(target_os = "android"),
++        // Automatic on the phone (default on, guarded inside): no menu row, the saved value stays.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(H::CaveCulling | H::CacheSigns) => !cfg!(target_os = "android"),
++        // Phone performance: shown on the phone only (`phone::switches`, `Graphics::world_scale`).
++        Item::Obsidian(
++            // obsidian:hook shaders-moviles
++            H::ShaderAuto | H::ShaderResolution | H::AutoQuality | H::ThermalGuard,
++        ) => cfg!(target_os = "android"),
++        Item::Obsidian(H::LowPower | H::ScreenAspect | H::RamLimit) => cfg!(target_os = "android"),
++        // The size within the ratio chosen: only once a ratio is.
++        Item::Obsidian(H::ScreenResolution) => cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0,
++        // The phone's menu holds what a player can use. The rest the minimal profile sets (the saved
++        // values stay, and the options remain on a computer): the block-entity caches, LOD and BlueMap,
++        // chunk loading, GPU culling, shadow cache, translucent batching and HDR.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(
++            H::CacheShulkerBoxes
++            | H::CacheDecoratedPots
++            | H::CacheBells
++            | H::CacheChests
++            | H::CacheBanners
++            | H::CacheCopperGolemStatues
++            | H::DitherCutoutMips
++            | H::ChunkUpdates
++            | H::UploadBudget
++            | H::Workers
++            | H::GpuCulling
++            | H::EntityCullingPrecheck
++            | H::OpaqueIce
++            | H::ShadowCache
++            | H::TranslucentBatching
++            | H::Hdr
++            | H::HdrSmoothGradients
++            | H::HdrCalibrate,
++        ) => !cfg!(target_os = "android"),
++        // Frame Generation is not offered on a phone (it crashed testers' phones).
++        Item::Obsidian(H::FrameGeneration) => !cfg!(target_os = "android"),
++        // obsidian:hook perfiles-moviles
++        // The device-class button is gone: one minimal profile for every phone.
++        Item::Obsidian(H::RecommendedReset) => false,
++        // No presets on a phone: the minimal profile, and each player turns on what theirs can carry.
++        Item::Obsidian(H::Preset) => !cfg!(target_os = "android"),
+         _ => true,
+diff --git a/crates/obsidian-client-render/src/settings.rs b/crates/obsidian-client-render/src/settings.rs
+index bdd7292287a..0c4156c1d4a 100644
+--- a/crates/obsidian-client-render/src/settings.rs
++++ b/crates/obsidian-client-render/src/settings.rs
+@@ -414,2 +417,15 @@ impl Settings {
+         ));
++        if first_start {
++            crate::phone::first_start(&mut settings);
++        }
++        // obsidian:hook perfiles-moviles
++        crate::phone::migrate_profile(&mut settings); // obsidian:hook perfiles-moviles
++        // obsidian:hook autorreparacion - a repair is saved at once, or the next start undoes it.
++        if crate::phone::repaired_now() {
++            settings.save(path);
++        }
++        // obsidian:hook phone-graphics - the RAM limit is known before anything sizes its memory.
++        crate::phone::set_ram_limit(settings.obsidian.ram_limit);
++        // obsidian:hook entrada-tactil
++        crate::touch_camera::sync(&settings.extras.touch); // obsidian:hook entrada-tactil
+         settings.describe_for_crashes();

@@ -1,0 +1,167 @@
+diff --git a/crates/obsidian-android/src/lib.rs b/crates/obsidian-android/src/lib.rs
+new file mode 100644
+index 00000000000..ebed692dd32
+--- /dev/null
++++ b/crates/obsidian-android/src/lib.rs
+@@ -0,0 +1,32 @@
++//! The single exported native entry point. Gameplay remains in obsidian-client.
++
++#[cfg(target_os = "android")]
++mod resource_import;
++
++#[cfg(target_os = "android")]
++mod back_bridge;
++
++#[cfg(target_os = "android")]
++
++#[cfg(target_os = "android")]
++mod registry_bridge;
++
++#[cfg(target_os = "android")]
++#[unsafe(no_mangle)]
++fn android_main(app: winit::platform::android::activity::AndroidApp) {
++    let game_home = app.internal_data_path().map(|path| path.join("game"));
++    if let Some(home) = &game_home {
++        if let Err(error) = std::fs::create_dir_all(home) {
++            eprintln!("Obsidian: cannot create game data folder: {error}");
++        }
++    }
++    if let Some(home) = &game_home {
++        if let Err(error) = resource_import::import_shared_zip(&app, home) {
++            eprintln!("Obsidian: resource ZIP import failed: {error}");
++        }
++    }
++    // Obsidian's own in-game parts, as its official executable registers them.
++    // obsidian:hook activity-bridge
++    obsidian_official::register();
++    obsidian_client::android::run(app);
++}
+diff --git a/crates/obsidian-client-render/src/audio.rs b/crates/obsidian-client-render/src/audio.rs
+index f3468ab3a06..a53b4b0145e 100644
+--- a/crates/obsidian-client-render/src/audio.rs
++++ b/crates/obsidian-client-render/src/audio.rs
+@@ -1183,2 +1183,37 @@ fn output_disabled(var: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<S
+ }
++/// Opens one silent output stream on a worker thread and drops it: the first stream a process opens
++/// pays for the system's audio service (about 3 s on the test phone, on the thread that draws), so
++/// the game's own open, later on that thread, finds it ready. Obsidian's phone start.
++#[cfg(feature = "audio")]
++// obsidian:hook activity-bridge
++pub fn prewarm() {
++    let _ = std::thread::Builder::new()
++        .name("audio-prewarm".into())
++        .spawn(|| {
++            let started = std::time::Instant::now();
++            let Some(device) = cpal::default_host().default_output_device() else {
++                return;
++            };
++            let Ok(config) = device.default_output_config() else {
++                return;
++            };
++            if config.sample_format() != cpal::SampleFormat::F32 {
++                return;
++            }
++            let silent = device.build_output_stream(
++                &config.config(),
++                |data: &mut [f32], _| data.fill(0.0),
++                |_| {},
++                None,
++            );
++            if let Ok(stream) = silent {
++                let _ = stream.play();
++                std::thread::sleep(std::time::Duration::from_millis(250));
++                log::info!("Obsidian: audio prewarmed in {} ms", started.elapsed().as_millis());
++            }
++        });
++}
++#[cfg(not(feature = "audio"))]
++pub fn prewarm() {}
++
+ /// An output stream on `device` in its default configuration, whatever its
+@@ -1460,4 +1506,8 @@ impl Audio {
+         // change fills it. Elsewhere it starts with every device listed, as before.
++        // obsidian:hook activity-bridge
++        // obsidian:hook activity-bridge - nor does the phone list them here: it cost about 0.8 s on the
++        // thread that draws, before the first frame. The first look is the background one in
++        // `should_change_device`; the output opened now is the one it is compared to.
+         #[cfg(feature = "audio")]
+-        let devices = if live && cards.is_none() {
++        let devices = if live && cards.is_none() && !cfg!(target_os = "android") {
+             output_devices()
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -12841 +12919,10 @@ mod vibration_source_tests;
+ mod vibration_tests;
++
++/// The window's event loop: Android's comes from the activity.
++// obsidian:hook activity-bridge
++pub(crate) fn new_event_loop() -> std::result::Result<EventLoop<()>, winit::error::EventLoopError> {
++    #[cfg(target_os = "android")]
++    return crate::android::event_loop();
++    #[cfg(not(target_os = "android"))]
++    EventLoop::new()
++}
+diff --git a/crates/obsidian-client/src/game/loading_screen.rs b/crates/obsidian-client/src/game/loading_screen.rs
+index 00d3a90f427..aa7a805ef9a 100644
+--- a/crates/obsidian-client/src/game/loading_screen.rs
++++ b/crates/obsidian-client/src/game/loading_screen.rs
+@@ -31,3 +31,4 @@ pub(super) fn run_event_loop(mut game: Game<'_>) -> Result<()> {
+     let mut split = split::Split::new(game);
+-    let result = EventLoop::new()?.run_app(&mut split);
++    // obsidian:hook activity-bridge
++    let result = super::new_event_loop()?.run_app(&mut split);
+     game = split.host;
+diff --git a/crates/obsidian-client/src/game/no_resources.rs b/crates/obsidian-client/src/game/no_resources.rs
+index 299223a5ed4..fefc372fc91 100644
+--- a/crates/obsidian-client/src/game/no_resources.rs
++++ b/crates/obsidian-client/src/game/no_resources.rs
+@@ -34,3 +34,4 @@ pub(super) fn show(looked_in: &std::path::Path, settings: &Settings) -> Result<(
+     obsidian_client::hud::GUI_SCALE.store(settings.gui_scale, Ordering::Relaxed);
+-    EventLoop::new()?.run_app(&mut app)?;
++    // obsidian:hook activity-bridge
++    super::new_event_loop()?.run_app(&mut app)?;
+     app.error.map_or(Ok(()), Err)
+diff --git a/crates/obsidian-client/src/game/resource_loader.rs b/crates/obsidian-client/src/game/resource_loader.rs
+index 75e87a30b72..62264cfae64 100644
+--- a/crates/obsidian-client/src/game/resource_loader.rs
++++ b/crates/obsidian-client/src/game/resource_loader.rs
+@@ -300,3 +303,4 @@ pub(super) fn run_loading(
+     let mut app = App::Loading(Box::new(loading));
+-    let result = EventLoop::new()?.run_app(&mut app);
++    // obsidian:hook activity-bridge
++    let result = super::new_event_loop()?.run_app(&mut app);
+     narrator::stop();
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;

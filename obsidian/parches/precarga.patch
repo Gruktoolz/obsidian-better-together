@@ -1,0 +1,190 @@
+diff --git a/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt b/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt
+new file mode 100644
+index 00000000000..828eb25c9cc
+--- /dev/null
++++ b/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt
+@@ -0,0 +1,56 @@
++package dev.obsidianreborn.android
++
++/** Narrow JNI bridge to Obsidian's existing, validated resource installer and platform inputs. */
++object NativeBridge {
++  init {
++    System.loadLibrary("obsidian_android")
++  }
++
++  @JvmStatic external fun importResourceZip(archivePath: String, gameHome: String): String?
++
++  /** Validates resources laid out from Mojang's servers in `staging` and swaps them in. */
++  @JvmStatic external fun installPreparedResources(staging: String, gameHome: String): String?
++
++  @JvmStatic external fun verifyRegistryFile(indexJson: String, projectId: String, version: String, filePath: String): String
++
++  @JvmStatic external fun obsidianModApiLevel(): Int
++
++  /** Current compiled engine metadata and read-only compatibility preflight. */
++  @JvmStatic external fun engineContract(requestJson: String): String
++
++  @JvmStatic external fun checkJavaModJar(jarPath: String, outputDir: String): String
++
++  @JvmStatic external fun reportSafeInsets(
++    left: Int, top: Int, right: Int, bottom: Int, imeBottom: Int, imeVisible: Boolean
++  )
++
++  @JvmStatic external fun requestGameBack()
++
++  @JvmStatic external fun reportGyroscope(yawDeltaRad: Float, pitchDeltaRad: Float)
++
++  @JvmStatic external fun clearGyroscope()
++
++  // obsidian:hook menu-semantico
++  @JvmStatic external fun reportInputDevices(keyboard: Boolean, mouse: Boolean, gamepad: Boolean)
++  /** Obsidian (precarga): Play has reached the hidden game; the engine reads the launch options again. */
++  // obsidian:hook precarga
++  @JvmStatic external fun prewarmGo()
++
++  @JvmStatic external fun reportThermalStatus(status: Int)
++
++  @JvmStatic external fun reportDisplayRefreshRate(rate: Float)
++
++  /** Android's onTrimMemory level (module `estabilidad`): the allocator gives its free pages back. */
++  @JvmStatic external fun reportTrimMemory(level: Int)
++
++  /** The system clipboard's text, so the game can paste what was copied in other apps. */
++  @JvmStatic external fun reportClipboardText(text: String)
++
++  /** Text and editing operations from the Android soft keyboard's InputConnection. */
++  @JvmStatic external fun reportImeText(text: String)
++  @JvmStatic external fun reportImeDelete(before: Int, after: Int)
++  @JvmStatic external fun reportImeAction(action: Int)
++
++  /** Controlled debug-only test crash (SIGSEGV) for verifying ApplicationExitInfo tombstone capture on API 31+. */
++  @JvmStatic external fun triggerDebugCrash()
++}
+diff --git a/android-launcher/app/src/main/res/values/themes.xml b/android-launcher/app/src/main/res/values/themes.xml
+new file mode 100644
+index 00000000000..9d67ba0b4b3
+--- /dev/null
++++ b/android-launcher/app/src/main/res/values/themes.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++
++    <style name="Theme.Obsidian" parent="android:Theme.Material.NoActionBar">
++        <item name="android:windowFullscreen">true</item>
++        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++    </style>
++
++    <!-- Sólo el launcher: la ventana nace con el fondo de la entrada (sin destello gris). -->
++    <style name="Theme.Obsidian.Launcher" parent="Theme.Obsidian">
++        <item name="android:windowBackground">@color/launcher_intro_background</item>
++    </style>
++
++    <!-- Obsidian (precarga): la ventana del juego es translúcida y sin fondo: oculta, deja ver el
++         launcher debajo; si algo falla se ve el launcher, nunca negro. -->
++    <!-- obsidian:hook precarga -->
++    <!-- obsidian:hook controles-perfiles - the controls editor: translucent, so over the game the real game shows behind it. -->
++    <style name="Theme.Obsidian.Controles" parent="android:Theme.Material.NoActionBar">
++        <item name="android:windowIsTranslucent">true</item>
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowAnimationStyle">@null</item>
++        <item name="android:windowFullscreen">true</item>
++    </style>
++    # obsidian:hook precarga
++    <style name="Theme.Obsidian.Game" parent="Theme.Obsidian">
++        <item name="android:windowIsTranslucent">true</item>
++        <item name="android:windowBackground">@android:color/transparent</item>
++        <item name="android:windowAnimationStyle">@null</item>
++    </style>
++</resources>
+\ No newline at end of file
+diff --git a/crates/obsidian-client/src/game/resource_load.rs b/crates/obsidian-client/src/game/resource_load.rs
+index 263c0cce403..7ac4b6d9a2e 100644
+--- a/crates/obsidian-client/src/game/resource_load.rs
++++ b/crates/obsidian-client/src/game/resource_load.rs
+@@ -534,2 +537,5 @@ pub(super) fn load_resources(
+                 write_prepared_files(vanilla_root);
++                // obsidian:hook arranque-rapido
++                // obsidian:hook precarga
++                crate::obsidian_prewarm::worldgen(&root, assets.registry); // obsidian:hook precarga
+                 Ok(())
+diff --git a/crates/obsidian-client/src/game/window_handler.rs b/crates/obsidian-client/src/game/window_handler.rs
+index 135427a993c..03289dd37d7 100644
+--- a/crates/obsidian-client/src/game/window_handler.rs
++++ b/crates/obsidian-client/src/game/window_handler.rs
+@@ -384,3 +462,42 @@ impl ApplicationHandler for Game<'_> {
+     }
++    #[cfg(target_os = "android")]
++    // obsidian:hook android-input
++    fn user_event(&mut self, _event_loop: &ActiveEventLoop, _event: ()) {
++        // Obsidian (game/android_input.rs): Back and the system keyboard.
++        self.android_user_event();
++    }
+     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
++        #[cfg(target_os = "android")]
++        self.sync_android_ime();
++        #[cfg(target_os = "android")]
++        if self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
++            crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
++            event_loop.set_control_flow(ControlFlow::Wait);
++            return;
++        }
++        // obsidian:hook estabilidad
++        // obsidian:hook precarga - hidden behind the launcher the menu is already drawn: no frames
++        // until Play (the last one stays on the transparent window), only a look at the go.
++        if crate::obsidian_prewarm::hidden() {
++            crate::obsidian_prewarm::mark_ready();
++            crate::obsidian_stall::sleeping();
++            event_loop.set_control_flow(ControlFlow::WaitUntil(
++                std::time::Instant::now() + std::time::Duration::from_millis(100),
++            ));
++            return;
++        }
++        // obsidian:hook precarga
++        if crate::obsidian_prewarm::take_refresh() {
++            self.refresh_launch_options();
++        }
++        #[cfg(target_os = "android")]
++        // obsidian:hook entrada-tactil
++        self.apply_gyroscope(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        crate::obsidian_refresco::mantener(); // obsidian:hook entrada-tactil
++        #[cfg(target_os = "android")]
++        // obsidian:hook controles-perfiles
++        self.perfiles_pulso(); // obsidian:hook controles-perfiles
++        // obsidian:hook estabilidad
++        crate::obsidian_stall::beat(); // obsidian:hook estabilidad
+         self.idle(event_loop);
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;

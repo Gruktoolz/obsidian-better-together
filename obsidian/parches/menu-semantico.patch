@@ -1,0 +1,317 @@
+diff --git a/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt b/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt
+new file mode 100644
+index 00000000000..828eb25c9cc
+--- /dev/null
++++ b/android-launcher/app/src/main/kotlin/dev/obsidianreborn/android/NativeBridge.kt
+@@ -0,0 +1,56 @@
++package dev.obsidianreborn.android
++
++/** Narrow JNI bridge to Obsidian's existing, validated resource installer and platform inputs. */
++object NativeBridge {
++  init {
++    System.loadLibrary("obsidian_android")
++  }
++
++  @JvmStatic external fun importResourceZip(archivePath: String, gameHome: String): String?
++
++  /** Validates resources laid out from Mojang's servers in `staging` and swaps them in. */
++  @JvmStatic external fun installPreparedResources(staging: String, gameHome: String): String?
++
++  @JvmStatic external fun verifyRegistryFile(indexJson: String, projectId: String, version: String, filePath: String): String
++
++  @JvmStatic external fun obsidianModApiLevel(): Int
++
++  /** Current compiled engine metadata and read-only compatibility preflight. */
++  @JvmStatic external fun engineContract(requestJson: String): String
++
++  @JvmStatic external fun checkJavaModJar(jarPath: String, outputDir: String): String
++
++  @JvmStatic external fun reportSafeInsets(
++    left: Int, top: Int, right: Int, bottom: Int, imeBottom: Int, imeVisible: Boolean
++  )
++
++  @JvmStatic external fun requestGameBack()
++
++  @JvmStatic external fun reportGyroscope(yawDeltaRad: Float, pitchDeltaRad: Float)
++
++  @JvmStatic external fun clearGyroscope()
++
++  // obsidian:hook menu-semantico
++  @JvmStatic external fun reportInputDevices(keyboard: Boolean, mouse: Boolean, gamepad: Boolean)
++  /** Obsidian (precarga): Play has reached the hidden game; the engine reads the launch options again. */
++  // obsidian:hook precarga
++  @JvmStatic external fun prewarmGo()
++
++  @JvmStatic external fun reportThermalStatus(status: Int)
++
++  @JvmStatic external fun reportDisplayRefreshRate(rate: Float)
++
++  /** Android's onTrimMemory level (module `estabilidad`): the allocator gives its free pages back. */
++  @JvmStatic external fun reportTrimMemory(level: Int)
++
++  /** The system clipboard's text, so the game can paste what was copied in other apps. */
++  @JvmStatic external fun reportClipboardText(text: String)
++
++  /** Text and editing operations from the Android soft keyboard's InputConnection. */
++  @JvmStatic external fun reportImeText(text: String)
++  @JvmStatic external fun reportImeDelete(before: Int, after: Int)
++  @JvmStatic external fun reportImeAction(action: Int)
++
++  /** Controlled debug-only test crash (SIGSEGV) for verifying ApplicationExitInfo tombstone capture on API 31+. */
++  @JvmStatic external fun triggerDebugCrash()
++}
+diff --git a/crates/obsidian-client-render/src/extras.rs b/crates/obsidian-client-render/src/extras.rs
+index 77ed5ea2a91..ba2c5b4b8b7 100644
+--- a/crates/obsidian-client-render/src/extras.rs
++++ b/crates/obsidian-client-render/src/extras.rs
+@@ -931,2 +937,6 @@ impl Item {
+             Item::SortKey => crate::keybinds::display_name(&e.sort_key).plain(),
++            // obsidian:hook menu-semantico (a HUD widget is one button: off, then its corner)
++            Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::corner_of(o).is_some() => {
++                crate::obsidian_hud_menu::value(&e.pvp, o).unwrap_or_default()
++            }
+             Item::Pvp(o) if o.switch(&e.pvp).is_none() => o.value(&e.pvp).unwrap_or_default(),
+@@ -987,2 +997,4 @@ impl Item {
+             Item::ObsidianMe => e.obsidian_listed = !e.obsidian_listed,
++            // obsidian:hook menu-semantico
++            Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::cycle(&mut e.pvp, o, back) => {}
+             Item::Pvp(o) => o.cycle(&mut e.pvp, back),
+diff --git a/crates/obsidian-client-render/src/graphics_ui.rs b/crates/obsidian-client-render/src/graphics_ui.rs
+index 72dd094c91b..e1edcd6788f 100644
+--- a/crates/obsidian-client-render/src/graphics_ui.rs
++++ b/crates/obsidian-client-render/src/graphics_ui.rs
+@@ -1326,2 +1519,53 @@ fn shown(item: Item, s: &Settings) -> bool {
+         Item::Extra(crate::extras::Item::Fullbright) => !s.fullbright_held,
++        // The phone's screen is always full: Obsidian hides the window settings (their values stay).
++        // obsidian:hook menu-semantico
++        Item::Vanilla(Opt::Fullscreen | Opt::ExclusiveFullscreen | Opt::ExclusiveMode) => {
++            !cfg!(target_os = "android")
++        }
++        // No menu blur on the phone (the effect is off): no row.
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - Opt::MenuBlur is hidden on the phone.
++        Item::Vanilla(Opt::MenuBlur) => !cfg!(target_os = "android"),
++        // Automatic on the phone (default on, guarded inside): no menu row, the saved value stays.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(H::CaveCulling | H::CacheSigns) => !cfg!(target_os = "android"),
++        // Phone performance: shown on the phone only (`phone::switches`, `Graphics::world_scale`).
++        Item::Obsidian(
++            // obsidian:hook shaders-moviles
++            H::ShaderAuto | H::ShaderResolution | H::AutoQuality | H::ThermalGuard,
++        ) => cfg!(target_os = "android"),
++        Item::Obsidian(H::LowPower | H::ScreenAspect | H::RamLimit) => cfg!(target_os = "android"),
++        // The size within the ratio chosen: only once a ratio is.
++        Item::Obsidian(H::ScreenResolution) => cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0,
++        // The phone's menu holds what a player can use. The rest the minimal profile sets (the saved
++        // values stay, and the options remain on a computer): the block-entity caches, LOD and BlueMap,
++        // chunk loading, GPU culling, shadow cache, translucent batching and HDR.
++        // obsidian:hook shaders-moviles
++        Item::Obsidian(
++            H::CacheShulkerBoxes
++            | H::CacheDecoratedPots
++            | H::CacheBells
++            | H::CacheChests
++            | H::CacheBanners
++            | H::CacheCopperGolemStatues
++            | H::DitherCutoutMips
++            | H::ChunkUpdates
++            | H::UploadBudget
++            | H::Workers
++            | H::GpuCulling
++            | H::EntityCullingPrecheck
++            | H::OpaqueIce
++            | H::ShadowCache
++            | H::TranslucentBatching
++            | H::Hdr
++            | H::HdrSmoothGradients
++            | H::HdrCalibrate,
++        ) => !cfg!(target_os = "android"),
++        // Frame Generation is not offered on a phone (it crashed testers' phones).
++        Item::Obsidian(H::FrameGeneration) => !cfg!(target_os = "android"),
++        // obsidian:hook perfiles-moviles
++        // The device-class button is gone: one minimal profile for every phone.
++        Item::Obsidian(H::RecommendedReset) => false,
++        // No presets on a phone: the minimal profile, and each player turns on what theirs can carry.
++        Item::Obsidian(H::Preset) => !cfg!(target_os = "android"),
+         _ => true,
+diff --git a/crates/obsidian-client-render/src/lib.rs b/crates/obsidian-client-render/src/lib.rs
+index 26bfb4a52bd..bfb0438241a 100644
+--- a/crates/obsidian-client-render/src/lib.rs
++++ b/crates/obsidian-client-render/src/lib.rs
+@@ -66,2 +66,6 @@ pub mod java_text;
+ mod jei_sprites;
++// obsidian:hook controles-perfiles
++pub mod obsidian_controles_arte; // obsidian:hook controles-perfiles
++// obsidian:hook menu-semantico
++pub mod obsidian_hud_menu; // obsidian:hook menu-semantico
+ pub mod jigsaw_block;
+diff --git a/crates/obsidian-client-render/src/options_ui.rs b/crates/obsidian-client-render/src/options_ui.rs
+index 5ff0d1781cb..2e970400af8 100644
+--- a/crates/obsidian-client-render/src/options_ui.rs
++++ b/crates/obsidian-client-render/src/options_ui.rs
+@@ -20,2 +20,4 @@ use crate::{
+ 
++// obsidian:hook menu-semantico
++mod obsidian_menu;
+ mod shell_pages;
+@@ -1388,2 +1531,7 @@ pub enum Page {
+     Music,
++    /// Android's semantic menu (`obsidian_menu`): Interfaz y combate, Contenido, Herramientas.
++    // obsidian:hook menu-semantico
++    Interface,
++    Content,
++    Tools,
+ }
+@@ -2290,3 +2442,10 @@ impl OptionsUi {
+             Page::Online => "options.online.title",
+-            Page::Controls => "controls.title",
++            Page::Controls => {
++                // obsidian:hook menu-semantico
++                if obsidian_menu::enabled() {
++                    "obsidian.menu.gameplay"
++                } else {
++                    "controls.title"
++                }
++            }
+             Page::KeyBinds => "controls.keybinds.title",
+@@ -2300,2 +2459,6 @@ impl OptionsUi {
+             Page::ModBrowser => "obsidian.mods.browse.title",
++            // obsidian:hook menu-semantico
++            Page::Interface => "obsidian.menu.interface",
++            Page::Content => "obsidian.menu.content",
++            Page::Tools => "obsidian.menu.tools",
+             Page::ModProject => "obsidian.mods.browse.project",
+@@ -2643,2 +2824,4 @@ impl OptionsUi {
+                 rows.push(Row::Big(Opt::Preset));
++                // obsidian:hook menu-semantico
++                // obsidian:hook menu-semantico - no menu blur on the phone.
+                 rows.extend(pairs(&[
+@@ -2807,3 +2994,10 @@ impl OptionsUi {
+                 )];
+-                rows.extend(pairs(&ACCESSIBILITY_OPTIONS[1..]));
++                // obsidian:hook menu-semantico - no menu blur on the phone.
++                rows.extend(pairs(
++                    &ACCESSIBILITY_OPTIONS[1..]
++                        .iter()
++                        .copied()
++                        .filter(|o| cfg!(not(target_os = "android")) || *o != Opt::MenuBlur)
++                        .collect::<Vec<_>>(),
++                ));
+                 rows
+@@ -2934,10 +3128,19 @@ impl OptionsUi {
+                 });
+-                out.push(option_widget(s, Opt::Fov, cx - 154.0, 29.0, 150.0));
+-                out.push(button(
+-                    cx + 4.0,
+-                    29.0,
+-                    150.0,
+-                    tr("options.online"),
+-                    Act::Push(Page::Online),
+-                ));
++                // obsidian:hook menu-semantico
++                if !obsidian_menu::enabled() {
++                    out.push(option_widget(s, Opt::Fov, cx - 154.0, 29.0, 150.0));
++                }
++                // Multiplayer is one of the main screen's entries on Android (obsidian_menu).
++                // obsidian:hook menu-semantico
++                if !obsidian_menu::enabled() {
++                    out.push(button(
++                        cx + 4.0,
++                        29.0,
++                        150.0,
++                        tr("options.online"),
++                        Act::Push(Page::Online),
++                    ));
++                }
++                // obsidian:hook menu-semantico
++                let semantic = obsidian_menu::main_entries(self.split_guest);
+                 let entries = [
+diff --git a/crates/obsidian-client-render/src/options_ui_pages.rs b/crates/obsidian-client-render/src/options_ui_pages.rs
+index f572ec03ee6..4a9dad2f1ae 100644
+--- a/crates/obsidian-client-render/src/options_ui_pages.rs
++++ b/crates/obsidian-client-render/src/options_ui_pages.rs
+@@ -140,3 +140,4 @@ impl OptionsUi {
+     /// The entries of the pages registered for Obsidian Settings, two to a row like the engine's.
+-    fn added_entries(&self, rows: &mut Vec<Row>) {
++    // obsidian:hook menu-semantico
++    pub(super) fn added_entries(&self, rows: &mut Vec<Row>) {
+         let mut entries = registered()
+diff --git a/crates/obsidian-client-render/src/settings_shell.rs b/crates/obsidian-client-render/src/settings_shell.rs
+index 28bc0b1dae4..40189c0ee2f 100644
+--- a/crates/obsidian-client-render/src/settings_shell.rs
++++ b/crates/obsidian-client-render/src/settings_shell.rs
+@@ -246,6 +246,6 @@ pub(crate) fn mark(batch: &mut HudBatch, atlas: &HudAtlas, cols: &Columns, title
+     style::fill(batch, atlas, [x, y + 2.0, 6.0, 6.0], style::accent());
+-    let obsidian = Text::literal("Obsidian");
+-    batch.text_styled(atlas, &obsidian, x + 10.0, y, style::WHITE, true);
++    // obsidian:hook menu-semantico
++    // The screen's name beside the accent mark; no product name (Obsidian shows none here).
+     let title = Text::literal(title);
+-    batch.text_styled(atlas, &title, x, y + 10.0, style::muted(), true);
++    batch.text_styled(atlas, &title, x + 10.0, y, style::WHITE, true);
+ }
+@@ -549,7 +548,5 @@ pub(crate) fn row(batch: &mut HudBatch, atlas: &HudAtlas, cols: &Columns, y: f32
+                 let value = Text::literal(value);
+-                if active {
+-                    style::slider(batch, atlas, control, &value, position, (lit, live));
+-                } else {
+-                    batch.text_styled(atlas, &value, start, ty, soft, true);
+-                }
++                // obsidian:hook menu-semantico
++                // obsidian:hook menu-semantico - the track is always drawn, not only while pointed at.
++                style::slider(batch, atlas, control, &value, position, (lit, live));
+             }
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -5833,2 +5854,6 @@ impl Game<'_> {
+         // and the toasts, so it is over everything, menus included.
++        // obsidian:hook menu-semantico - the menus keep to the safe zone (not the in-play HUD).
++        if self.screen_ui_safe_area_active() {
++            self.zona_segura_ajustar(&mut batch, 0);
++        }
+         self.draw_debug_overlay(&mut batch, size);
+@@ -10406,2 +10464,4 @@ impl Game<'_> {
+                         self.cursor = (position.x as f32 / b.scale, position.y as f32 / b.scale);
++                        // obsidian:hook menu-semantico
++                        self.cursor = self.screen_ui_cursor(&b, self.cursor);
+                         if self.studio_mouse_dragged(b.width) {
+diff --git a/crates/obsidian-client/src/game/debug_keys.rs b/crates/obsidian-client/src/game/debug_keys.rs
+index d405753eed9..50721f13168 100644
+--- a/crates/obsidian-client/src/game/debug_keys.rs
++++ b/crates/obsidian-client/src/game/debug_keys.rs
+@@ -322,3 +322,9 @@ impl Game<'_> {
+         let now = Instant::now();
+-        let layout = (size, batch.scale.to_bits(), self.gui.atlas.font.epoch());
++        // obsidian:hook menu-semantico - the cache follows F3's size and the safe zone too.
++        let g = &self.settings.obsidian;
++        let layout = (
++            size,
++            batch.scale.to_bits() ^ (g.debug_size << 24) ^ (g.safe_zone << 16),
++            self.gui.atlas.font.epoch(),
++        );
+         if let Some(vertices) = self.debug_paint.borrow().fresh(now, layout) {
+@@ -332,3 +338,4 @@ impl Game<'_> {
+             batch.scale as i32,
+-            self.settings.file.int("debugGuiScale"),
++            // obsidian:hook menu-semantico
++            if g.debug_size > 0 { g.debug_size as i32 } else { self.settings.file.int("debugGuiScale") },
+             self.settings.force_unicode,
+@@ -372,2 +379,4 @@ impl Game<'_> {
+         hud_layout::paint(batch, atlas, &draws);
++        // obsidian:hook menu-semantico
++        self.zona_segura_ajustar(batch, first_vertex);
+         self.debug_paint
+diff --git a/crates/obsidian-client/src/game/screen_backgrounds.rs b/crates/obsidian-client/src/game/screen_backgrounds.rs
+index 249f740c4af..6c4f9f8cf64 100644
+--- a/crates/obsidian-client/src/game/screen_backgrounds.rs
++++ b/crates/obsidian-client/src/game/screen_backgrounds.rs
+@@ -101,2 +101,7 @@ impl Game<'_> {
+     pub(super) fn menu_blur(&self) -> Option<f32> {
++        // obsidian:hook menu-semantico
++        // obsidian:hook menu-semantico - no menu blur on the phone: it costs a full-screen pass.
++        if cfg!(target_os = "android") {
++            return None;
++        }
+         let blurred = self.remote_loading()

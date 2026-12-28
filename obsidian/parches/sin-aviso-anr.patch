@@ -1,0 +1,24 @@
+diff --git a/crates/obsidian-client/src/telemetry.rs b/crates/obsidian-client/src/telemetry.rs
+index 11aa092c9b3..8c3831a0ff4 100644
+--- a/crates/obsidian-client/src/telemetry.rs
++++ b/crates/obsidian-client/src/telemetry.rs
+@@ -187,2 +187,4 @@ impl Session {
+             self.title_measured = true;
++            // obsidian:hook sin-aviso-anr
++            crate::phone::startup_hold(false);
+             crate::spans::startup::mark("title.shown");
+@@ -197,2 +199,4 @@ impl Session {
+         if self.opening.is_none() {
++            // obsidian:hook sin-aviso-anr
++            crate::phone::startup_hold(true);
+             crate::spans::startup::arm("world.opening");
+@@ -204,2 +208,4 @@ impl Session {
+     pub fn cancel_world_opening(&mut self) {
++        // obsidian:hook sin-aviso-anr
++        crate::phone::startup_hold(false);
+         self.opening = None;
+@@ -223,2 +229,4 @@ impl Session {
+         if let Some(opening) = self.opening.take() {
++            // obsidian:hook sin-aviso-anr
++            crate::phone::startup_hold(false);
+             crate::spans::startup::mark("world.first_frame");

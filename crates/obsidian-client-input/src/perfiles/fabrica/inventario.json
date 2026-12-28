@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "nombre": "Inventario",
+  "estilo": "El mismo en todos los perfiles",
+  "controles": [
+    {
+      "id": "modos",
+      "tipo": "modos",
+      "contexto": "inventario",
+      "etiqueta": "",
+      "x": 0.13,
+      "y": 0.5,
+      "tam": 0.105,
+      "opacidad": 0.9
+    },
+    {
+      "id": "cerrar",
+      "tipo": "boton",
+      "contexto": "inventario",
+      "etiqueta": "",
+      "x": 0.93,
+      "y": 0.13,
+      "tam": 0.139,
+      "opacidad": 0.7,
+      "accion": "inventario",
+      "modo": "tap"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[package]
+name = "obsidian-client-input"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The client's input layer: key bindings and their names, mouse, controllers, clipboard and window options"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+obsidian-client-core = { path = "../obsidian-client-core" }
+winit = "0.30.13"
+png = "0.18"
+
+[dev-dependencies]
+# The window icon test decodes Obsidian's icon.
+obsidian-theme = { path = "../obsidian-theme" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+arboard = { version = "3.6.1", default-features = false, features = ["wayland-data-control"] }
+
+[features]
+controllers = []
+
+[lints]
+workspace = true

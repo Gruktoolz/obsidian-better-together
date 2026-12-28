@@ -1,0 +1,51 @@
+diff --git a/crates/obsidian-client-render/src/graphics_ui.rs b/crates/obsidian-client-render/src/graphics_ui.rs
+index 72dd094c91b..e1edcd6788f 100644
+--- a/crates/obsidian-client-render/src/graphics_ui.rs
++++ b/crates/obsidian-client-render/src/graphics_ui.rs
+@@ -999,2 +1153,12 @@ impl H {
+         }
++        if self == H::Repair {
++            // obsidian:hook autorreparacion
++            crate::phone::repair(s, 2); // obsidian:hook autorreparacion
++            return;
++        }
++        if self == H::RecommendedReset {
++            // obsidian:hook perfiles-moviles
++            crate::phone::apply_recommended(s); // obsidian:hook perfiles-moviles
++            return;
++        }
+         if self == H::Preset {
+diff --git a/crates/obsidian-client-render/src/settings.rs b/crates/obsidian-client-render/src/settings.rs
+index bdd7292287a..0c4156c1d4a 100644
+--- a/crates/obsidian-client-render/src/settings.rs
++++ b/crates/obsidian-client-render/src/settings.rs
+@@ -414,2 +417,15 @@ impl Settings {
+         ));
++        if first_start {
++            crate::phone::first_start(&mut settings);
++        }
++        // obsidian:hook perfiles-moviles
++        crate::phone::migrate_profile(&mut settings); // obsidian:hook perfiles-moviles
++        // obsidian:hook autorreparacion - a repair is saved at once, or the next start undoes it.
++        if crate::phone::repaired_now() {
++            settings.save(path);
++        }
++        // obsidian:hook phone-graphics - the RAM limit is known before anything sizes its memory.
++        crate::phone::set_ram_limit(settings.obsidian.ram_limit);
++        // obsidian:hook entrada-tactil
++        crate::touch_camera::sync(&settings.extras.touch); // obsidian:hook entrada-tactil
+         settings.describe_for_crashes();
+diff --git a/crates/obsidian-client/src/game/world_session.rs b/crates/obsidian-client/src/game/world_session.rs
+index e9b310fb0fd..81b2fb51a15 100644
+--- a/crates/obsidian-client/src/game/world_session.rs
++++ b/crates/obsidian-client/src/game/world_session.rs
+@@ -82,2 +82,4 @@ impl Game<'_> {
+     ) -> Result<()> {
++        // obsidian:hook autorreparacion - a death from here until the world has run a while is repaired next start.
++        obsidian_client::phone::world_opening();
+         // openWorldLoadLevelData: an existing world whose level data does not read opens
+@@ -244,2 +246,4 @@ impl Game<'_> {
+     pub(super) fn close_world(&mut self) -> Result<()> {
++        // obsidian:hook autorreparacion - leaving the world is a clean end.
++        obsidian_client::phone::world_stable();
+         // Pause-menu and death-screen exits use the normal world-close action.

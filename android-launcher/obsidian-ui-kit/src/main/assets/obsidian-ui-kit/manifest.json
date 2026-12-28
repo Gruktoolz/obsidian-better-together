@@ -1,0 +1,1630 @@
+{
+  "version": "1.0",
+  "files": [
+    {
+      "file": "01_branding/obsidian_cube_logo_256.png",
+      "category": "branding",
+      "size": [
+        256,
+        256
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "01_branding/obsidian_wordmark_white.png",
+      "category": "branding",
+      "size": [
+        792,
+        160
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "01_branding/better_together_badge.png",
+      "category": "branding",
+      "size": [
+        520,
+        92
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        26,
+        26,
+        26,
+        26
+      ]
+    },
+    {
+      "file": "02_backgrounds/hero_obsidian_cave_637x253.png",
+      "category": "background",
+      "size": [
+        637,
+        253
+      ],
+      "mode": "RGBA",
+      "notes": "Ilustración aplanada de la guía visual, sin capas internas editables"
+    },
+    {
+      "file": "02_backgrounds/hero_obsidian_portrait_841x351.png",
+      "category": "background",
+      "size": [
+        841,
+        351
+      ],
+      "mode": "RGBA",
+      "notes": "Extracto alternativo de la cabecera de la captura"
+    },
+    {
+      "file": "02_backgrounds/background_main_1080x2400.png",
+      "category": "background",
+      "size": [
+        1080,
+        2400
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "02_backgrounds/rock_edges_bottom_transparent.png",
+      "category": "background",
+      "size": [
+        1080,
+        240
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "03_buttons/primary_normal.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "03_buttons/primary_focused.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "03_buttons/primary_pressed.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "03_buttons/primary_disabled.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "03_buttons/secondary_normal.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        60,
+        55,
+        60,
+        55
+      ]
+    },
+    {
+      "file": "03_buttons/secondary_focused.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        60,
+        55,
+        60,
+        55
+      ]
+    },
+    {
+      "file": "03_buttons/secondary_pressed.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        60,
+        55,
+        60,
+        55
+      ]
+    },
+    {
+      "file": "03_buttons/secondary_disabled.png",
+      "category": "button",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        60,
+        55,
+        60,
+        55
+      ]
+    },
+    {
+      "file": "03_buttons/compact_normal.png",
+      "category": "button",
+      "size": [
+        260,
+        88
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "file": "03_buttons/compact_focused.png",
+      "category": "button",
+      "size": [
+        260,
+        88
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "file": "03_buttons/compact_pressed.png",
+      "category": "button",
+      "size": [
+        260,
+        88
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "file": "03_buttons/compact_disabled.png",
+      "category": "button",
+      "size": [
+        260,
+        88
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        24,
+        24,
+        24,
+        24
+      ]
+    },
+    {
+      "file": "04_cards/card_normal.png",
+      "category": "card",
+      "size": [
+        690,
+        170
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        44,
+        42,
+        44,
+        42
+      ]
+    },
+    {
+      "file": "04_cards/card_focused.png",
+      "category": "card",
+      "size": [
+        690,
+        170
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        44,
+        42,
+        44,
+        42
+      ]
+    },
+    {
+      "file": "04_cards/card_pressed.png",
+      "category": "card",
+      "size": [
+        690,
+        170
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        44,
+        42,
+        44,
+        42
+      ]
+    },
+    {
+      "file": "04_cards/card_disabled.png",
+      "category": "card",
+      "size": [
+        690,
+        170
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        44,
+        42,
+        44,
+        42
+      ]
+    },
+    {
+      "file": "04_cards/panel_normal.png",
+      "category": "panel",
+      "size": [
+        700,
+        500
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        38,
+        38,
+        38,
+        38
+      ]
+    },
+    {
+      "file": "04_cards/panel_focused.png",
+      "category": "panel",
+      "size": [
+        700,
+        500
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        38,
+        38,
+        38,
+        38
+      ]
+    },
+    {
+      "file": "04_cards/modal_background.png",
+      "category": "panel",
+      "size": [
+        640,
+        320
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "04_cards/toast_background.png",
+      "category": "panel",
+      "size": [
+        640,
+        120
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "05_navigation/bottom_bar_840x152.png",
+      "category": "navigation",
+      "size": [
+        840,
+        152
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        24,
+        18,
+        24,
+        18
+      ]
+    },
+    {
+      "file": "05_navigation/tab_normal.png",
+      "category": "navigation",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "05_navigation/tab_selected.png",
+      "category": "navigation",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "05_navigation/tab_pressed.png",
+      "category": "navigation",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "05_navigation/tab_disabled.png",
+      "category": "navigation",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "06_icons/normal/play.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/play.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/profile.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/profile.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/chest.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/chest.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/settings.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/settings.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/bell.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/bell.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/chevron_right.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/chevron_right.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/arrow_back.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/arrow_back.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/check.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/check.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/close.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/close.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/plus.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/plus.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/minus.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/minus.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/download.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/download.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/folder.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/folder.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/info.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/info.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/warning.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/warning.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/error.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/error.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/bug.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/bug.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/mods.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/mods.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/controls.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/controls.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/sound.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/sound.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/search.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/search.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/link.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/link.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/world.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/world.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/normal/refresh.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "06_icons/active/refresh.png",
+      "category": "icon",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/switch_off.png",
+      "category": "control",
+      "size": [
+        118,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/switch_on.png",
+      "category": "control",
+      "size": [
+        118,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/switch_disabled.png",
+      "category": "control",
+      "size": [
+        118,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/checkbox_empty.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/checkbox_checked.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/checkbox_focused.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/checkbox_disabled.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/selection_indicator_normal.png",
+      "category": "control",
+      "size": [
+        360,
+        22
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        0,
+        20,
+        0
+      ]
+    },
+    {
+      "file": "07_controls/selection_indicator_selected.png",
+      "category": "control",
+      "size": [
+        360,
+        22
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        0,
+        20,
+        0
+      ]
+    },
+    {
+      "file": "07_controls/icon_container_inactive.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "file": "07_controls/icon_container_active.png",
+      "category": "control",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "file": "07_controls/text_input_normal.png",
+      "category": "control",
+      "size": [
+        640,
+        84
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "file": "07_controls/text_input_focused.png",
+      "category": "control",
+      "size": [
+        640,
+        84
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "file": "07_controls/progress_track.png",
+      "category": "control",
+      "size": [
+        640,
+        26
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        16,
+        10,
+        16,
+        10
+      ]
+    },
+    {
+      "file": "07_controls/progress_fill.png",
+      "category": "control",
+      "size": [
+        640,
+        26
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        16,
+        10,
+        16,
+        10
+      ]
+    },
+    {
+      "file": "07_controls/divider_horizontal.png",
+      "category": "control",
+      "size": [
+        640,
+        4
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/divider_vertical.png",
+      "category": "control",
+      "size": [
+        4,
+        96
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "07_controls/badge_neutral.png",
+      "category": "control",
+      "size": [
+        180,
+        48
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        17,
+        20,
+        17
+      ]
+    },
+    {
+      "file": "07_controls/badge_success.png",
+      "category": "control",
+      "size": [
+        180,
+        48
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        17,
+        20,
+        17
+      ]
+    },
+    {
+      "file": "07_controls/badge_warning.png",
+      "category": "control",
+      "size": [
+        180,
+        48
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        17,
+        20,
+        17
+      ]
+    },
+    {
+      "file": "07_controls/badge_error.png",
+      "category": "control",
+      "size": [
+        180,
+        48
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        20,
+        17,
+        20,
+        17
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_00.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_01.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_02.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_03.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_04.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_05.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_06.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_07.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_08.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/button_focus/frame_09.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        116
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_00.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_01.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_02.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_03.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_04.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_05.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_06.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_07.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_08.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/tab_glow/frame_09.png",
+      "category": "animation_frame",
+      "size": [
+        168,
+        100
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        27,
+        25,
+        27,
+        25
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_00.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_01.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_02.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_03.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_04.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_05.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_06.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_07.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_08.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "08_animation_reference/progress_shine/frame_09.png",
+      "category": "animation_frame",
+      "size": [
+        640,
+        40
+      ],
+      "mode": "RGBA",
+      "nine_slice_px": [
+        22,
+        12,
+        22,
+        12
+      ]
+    },
+    {
+      "file": "09_references/referencia_pantalla_original.png",
+      "category": "reference",
+      "size": [
+        841,
+        1870
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "09_references/guia_ui_kit.png",
+      "category": "reference",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "09_references/guia_visual_implementacion.png",
+      "category": "reference",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA"
+    },
+    {
+      "file": "VISTA_PREVIA_KIT.png",
+      "category": "preview",
+      "size": [
+        1260,
+        1540
+      ],
+      "mode": "RGB"
+    }
+  ]
+}

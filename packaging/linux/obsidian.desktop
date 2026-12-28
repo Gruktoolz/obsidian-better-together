@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Obsidian
+Comment=Minecraft: Java Edition 26.3, rewritten in Rust
+Exec=obsidian-client
+Icon=obsidian
+Terminal=false
+Categories=Game;
+StartupWMClass=obsidian
+NoDisplay=true

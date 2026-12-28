@@ -1,0 +1,94 @@
+diff --git a/crates/obsidian-client-render/src/gfx/surface_setup.rs b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+index f230aba7e67..4753a308fda 100644
+--- a/crates/obsidian-client-render/src/gfx/surface_setup.rs
++++ b/crates/obsidian-client-render/src/gfx/surface_setup.rs
+@@ -57,2 +57,4 @@ pub(super) fn set_up_surface(
+         });
++    // obsidian:hook entrada-fluida
++    config.desired_maximum_frame_latency = crate::phone::frame_latency(); // obsidian:hook entrada-fluida
+     if log_step {
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -9914,3 +9964,7 @@ impl Game<'_> {
+                 });
+-                obsidian_client::spans::time("renderer", || renderer.render(&frame))
++                // obsidian:hook entrada-fluida - the frame's CPU time to the system's performance hint.
++                let started = Instant::now();
++                let rendered = obsidian_client::spans::time("renderer", || renderer.render(&frame));
++                obsidian_threads::frame_work(started.elapsed());
++                rendered
+             }
+@@ -9921,2 +9975,6 @@ impl Game<'_> {
+         self.frame_drawn = matches!(result, Ok(true));
++        if self.frame_drawn {
++            // obsidian:hook entrada-fluida
++            crate::obsidian_latency::presented(); // obsidian:hook entrada-fluida
++        }
+         // Restore storage even when rendering fails (for example, a lost surface).
+@@ -12432,2 +12508,4 @@ pub fn run_with() -> Result<()> {
+         obsidian_threads::favour_current();
++        // obsidian:hook entrada-fluida - the render thread to the big cores on a phone.
++        obsidian_threads::pin_big();
+     }
+diff --git a/crates/obsidian-client/src/game/integrated.rs b/crates/obsidian-client/src/game/integrated.rs
+index 80f701b552e..2970ab55542 100644
+--- a/crates/obsidian-client/src/game/integrated.rs
++++ b/crates/obsidian-client/src/game/integrated.rs
+@@ -493,2 +493,4 @@ impl Game<'_> {
+                 obsidian_threads::favour_current();
++                // obsidian:hook entrada-fluida
++                obsidian_threads::pin_big();
+                 let result = serve(
+diff --git a/crates/obsidian-client/src/lib.rs b/crates/obsidian-client/src/lib.rs
+index 97cd4fef9d6..a41d2bb542f 100644
+--- a/crates/obsidian-client/src/lib.rs
++++ b/crates/obsidian-client/src/lib.rs
+@@ -3,7 +3,26 @@
+ // launcher's obsidian-mixins then rejects every native mod targeting this crate (#8169).
+-#![forbid(unsafe_code)]
++// Unsafe only in the Android activity bridge (JNI, ADPF), allowed there alone.
++#![deny(unsafe_code)]
+ extern crate self as obsidian_client;
+ pub use obsidian_client_lib::*;
++#[cfg(target_os = "android")]
++#[allow(unsafe_code)]
++// obsidian:hook activity-bridge
++pub mod android;
++pub mod engine_contract;
+ pub mod entry;
+ pub mod game;
++// obsidian:hook arranque-rapido
++// obsidian:hook precarga
++// obsidian:hook archivos
++pub mod obsidian_files;
++// obsidian:hook entrada-fluida
++pub mod obsidian_latency;
++// obsidian:hook precarga
++pub mod obsidian_prewarm;
++#[cfg(target_os = "android")]
++// obsidian:hook entrada-tactil
++pub mod obsidian_refresco; // obsidian:hook entrada-tactil
++// obsidian:hook estabilidad
++pub mod obsidian_stall;
+ mod obsidian_look;
+diff --git a/crates/obsidian-threads/src/lib.rs b/crates/obsidian-threads/src/lib.rs
+index eb31d1bb18f..b365a50dab6 100644
+--- a/crates/obsidian-threads/src/lib.rs
++++ b/crates/obsidian-threads/src/lib.rs
+@@ -8,2 +8,7 @@ pub mod heap_census;
+ pub mod jobs;
++// obsidian:hook entrada-fluida
++mod obsidian_nucleos;
++// obsidian:hook entrada-fluida
++// obsidian:hook herramientas
++pub use obsidian_nucleos::{frame_target, frame_work, pin_big, pin_helper, pgo_dump, trim_heap};
+ pub mod process_memory;
+@@ -346,2 +351,6 @@ pub fn put_helpers_behind() {
+ pub fn behind_server() -> bool {
++    // obsidian:hook entrada-fluida - the helpers keep off the fastest core on a phone.
++    if HELPERS_BEHIND.load(Ordering::Relaxed) {
++        pin_helper();
++    }
+     HELPERS_BEHIND.load(Ordering::Relaxed) && behind()

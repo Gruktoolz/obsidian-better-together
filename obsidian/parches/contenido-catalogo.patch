@@ -1,0 +1,11 @@
+diff --git a/crates/obsidian-client-render/src/mod_list.rs b/crates/obsidian-client-render/src/mod_list.rs
+index 1652ca63435..1acccda7ad9 100644
+--- a/crates/obsidian-client-render/src/mod_list.rs
++++ b/crates/obsidian-client-render/src/mod_list.rs
+@@ -32,2 +32,6 @@ pub struct ModList {
+     pub installed: Vec<Installed>,
++    /// obsidian:hook contenido-catalogo — the file as this list read it: `save` writes only what
++    /// the player changed since, so a game waiting hidden behind the launcher never puts its old
++    /// list over mods the launcher installed or switched meanwhile.
++    baseline: String,
+ }

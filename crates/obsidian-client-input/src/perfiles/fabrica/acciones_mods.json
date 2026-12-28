@@ -1,0 +1,30 @@
+[
+ {
+  "id": "mod_mapa",
+  "nombre": "Mapa (Xaero)",
+  "tecla": "key.keyboard.m",
+  "mod": "Xaero's Minimap",
+  "corto": "Mapa"
+ },
+ {
+  "id": "mod_zoom",
+  "nombre": "Zoom (OptiFine)",
+  "tecla": "key.keyboard.c",
+  "mod": "OptiFine",
+  "corto": "Zoom"
+ },
+ {
+  "id": "mod_mochila",
+  "nombre": "Mochila",
+  "tecla": "key.keyboard.b",
+  "mod": "Backpacks",
+  "corto": "Mochi"
+ },
+ {
+  "id": "mod_habilidad",
+  "nombre": "Habilidad especial",
+  "tecla": "key.keyboard.r",
+  "corto": "Hab",
+  "mod": "Obsidian Reborn"
+ }
+]

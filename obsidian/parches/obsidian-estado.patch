@@ -1,0 +1,40 @@
+diff --git a/crates/obsidian-client/src/game.rs b/crates/obsidian-client/src/game.rs
+index 9d6b3f79380..4f4cfda2b4d 100644
+--- a/crates/obsidian-client/src/game.rs
++++ b/crates/obsidian-client/src/game.rs
+@@ -236,2 +236,5 @@ mod llamas;
+ mod loading_screen;
++// Obsidian's modules, declared in one place (game/obsidian_mods.rs).
++// obsidian:hook obsidian-estado
++include!("game/obsidian_mods.rs"); // obsidian:hook obsidian-estado
+ mod loading_window;
+@@ -2257,2 +2262,16 @@ struct Game<'a> {
+     physical_keys: HashSet<KeyCode>,
++    #[cfg(target_os = "android")]
++    // obsidian:hook touch
++    touch: obsidian_client_input::touch::Controls,
++    #[cfg(target_os = "android")]
++    touch_pointer: obsidian_client_input::touch::Pointer,
++    /// All of Obsidian's state in one field (game/obsidian_estado.rs).
++    // obsidian:hook obsidian-estado
++    obs: obsidian_estado::ObsEstado,
++    /// Obsidian touch: a one-shot button's pressed feedback.
++    #[cfg(target_os = "android")]
++    android_ui_feedback: Option<(&'static str, Instant)>,
++    /// Obsidian touch: whether the system keyboard is requested (None: sync on first frame).
++    #[cfg(target_os = "android")]
++    android_ime_allowed: Option<bool>,
+     physical_buttons: HashSet<MouseButton>,
+@@ -11630,2 +11696,12 @@ impl<'a> Game<'a> {
+             physical_keys: HashSet::new(),
++            #[cfg(target_os = "android")]
++            touch: Default::default(),
++            #[cfg(target_os = "android")]
++            touch_pointer: Default::default(),
++            // obsidian:hook obsidian-estado
++            obs: Default::default(), // obsidian:hook obsidian-estado
++            #[cfg(target_os = "android")]
++            android_ui_feedback: None,
++            #[cfg(target_os = "android")]
++            android_ime_allowed: None,
+             physical_buttons: HashSet::new(),

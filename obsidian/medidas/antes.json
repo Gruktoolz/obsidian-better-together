@@ -1,0 +1,12 @@
+{
+  "dispositivo": "SM-X110 (Mali-G57 MC2, 4 GB)",
+  "fecha": "2026-11-11",
+  "arranques": 1,
+  "nota": "APK 990481471a, sin reutilizar los layouts de Flat (17 pipelines de terreno recompilados en cada reconstruccion)",
+  "medidas": {
+    "ui_listo": 555, "nucleo_listo": 1686, "recursos_listos": 2099, "pantalla_titulo": 4920,
+    "pantalla_carga": 7473, "renderer_mundo": 10008, "traspaso_total": 4623, "traspaso_renderer": 2534,
+    "primer_frame_tras_traspaso": 611, "hasta_primer_frame": 12669,
+    "anr": false, "crash": false
+  }
+}
