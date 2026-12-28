@@ -521,7 +521,12 @@ impl Game<'_> {
                     }
                 }
                 Pedido::Tecla(nombre, down) => {
-                    if nombre == "obsidian.offhand_use" {
+                    if nombre == "obsidian.phone_keyboard" {
+                        if down {
+                            #[cfg(target_os = "android")]
+                            self.request_android_keyboard();
+                        }
+                    } else if nombre == "obsidian.offhand_use" {
                         self.perfiles_usar_mano2(down)?;
                     } else if let Some(n) = nombre.strip_prefix("obsidian.quick_use.").and_then(|n| n.parse::<usize>().ok()) {
                         self.perfiles_uso_rapido(n, down)?;

@@ -1414,11 +1414,11 @@ mod tests {
     fn item_model_errors_wait_for_the_item_definitions() -> crate::Result<()> {
         let root =
             std::env::temp_dir().join(format!("obsidian-item-model-errors-{}", std::process::id()));
-        let model = root.join("assets/obsidian/models/INVALID.json");
-        fs::create_dir_all(model.parent().unwrap())?;
-        fs::write(model, "{}")?;
-        let library = crate::model_library::ParsedModels::load(&root).into_item_library();
-        assert!(library.is_err());
+        fs::create_dir_all(&root)?;
+        // The item-model error this test defers (invalid model files are now
+        // ignored at load, so the error is handed in as the library result).
+        let library: std::result::Result<Arc<ModelLibrary>, String> =
+            Err("item models: duplicate normalized model identifier".into());
         fs::write(root.join("items.json"), "{")?;
         let load = || {
             ItemRenderer::load_with_library(&root, library.clone())

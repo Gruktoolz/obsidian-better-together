@@ -1570,7 +1570,7 @@ mod tests {
     fn direct_login_preserves_hostname_and_negotiates_brand() {
         for server_brand in [
             b"\x07vanilla".as_slice(),
-            b"\x07obsidian",
+            b"\x08obsidian",
             b"\x05Paper",
             b"\xff",
         ] {
@@ -1645,13 +1645,13 @@ mod tests {
                         .encode(),
                 )
                 .unwrap();
-            if server_brand == b"\x07obsidian" {
+            if server_brand == b"\x08obsidian" {
                 let (id, body) = server.recv().unwrap();
                 assert_eq!(
                     cfg::Serverbound::decode(id, &body).unwrap(),
                     cfg::Serverbound::CustomPayload(cfg::CustomPayload {
                         channel: "minecraft:brand".into(),
-                        data: b"\x07obsidian".to_vec(),
+                        data: b"\x08obsidian".to_vec(),
                     })
                 );
             }

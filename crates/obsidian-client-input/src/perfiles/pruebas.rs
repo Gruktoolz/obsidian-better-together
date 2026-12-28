@@ -540,6 +540,7 @@ fn every_mapping_the_actions_name_exists_in_the_games_key_table() {
         let existe = nombre.starts_with("key.keyboard.")
             || nombre.starts_with("key.mouse.")
             || *nombre == "obsidian.offhand_use"
+            || *nombre == "obsidian.phone_keyboard"
             || crate::keybinds::all_mappings().any(|m| m.0 == *nombre);
         assert!(
             existe,

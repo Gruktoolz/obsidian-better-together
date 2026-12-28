@@ -19,6 +19,8 @@ pub const BASE: &[(&str, &str)] = &[
     ("mano2", "key.swapOffhand"),
     // Not a key: the game uses what the off hand holds (see `game/obsidian_perfiles.rs`).
     ("usar_mano2", "obsidian.offhand_use"),
+    // Not a key: opens the phone keyboard (see `game/obsidian_perfiles.rs`).
+    ("teclado_telefono", "obsidian.phone_keyboard"),
     ("chat", "key.chat"),
     ("emote", "key.emote"),
     ("comando", "key.command"),
@@ -26,6 +28,10 @@ pub const BASE: &[(&str, &str)] = &[
     ("perspectiva", "key.togglePerspective"),
     ("ocultar_hud", "key.keyboard.f1"),
     ("pausa", "key.keyboard.escape"),
+    // Modifier keys held from a wheel (the tecnico profile).
+    ("mod_ctrl", "key.keyboard.left.control"),
+    ("mod_shift", "key.keyboard.left.shift"),
+    ("mod_alt", "key.keyboard.left.alt"),
 ];
 
 /// The keys one action id presses, in order, or none when the id is unknown. A combination

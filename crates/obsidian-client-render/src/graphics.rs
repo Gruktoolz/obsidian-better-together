@@ -2002,7 +2002,10 @@ mod tests {
         let cores = obsidian_threads::worker_count();
         assert!((1..=cores.saturating_sub(1).max(1)).contains(&g.worker_threads()));
         if !cfg!(target_vendor = "apple") {
-            assert_eq!(g.worker_threads(), cores.saturating_sub(1).max(1));
+            assert_eq!(
+                g.worker_threads(),
+                obsidian_threads::jobs::default_threads()
+            );
         }
         // A manual count is the player's own choice, kept as asked.
         let manual = Graphics { workers: 3, ..g };

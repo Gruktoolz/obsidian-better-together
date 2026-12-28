@@ -7742,7 +7742,7 @@ mod tests {
     /// vanilla's). Vanilla's Video Settings rows are all on the graphics screen.
     #[test]
     fn every_setting_and_page_is_reached_from_one_place() {
-        every_setting_is_reached_once();
+        every_setting_is_reached_once(false);
     }
 
     /// The same walk on Android's semantic menu (`obsidian_menu`): same settings, same one place
@@ -7750,10 +7750,10 @@ mod tests {
     #[test]
     fn every_setting_and_page_is_reached_on_the_semantic_menu() {
         super::obsidian_menu::force(true);
-        every_setting_is_reached_once();
+        every_setting_is_reached_once(true);
     }
 
-    fn every_setting_is_reached_once() {
+    fn every_setting_is_reached_once(semantic: bool) {
         use std::collections::{BTreeMap, BTreeSet};
         let mut s = Settings::default();
         // The Music page shows once its extra is on.
@@ -7825,7 +7825,32 @@ mod tests {
         }
         // Vanilla's own: the same option on two of its screens.
         let vanilla_repeats: BTreeMap<&str, &[&str]> = [
-            ("MenuBlur", &["Accessibility", "Graphics"][..]),
+            // The semantic menu drops Menu Blur from Accessibility (no blur on the phone);
+            // Sensitivity sits on both its Controls and Mouse pages.
+            (
+                "MenuBlur",
+                if semantic {
+                    &["Graphics"][..]
+                } else {
+                    &["Accessibility", "Graphics"][..]
+                },
+            ),
+            (
+                "Sensitivity",
+                if semantic {
+                    &["Controls", "Mouse"][..]
+                } else {
+                    &["Mouse"][..]
+                },
+            ),
+            (
+                "WheelSensitivity",
+                if semantic {
+                    &["Controls", "Mouse"][..]
+                } else {
+                    &["Mouse"][..]
+                },
+            ),
             ("ShowSubtitles", &["Accessibility", "Sound"][..]),
             ("Narrator", &["Accessibility", "Chat"][..]),
             ("ChatOpacity", &["Accessibility", "Chat"][..]),

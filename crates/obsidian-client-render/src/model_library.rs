@@ -286,7 +286,8 @@ mod tests {
                 .block_library(&fixture.0, vec!["obsidian:nested/child".into()])
                 .is_ok()
         );
-        assert!(parsed.into_item_library().is_err());
+        // Invalid model names are ignored at load (estabilidad), so the library builds.
+        assert!(parsed.into_item_library().is_ok());
         Ok(())
     }
 

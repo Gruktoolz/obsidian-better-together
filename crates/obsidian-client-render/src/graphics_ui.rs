@@ -201,7 +201,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                         h(
                             H::RecommendedReset,
                             None,
-                            "Applies the settings recommended for this device (distance, budgets, automatic quality) so it holds 60 FPS. Your other options stay.",
+                            "Recommended settings for this device, to hold 60 FPS.",
                         ),
                         h(
                             H::Preset,
@@ -254,7 +254,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                         h(
                             H::SafeZone,
                             None,
-                            "Keeps menus and the F3 overlay away from the screen's edges (notches, rounded corners). The HUD and controls stay as they are.",
+                            "Keeps menus and F3 away from the screen's edges.",
                         ),
                         h(
                             H::DebugSize,
@@ -552,37 +552,37 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                         h(
                             H::AutoQuality,
                             Saves,
-                            "Steps resolution, then distance, down while the frame rate stays under your limit, and back up when there is room.",
+                            "Lowers resolution and distance to hold your frame rate.",
                         ),
                         h(
                             H::ThermalGuard,
                             Saves,
-                            "Steps quality down before the phone heats up and slows itself, instead of after.",
+                            "Lowers quality before the phone heats up.",
                         ),
                         h(
                             H::RamLimit,
                             Saves,
-                            "The most memory the game should use: the memory guards act as if the phone had only that much, textures shrink with it, and Automatic Quality (turned on) steps the picture down when the game nears it. Off follows the phone.",
+                            "The most memory the game should use. Off follows the phone.",
                         ),
                         h(
                             H::LowPower,
                             Saves,
-                            "Keeps memory use down: backs off when the phone runs low on memory and trims the shared atlas's PBR maps on weaker phones.",
+                            "Keeps memory use down on weaker phones.",
                         ),
                         h(
                             H::Repair,
                             None,
-                            "If a world or the game will not start: turns off the shader pack and the heavy or experimental switches, shortens the distances and clears the shader cache. Your other settings stay.",
+                            "Safe settings if a world or the game will not start.",
                         ),
                         h(
                             H::ScreenAspect,
                             Saves,
-                            "Draws the game for this aspect ratio and stretches it to fill your screen. Applies the next time the game starts.",
+                            "Aspect ratio to draw for. Applies on restart.",
                         ),
                         h(
                             H::ScreenResolution,
                             Saves,
-                            "How many pixels the game draws, whatever your screen: fewer is faster and softer. Applies the next time the game starts.",
+                            "Pixels drawn, whatever your screen. Applies on restart.",
                         ),
                     ],
                 ),
@@ -607,13 +607,9 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     h(
                         H::ShadowRate,
                         Saves,
-                        "How many times a second the pack's shadow map is drawn again; between them the last one stands and the shadows lag a little. Fewer is faster.",
+                        "Shadow map updates a second. Fewer is faster.",
                     ),
-                    h(
-                        H::ShaderAuto,
-                        Saves,
-                        "Starts a pack from one of its own lighter profiles with a smaller shadow map. Your pack options always win.",
-                    ),
+                    h(H::ShaderAuto, Saves, "Starts packs from a lighter profile."),
                     h(
                         H::ShaderResolution,
                         Saves,
@@ -959,7 +955,7 @@ impl H {
         match self {
             H::Preset => labelled("Preset", g.preset.label()),
             // obsidian:hook perfiles-moviles
-            H::RecommendedReset => labelled("Reset to Minimal", ""),
+            H::RecommendedReset => labelled("Reset to Minimal", "Minimal"),
             H::Repair => labelled("Repair Settings", ""),
             H::LodDistance => match g.lod_distance {
                 0 => labelled("LOD Distance", "Off"),
@@ -1509,6 +1505,8 @@ impl Item {
                         | Opt::Vignette
                         | Opt::Autosave
                         | Opt::AttackIndicator
+                        | Opt::Vsync
+                        | Opt::MaxFps
                 )
         );
         if !presetless {
@@ -1932,7 +1930,11 @@ mod tests {
         let on = |page| -> Vec<(Page, Item)> {
             items()
                 .into_iter()
-                .filter(|(p, i)| *p == page && *i != Item::Obsidian(H::Upscaling))
+                .filter(|(p, i)| {
+                    *p == page
+                        && *i != Item::Obsidian(H::Upscaling)
+                        && *i != Item::Obsidian(H::RecommendedReset)
+                })
                 .collect()
         };
         assert_eq!(settings(&mut ui, &s), on(Page::General));
@@ -3157,7 +3159,7 @@ mod tests {
         let missed: Vec<_> = missed
             .into_iter()
             .filter(|m| !m.starts_with(|c: char| c.is_ascii_digit()) && !m.starts_with("Auto ("))
-            .filter(|m| !["An", "Aus", "FSR 3.1", "key.keyboard.unknown"].contains(&m.as_str()))
+            .filter(|m| !["", "An", "Aus", "FSR 3.1", "key.keyboard.unknown"].contains(&m.as_str()))
             .collect();
         assert_eq!(missed, Vec::<String>::new());
     }

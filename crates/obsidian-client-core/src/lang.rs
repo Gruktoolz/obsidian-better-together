@@ -987,6 +987,16 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(dir.join("en_us.json")).unwrap()).unwrap()
         };
         let mut en = english(&bundled_dir());
+        // Obsidian's own keys live in branding's tables and its audited JSON, applied over en_us.
+        for (key, text) in crate::branding::added("en_us")
+            .iter()
+            .chain(crate::branding::replaced("en_us"))
+        {
+            en.insert((*key).to_owned(), (*text).to_owned());
+        }
+        en.extend(english(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/obsidian-lang"),
+        ));
         let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut files = Vec::new();
         for krate in [
@@ -1012,7 +1022,8 @@ mod tests {
                 // A key is `obsidian.<group>.<name>`: lower-case letters, digits and `_`
                 // between the dots. A key built at run time has a brace; a file name
                 // has one dot; the server addresses that look like keys are listed.
-                const NOT_KEYS: &[&str] = &["obsidian.bunchy7s.dev"];
+                // `obsidian.quick_use.` is a prefix stripped before parsing a number, not a key.
+                const NOT_KEYS: &[&str] = &["obsidian.bunchy7s.dev", "obsidian.quick_use."];
                 let key_like = key
                     .bytes()
                     .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"_.".contains(&b));
