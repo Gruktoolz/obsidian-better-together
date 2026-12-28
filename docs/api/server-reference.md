@@ -8,7 +8,7 @@ Everything `obsidian-server` offers a host or a tool: its commands, every `serve
 `obsidian-server help` prints:
 
 ```text
-obsidian-server: host an Obsidian (Minecraft Java Edition 26.3) server
+obsidian-server: host a Obsidian (Minecraft Java Edition 26.3) server
 
 Usage: obsidian-server [--dir DIR] <command>
 

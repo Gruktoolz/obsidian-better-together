@@ -1,12 +1,12 @@
 {
   "missing_token": {
     "status": 401,
-    "headers": [["Content-Type", "application/json"], ["Cache-Control", "no-store"], ["Connection", "close"], ["Content-Length", "58"]],
+    "headers": [["Content-Type", "application/json"], ["Cache-Control", "no-store"], ["Connection", "close"], ["Content-Length", "59"]],
     "body": { "error": "missing or wrong token (see .obsidian/api.json)" }
   },
   "wrong_token": {
     "status": 401,
-    "headers": [["Content-Type", "application/json"], ["Cache-Control", "no-store"], ["Connection", "close"], ["Content-Length", "58"]],
+    "headers": [["Content-Type", "application/json"], ["Cache-Control", "no-store"], ["Connection", "close"], ["Content-Length", "59"]],
     "body": { "error": "missing or wrong token (see .obsidian/api.json)" }
   },
   "wrong_host": {

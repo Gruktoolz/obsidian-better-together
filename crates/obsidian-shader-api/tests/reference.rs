@@ -71,28 +71,28 @@ fn every_stage_compiles_with_vanilla_s_function() {
 const PINNED_0_1: [(StageKind, &str, &str); 5] = [
     (
         StageKind::Sky,
-        "5a12b39ea8b56ad8deead04aa848671ceebde05cdd35af029d1bca5fe1e4cb51",
-        "8fa92b1f28b48f70f7704cd1db183d5720484c1c92f779542a5805cd8d540fbc",
+        "2064d2e1f97fd405e0891c76eea5968cddcf3289c0cdf84422cd15ac316c2a11",
+        "efb9f7c04de0a9116e94d6b57efb5ee08e3f5b5f57a5ce0371d0a213706dbd2c",
     ),
     (
         StageKind::Vertex,
-        "1ba03e6acd07fc26e267f58fe65aaa607976faab1834d16f55c694e15eacf885",
-        "0c512329404218b074bd5140c2dcb4268721ad2b280d5d516a8066ffc2a78f97",
+        "a78d9e3e8babf27a0a386dd50119313c09a1d81c34f7711403ed912197b782f8",
+        "ad8b6aa5d79adf07c18d0a3f443f2e2fccf332450a732617405fe15da2cf8afb",
     ),
     (
         StageKind::Material,
-        "1f165861a0f74fa58bab41d9770798fd80ccbc12b61fa8ede7bb4804bcbea24e",
-        "9dfaf3b191390a268a43bb3ecb8cbc1739e083b4e7c1783b58c76b332afe88cc",
+        "6f3249d55f80c1864892d39827ac38e5231292979e5b372e56d782941aa4c04b",
+        "23e23542baa05cf7951f376d4f91f68fba93a2e48642aa83a59993a9c7d7bb2e",
     ),
     (
         StageKind::Weather,
-        "174ad066203226f4b28848d6cc2037df75c9ea68481bbff8b73eca469d9b5bb7",
-        "6fd42fe9ab23d5aca1ca0bb61d9021cad149e795574d892fcd8178a3dae15032",
+        "255b40f8bb7a20075a20971eada7b02e054659b57f1e469bc5e72d6abb5a71e9",
+        "8970da746a52615c43962366ebe4c326d686c89af31ea85c1ef0a076ca8870e9",
     ),
     (
         StageKind::Post,
-        "4b1b7b6c7b1149657965a178a879535975ed76d09524c294d4350c6c06db83ab",
-        "a1d88de49274e1d9aed65d2a7fd500e9e385a7a7c9fbb6f9064d4bdbd3a8d6da",
+        "d4c1a6ecfadc3329c022919f6a0029d21664168d394f8adb932f5d618d0a8318",
+        "a158e1f4e5b841505c47fb2ef6024ec04a7e61bd2a4c3dab37030134d7c097fc",
     ),
 ];
 

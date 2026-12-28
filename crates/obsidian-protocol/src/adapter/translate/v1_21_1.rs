@@ -388,7 +388,7 @@ mod tests {
     #[test]
     fn vanilla_login_containers_and_cooldown_keep_their_values() {
         let session = Session::new(ServerVersion::V1_21_1);
-        let old = bytes("000000000000000000000000000000010d486f72697a6f6e5061636b65740001");
+        let old = bytes("000000000000000000000000000000010e4f6273696469616e5061636b65740001");
         let body = clientbound(
             &session,
             State::Login,
