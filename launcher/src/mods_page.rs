@@ -8,14 +8,14 @@
 //! are listed on its Modpacks tab.
 use super::line_edit::{self, Key, LineEdit};
 use super::*;
+use java_instance::Target;
 use obsidian_launcher::browser::{
-    self, obsidian, installed, java, java_instance, Kind as PackKind, Project, Query, SourceId,
+    self, installed, java, java_instance, obsidian, Kind as PackKind, Project, Query, SourceId,
     Support,
 };
 use obsidian_launcher::modpacks;
 use obsidian_launcher::native_status;
 use obsidian_port_pack::check::Check;
-use java_instance::Target;
 use std::collections::HashMap;
 use std::path::PathBuf;
 

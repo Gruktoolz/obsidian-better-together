@@ -444,10 +444,12 @@ impl Game<'_> {
                         .notifiers
                         .push(PackNotifier::new(events, requests.len()));
                     let failed = requests.iter().map(|r| r.id).collect();
-                    state.packs.downloaded(obsidian_client::server_packs::Batch {
-                        downloaded: Vec::new(),
-                        failed,
-                    });
+                    state
+                        .packs
+                        .downloaded(obsidian_client::server_packs::Batch {
+                            downloaded: Vec::new(),
+                            failed,
+                        });
                     return;
                 }
             }

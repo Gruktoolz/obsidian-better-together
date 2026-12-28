@@ -222,7 +222,11 @@ impl Game<'_> {
         }
     }
 
-    fn answer(&mut self, request: obsidian_client::control::Request, event_loop: &dyn EventLoopCtl) {
+    fn answer(
+        &mut self,
+        request: obsidian_client::control::Request,
+        event_loop: &dyn EventLoopCtl,
+    ) {
         let reply = match self.control_command(&request.line, &request.reply, event_loop) {
             Ok(Some(value)) => value,
             // Deferred: the command keeps its own reply channel.

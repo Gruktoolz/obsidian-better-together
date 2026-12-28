@@ -3457,7 +3457,8 @@ impl Game<'_> {
             let f = e.progress * obsidian_client::entities::Experience::needed(e.level) as f32;
             if e.level > 0 {
                 e.level -= 1;
-                e.progress = 1.0 + f / obsidian_client::entities::Experience::needed(e.level) as f32;
+                e.progress =
+                    1.0 + f / obsidian_client::entities::Experience::needed(e.level) as f32;
             } else {
                 e.level = 0;
                 e.progress = 0.0;
@@ -4038,7 +4039,8 @@ impl Game<'_> {
     fn stack_component_present(&self, stack: &ItemStack, id: &str) -> bool {
         // Read the modeled patch before saved-default elision. A removal wins
         // even when the actual item prototype supplies the component.
-        if let Some(patch) = obsidian_client::item_data::components_tag(stack.damage, stack.data()) {
+        if let Some(patch) = obsidian_client::item_data::components_tag(stack.damage, stack.data())
+        {
             if patch.get(&format!("!{id}")).is_some() {
                 return false;
             }

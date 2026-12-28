@@ -416,7 +416,11 @@ impl Game<'_> {
         let (back, label) = self.back_button(layout);
         let atlas = &self.gui.atlas;
         let hover = inside(cursor, back);
-        obsidian_client::widgets::declare_action(obsidian_client::widgets::Action::Back, back, true);
+        obsidian_client::widgets::declare_action(
+            obsidian_client::widgets::Action::Back,
+            back,
+            true,
+        );
         let sprite = if hover {
             "gui/sprites/widget/button_highlighted"
         } else {

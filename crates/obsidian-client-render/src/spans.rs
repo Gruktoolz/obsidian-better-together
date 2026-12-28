@@ -555,13 +555,17 @@ pub mod startup {
     static LAST: Mutex<&'static str> = Mutex::new("start");
     /// The name of the last step or mark started.
     pub fn last() -> &'static str {
-        *LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        *LAST
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Starts a step named `name` (a literal: no quotes or backslashes).
     #[inline]
     pub fn step(name: &'static str) -> Option<Step> {
-        *LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = name;
+        *LAST
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = name;
         let traced = on();
         (traced || obsidian_threads::HEAP_CENSUS).then(|| Step {
             name,
@@ -581,7 +585,9 @@ pub mod startup {
     /// A moment of the start: the title drawn, the world in view.
     #[inline]
     pub fn mark(name: &'static str) {
-        *LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = name;
+        *LAST
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = name;
         if on() {
             write(format_args!(
                 r#""ph":"i","s":"g","name":"{name}","ts":{}"#,

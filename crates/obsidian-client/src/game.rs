@@ -500,6 +500,41 @@ use hand::interact_location;
 use obsidian_client::random_source;
 // `Action` here is the title screen's buttons (`title::Action`).
 pub use advancements::AdvancementDisplay;
+use key_codes::{
+    container_key_clones, drop_held_behind_dialog, follow_named_keymap, gameplay_has_keyboard,
+    glfw_button, glfw_modifiers, keyboard_button,
+};
+use launch_options::Options;
+use loading_screen::{
+    App, Loading, leave_fullscreen_after, missing_resources, run_event_loop, unclean_start_recovery,
+};
+use loading_window::{
+    build_renderer, loading_frame, loading_renderer, prepare_renderer_textures, start_game,
+};
+pub use machines::native_fluids::NativeFluidTank;
+pub use maps::{NativeMapDecoration, NativeMapInfo};
+pub use native_block_entity_draw::BlockEntityDraw;
+pub use native_chunk_snapshot::NativeChunkSnapshot;
+pub use native_claimed_items::{NativeHeldItem, NativeHit, NativeModEvent};
+pub use native_client_world::{NativeBiomeId, NativeClientBiomes, NativeClientChunks};
+pub use native_components::NativeComponentError;
+pub use native_configs::{NativeConfig, NativeConfigFile, NativeConfigKind};
+pub use native_criteria::NativeCriterion;
+pub use native_data_maps::NativeDataMapType;
+pub use native_falling::NativeFalling;
+pub use native_hooks::{NativeClock, NativeItemEntity, NativePlayer, NativeShake};
+pub use native_inventories::{NativeInventoryError, NativeInventoryKind};
+pub use native_item_energy::ItemEnergyBuffer;
+pub use native_mob_draw::{NativeMobRender, NativePlayerRender};
+pub use native_player_state::{NativeAttributeModifier, NativeEffect, NativeEffectV2};
+pub use native_reload_listeners::NativeReloadListener;
+pub use native_server::NativeExperienceOrb;
+pub use native_slot_roles::NativeSlotRole;
+pub use native_structures::{NativeStructureBlock, NativeStructureTemplate};
+pub use native_world_columns::NativeColumnBlocks;
+pub use native_world_draw::NativeWorldDraw;
+pub use native_world_edit::{NativeBlockEdit, NativeBlockNbt, NativeBlockRun, NativeHeightmap};
+pub use native_world_read::NativeBlockReadError;
 use obsidian_client::actions::Action as Mapping;
 use obsidian_client::held::Source;
 use obsidian_client::spans::startup;
@@ -563,41 +598,6 @@ use obsidian_world::{
     },
     registry::BlockStateId,
 };
-use key_codes::{
-    container_key_clones, drop_held_behind_dialog, follow_named_keymap, gameplay_has_keyboard,
-    glfw_button, glfw_modifiers, keyboard_button,
-};
-use launch_options::Options;
-use loading_screen::{
-    App, Loading, leave_fullscreen_after, missing_resources, run_event_loop, unclean_start_recovery,
-};
-use loading_window::{
-    build_renderer, loading_frame, loading_renderer, prepare_renderer_textures, start_game,
-};
-pub use machines::native_fluids::NativeFluidTank;
-pub use maps::{NativeMapDecoration, NativeMapInfo};
-pub use native_block_entity_draw::BlockEntityDraw;
-pub use native_chunk_snapshot::NativeChunkSnapshot;
-pub use native_claimed_items::{NativeHeldItem, NativeHit, NativeModEvent};
-pub use native_client_world::{NativeBiomeId, NativeClientBiomes, NativeClientChunks};
-pub use native_components::NativeComponentError;
-pub use native_configs::{NativeConfig, NativeConfigFile, NativeConfigKind};
-pub use native_criteria::NativeCriterion;
-pub use native_data_maps::NativeDataMapType;
-pub use native_falling::NativeFalling;
-pub use native_hooks::{NativeClock, NativeItemEntity, NativePlayer, NativeShake};
-pub use native_inventories::{NativeInventoryError, NativeInventoryKind};
-pub use native_item_energy::ItemEnergyBuffer;
-pub use native_mob_draw::{NativeMobRender, NativePlayerRender};
-pub use native_player_state::{NativeAttributeModifier, NativeEffect, NativeEffectV2};
-pub use native_reload_listeners::NativeReloadListener;
-pub use native_server::NativeExperienceOrb;
-pub use native_slot_roles::NativeSlotRole;
-pub use native_structures::{NativeStructureBlock, NativeStructureTemplate};
-pub use native_world_columns::NativeColumnBlocks;
-pub use native_world_draw::NativeWorldDraw;
-pub use native_world_edit::{NativeBlockEdit, NativeBlockNbt, NativeBlockRun, NativeHeightmap};
-pub use native_world_read::NativeBlockReadError;
 use resource_load::{Progress, launch_world, load_resources, named_scope, synchronous_startup};
 use resource_loader::{
     EntityModels, GameCpuResources, Loaded, LoaderMsg, PendingWorldEntry, WorldRestLoader,
@@ -3379,7 +3379,9 @@ impl Game<'_> {
             ));
         }
         // obsidian:hook camara-carrera - over the shoulder the eye aims at the crosshair's point
-        if let Some(dir) = self.obs_aim_dir() { return Some((self.eye_position()?, dir)); }
+        if let Some(dir) = self.obs_aim_dir() {
+            return Some((self.eye_position()?, dir));
+        }
         Some((self.eye_position()?, pick_view_vector(self.yaw, self.pitch)))
     }
     /// `Player.blockInteractionRange`: the block pick's and mining's reach.
@@ -6049,7 +6051,9 @@ impl Game<'_> {
                     }
                     // obsidian:hook controles-perfiles - the hotbar is drawn where the profile puts it, at its size.
                     #[cfg(target_os = "android")]
-                    if let Some((px, py, k)) = g.perfiles_hotbar_transformacion(batch.width, batch.height) {
+                    if let Some((px, py, k)) =
+                        g.perfiles_hotbar_transformacion(batch.width, batch.height)
+                    {
                         batch.scale_since(hotbar_desde, px, py, k, k);
                     }
                 }
@@ -6299,7 +6303,9 @@ impl Game<'_> {
                 self.draw_pad_menu_guide(&mut batch, from);
             }
             // obsidian:hook chat-teclado
-            Screen::Chat => self.obsidian_chat_arriba(&mut batch, true, |g, batch| g.draw_chat_screen(batch)), // obsidian:hook chat-teclado
+            Screen::Chat => {
+                self.obsidian_chat_arriba(&mut batch, true, |g, batch| g.draw_chat_screen(batch))
+            } // obsidian:hook chat-teclado
             Screen::Playing | Screen::Options | Screen::Win => {}
         }
         // ScreenEvent.Render.Post: the open screen has drawn itself and its
@@ -7311,7 +7317,13 @@ impl Game<'_> {
                     .iter()
                     .any(|(_, model)| model.faces.iter().any(|f| f.translucent));
                 for (_, model) in models {
-                    obsidian_client::breaking::geometry(model, origin, translucent, stage, &mut out);
+                    obsidian_client::breaking::geometry(
+                        model,
+                        origin,
+                        translucent,
+                        stage,
+                        &mut out,
+                    );
                 }
             }
         }

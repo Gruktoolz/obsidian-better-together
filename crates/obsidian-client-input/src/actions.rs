@@ -110,7 +110,7 @@ impl Action {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::keybinds::{self, OBSIDIAN_MAPPINGS, KeyBinds, MAPPINGS, all_mappings};
+    use crate::keybinds::{self, KeyBinds, MAPPINGS, OBSIDIAN_MAPPINGS, all_mappings};
 
     #[test]
     fn every_mapping_is_an_action_in_order() {

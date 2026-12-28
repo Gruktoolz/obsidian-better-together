@@ -11,7 +11,7 @@ use super::*;
 use crate::plate::alpha;
 use crate::shell::{c, Action};
 use obsidian_launcher::browser::{
-    obsidian, images, installed, java, modrinth, Kind as PackKind, SourceId,
+    images, installed, java, modrinth, obsidian, Kind as PackKind, SourceId,
 };
 use servers_page::Field;
 use std::collections::{HashMap, HashSet};

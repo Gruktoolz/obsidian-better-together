@@ -13,7 +13,7 @@ fn search_matches_every_word_in_any_case() {
 
 #[test]
 fn the_shared_log_has_no_home_folder_or_names() {
-    let log = "Loading /Users/user/project
+    let log = "Loading /Users/ludovicmarie/Library/Application Support/obsidian/options.txt
                C:\\Users\\ludovicmarie\\AppData\\obsidian too\n\
                Ludo47 joined the game\n\
                <ludo47> hi, Ludo470 is someone else\n\
@@ -22,8 +22,7 @@ fn the_shared_log_has_no_home_folder_or_names() {
     let out = private(log, Some(Path::new("/Users/ludovicmarie")), &names);
     assert_eq!(
         out,
-        "Loading ~/Library/Application Support/obsidian/options.txt\n\
-         C:~\\AppData\\obsidian too\n\
+        "Loading ~/Library/Application Support/obsidian/options.txt\n               C:~\\AppData\\obsidian too\n\
          <player> joined the game\n\
          <<player>> hi, Ludo470 is someone else\n\
          user <player> on <player>-mac\n"

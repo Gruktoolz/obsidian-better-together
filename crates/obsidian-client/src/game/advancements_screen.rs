@@ -806,7 +806,9 @@ impl Game<'_> {
                 // already open tells the server again.
                 let id = self.adv.tree.list[t].id.clone();
                 self.send(
-                    obsidian_protocol::packets::play::Serverbound::SeenAdvancements(opened_tab(&id)),
+                    obsidian_protocol::packets::play::Serverbound::SeenAdvancements(opened_tab(
+                        &id,
+                    )),
                 );
                 if self.adv_ui.tab != Some(t) {
                     self.adv_ui.tab = Some(t);

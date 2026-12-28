@@ -336,7 +336,9 @@ impl Game<'_> {
     /// book page being edited. The creative search box asks for the keyboard itself (`creative_search_click`).
     #[cfg(target_os = "android")]
     fn tapped_android_text_field(&self, px: f32, py: f32) -> bool {
-        let Some(r) = &self.renderer else { return false };
+        let Some(r) = &self.renderer else {
+            return false;
+        };
         let batch = HudBatch::new([r.config.width, r.config.height]);
         let (x, y) = (px / batch.scale, py / batch.scale);
         match self.screen {
@@ -344,7 +346,10 @@ impl Game<'_> {
                 let [fx, fy, fw, fh] = self.android_chat_layout(&batch).input;
                 x >= fx && x < fx + fw && y >= fy && y < fy + fh
             }
-            _ => self.sign_edit.is_some() || matches!(self.book, Some(super::books::BookScreen::Edit { .. })),
+            _ => {
+                self.sign_edit.is_some()
+                    || matches!(self.book, Some(super::books::BookScreen::Edit { .. }))
+            }
         }
     }
 
@@ -784,7 +789,13 @@ impl Game<'_> {
                         }
                     }
                 }
-                self.mapped_key(key, down, false, key, obsidian_client_input::held::Source::Keyboard)?;
+                self.mapped_key(
+                    key,
+                    down,
+                    false,
+                    key,
+                    obsidian_client_input::held::Source::Keyboard,
+                )?;
             }
             Action::Button(Binding::Mouse(button), down) => {
                 #[cfg(target_os = "android")]
@@ -819,10 +830,10 @@ impl Game<'_> {
                 // not affect a finger drag on devices without a mouse.
                 // obsidian:hook entrada-tactil - general x per-axis sensitivities from the settings.
                 let tc = obsidian_client::touch_camera::current();
-                let sensitivity_x =
-                    f64::from(self.touch.layout.camera_sensitivity_x) * f64::from(tc.sens * tc.sens_x);
-                let sensitivity_y =
-                    f64::from(self.touch.layout.camera_sensitivity_y) * f64::from(tc.sens * tc.sens_y);
+                let sensitivity_x = f64::from(self.touch.layout.camera_sensitivity_x)
+                    * f64::from(tc.sens * tc.sens_x);
+                let sensitivity_y = f64::from(self.touch.layout.camera_sensitivity_y)
+                    * f64::from(tc.sens * tc.sens_y);
                 self.turn_player(
                     f64::from(x) * 3.0 * sensitivity_x * zoom,
                     f64::from(y) * 3.0 * sensitivity_y * zoom,
@@ -884,7 +895,8 @@ impl Game<'_> {
             #[cfg(target_os = "android")]
             if finger.phase == TouchPhase::Started
                 && obsidian_client::android::window_insets_px()[5] == 0
-                && self.tapped_android_text_field(finger.location.x as f32, finger.location.y as f32)
+                && self
+                    .tapped_android_text_field(finger.location.x as f32, finger.location.y as f32)
             {
                 // obsidian:hook chat-teclado
                 self.request_android_keyboard();

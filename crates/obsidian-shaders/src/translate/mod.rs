@@ -37,7 +37,11 @@ static COMPILES: AtomicU64 = AtomicU64::new(0);
 /// Milliseconds spent translating, of them in `compile`, and the number of stages compiled.
 pub fn translate_stats() -> (u64, u64, u64) {
     let ms = |c: &AtomicU64| c.load(Ordering::Relaxed) / 1_000_000;
-    (ms(&TRANSLATE_NS), ms(&COMPILE_NS), COMPILES.load(Ordering::Relaxed))
+    (
+        ms(&TRANSLATE_NS),
+        ms(&COMPILE_NS),
+        COMPILES.load(Ordering::Relaxed),
+    )
 }
 
 /// Adds the time from its creation to its drop to a counter.
@@ -51,7 +55,8 @@ impl Timed {
 
 impl Drop for Timed {
     fn drop(&mut self) {
-        self.0.fetch_add(self.1.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        self.0
+            .fetch_add(self.1.elapsed().as_nanos() as u64, Ordering::Relaxed);
     }
 }
 

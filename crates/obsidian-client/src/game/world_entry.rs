@@ -222,7 +222,10 @@ impl Game<'_> {
         &self,
         reload: bool,
         enabled_features: &[String],
-    ) -> Result<(Option<WorldTables>, obsidian_client::health::HealthResources)> {
+    ) -> Result<(
+        Option<WorldTables>,
+        obsidian_client::health::HealthResources,
+    )> {
         // The ask of this load, both here and on `/reload`: a native mod
         // recomputes the pack files it contributes every time.
         let mut contributed = Vec::new();

@@ -2403,7 +2403,8 @@ mod namespace_tests {
     /// function appends, and alone when it does not.
     #[test]
     fn set_banner_pattern_writes_the_layers() {
-        let root = std::env::temp_dir().join(format!("obsidian-loot-banner-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-loot-banner-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let table = r#"{"pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:white_banner",
             "modifier": [

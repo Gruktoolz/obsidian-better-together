@@ -194,7 +194,10 @@ pub(super) struct Loaded {
     /// The menu bundle, for the synchronous launch; the loading screen receives
     /// it earlier through its own channel.
     pub(super) gui: Option<UiResources>,
-    pub(super) sounds: Option<(PathBuf, JoinHandle<obsidian_client::sound_events::SoundRegistry>)>,
+    pub(super) sounds: Option<(
+        PathBuf,
+        JoinHandle<obsidian_client::sound_events::SoundRegistry>,
+    )>,
 }
 
 /// What the background loader publishes: the menu bundle as soon as it is

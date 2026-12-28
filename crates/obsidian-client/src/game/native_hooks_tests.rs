@@ -778,7 +778,8 @@ fn catalog_matches_hook_points() {
     let lib_root = include_str!("../client_lib.rs");
     for hook in &hooks {
         let target = hook["target"].as_str().unwrap();
-        let (root, crate_name, rest) = if let Some(rest) = target.strip_prefix("obsidian_client::") {
+        let (root, crate_name, rest) = if let Some(rest) = target.strip_prefix("obsidian_client::")
+        {
             (client_root, "obsidian_client", rest)
         } else if let Some(rest) = target.strip_prefix("obsidian_client_lib::") {
             (lib_root, "obsidian_client_lib", rest)

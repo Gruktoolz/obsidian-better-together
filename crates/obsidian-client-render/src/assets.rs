@@ -206,7 +206,8 @@ fn intern_registry(registry: BlockRegistry) -> &'static BlockRegistry {
 }
 impl Assets {
     pub fn load(root: &Path) -> Result<Self> {
-        let manifest: Value = obsidian_world::json_file::read(&root.join("obsidian-resources.json"))?;
+        let manifest: Value =
+            obsidian_world::json_file::read(&root.join("obsidian-resources.json"))?;
         if manifest["data_version"].as_i64() != Some(i64::from(DATA_VERSION)) {
             return Err(invalid("resources do not match Obsidian's pinned data version").into());
         }

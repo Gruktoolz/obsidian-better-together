@@ -1236,11 +1236,17 @@ static SKIPPED: std::sync::RwLock<Vec<String>> = std::sync::RwLock::new(Vec::new
 /// The programs (`gbuffers_water`, `deferred1`...) the next pack load leaves out: those that crashed
 /// this phone's shader compiler before. Set by the game before it loads a pack.
 pub fn set_skipped_programs(names: Vec<String>) {
-    *SKIPPED.write().unwrap_or_else(std::sync::PoisonError::into_inner) = names;
+    *SKIPPED
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = names;
 }
 
 fn skipped_program(name: &str) -> bool {
-    SKIPPED.read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().any(|n| n == name)
+    SKIPPED
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .any(|n| n == name)
 }
 
 struct Loader<'a> {
@@ -1283,9 +1289,9 @@ impl Loader<'_> {
         // A program that killed this phone's shader compiler once is left out: the pack runs without it
         // (what draws with it falls to the game's own path) instead of closing the game again.
         if skipped_program(&name) {
-            self.post
-                .notes
-                .push(format!("{name}: skipped, it crashed this GPU's shader compiler before"));
+            self.post.notes.push(format!(
+                "{name}: skipped, it crashed this GPU's shader compiler before"
+            ));
             return None;
         }
         let path = |ext: &str| match self.folder {

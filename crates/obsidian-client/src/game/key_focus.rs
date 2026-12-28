@@ -297,7 +297,12 @@ pub(super) fn draw_green_frame(atlas: &HudAtlas, batch: &mut HudBatch, [x, y, w,
     batch.fill(atlas, x + w - 2.0, y, 2.0, h, green);
     let c = 4.0f32.min(w / 3.0).min(h / 3.0);
     let bright = rgba(214, 255, 120, 255);
-    for (cx, cy) in [(x - 1.0, y - 1.0), (x + w - c + 1.0, y - 1.0), (x - 1.0, y + h - c + 1.0), (x + w - c + 1.0, y + h - c + 1.0)] {
+    for (cx, cy) in [
+        (x - 1.0, y - 1.0),
+        (x + w - c + 1.0, y - 1.0),
+        (x - 1.0, y + h - c + 1.0),
+        (x + w - c + 1.0, y + h - c + 1.0),
+    ] {
         batch.fill(atlas, cx, cy, c, 1.0, bright);
         batch.fill(atlas, cx, cy + c - 1.0, c, 1.0, bright);
         batch.fill(atlas, cx, cy, 1.0, c, bright);

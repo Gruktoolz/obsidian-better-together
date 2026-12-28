@@ -236,13 +236,19 @@ impl Game<'_> {
                     pending.started.elapsed().as_millis()
                 );
                 if pending.reload {
-                    self.system_message(Text::literal(format!("Shader pack {} reloaded", pending.name)));
+                    self.system_message(Text::literal(format!(
+                        "Shader pack {} reloaded",
+                        pending.name
+                    )));
                 }
             }
             Err(problem) => {
                 remember(&pending.path, pending.stamp, None);
                 log::warn!("shader pack {} refused: {problem}", pending.name);
-                self.system_message(Text::colored(format!("Shader pack {} refused:", pending.name), RED));
+                self.system_message(Text::colored(
+                    format!("Shader pack {} refused:", pending.name),
+                    RED,
+                ));
                 self.system_message(Text::colored(problem, RED));
             }
         }

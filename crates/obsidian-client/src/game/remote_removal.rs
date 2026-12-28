@@ -121,13 +121,14 @@ mod tests {
             }
         }
         for id in [49, 50] {
-            game.dropped.push(obsidian_client::entities::ItemEntity::new(
-                id,
-                obsidian_client::items::ItemStack::new("minecraft:sand", 1),
-                obsidian_core::geometry::Vec3::new(0.0, 64.0, 0.0),
-                obsidian_core::geometry::Vec3::ZERO,
-                0.0,
-            ));
+            game.dropped
+                .push(obsidian_client::entities::ItemEntity::new(
+                    id,
+                    obsidian_client::items::ItemStack::new("minecraft:sand", 1),
+                    obsidian_core::geometry::Vec3::new(0.0, 64.0, 0.0),
+                    obsidian_core::geometry::Vec3::ZERO,
+                    0.0,
+                ));
         }
         game.handle_packet(C::RemoveEntities(play::RemoveEntities {
             ids: vec![40, 42, 43, 45, 47, 49],

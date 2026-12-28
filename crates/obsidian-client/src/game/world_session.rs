@@ -117,7 +117,10 @@ impl Game<'_> {
         if let Some(o) = create.filter(|o| o.pack_dir.is_none()) {
             let world = std::env::current_dir()?.join("saves").join(folder);
             if let Err(e) = std::fs::create_dir_all(&world) {
-                log::warn!("Obsidian: data packs for {folder}: {}: {e}", world.display());
+                log::warn!(
+                    "Obsidian: data packs for {folder}: {}: {e}",
+                    world.display()
+                );
             } else {
                 let disabled: Vec<String> =
                     obsidian_client::datapack::feature_packs(&self.vanilla_root())

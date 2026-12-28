@@ -1859,7 +1859,9 @@ fn compiles_outside_the_players_cargo_configuration(rust: &Toolchain) {
             &*stage.join("Cargo.toml").to_string_lossy()
         ]
     );
-    assert!(args.ends_with(&["-p", "obsidian-client", "--bin", "obsidian-client"].map(String::from)));
+    assert!(
+        args.ends_with(&["-p", "obsidian-client", "--bin", "obsidian-client"].map(String::from))
+    );
     let dir = cmd.get_current_dir().expect("a folder of its own");
     assert!(
         dir.has_root() && dir.parent().is_none(),
@@ -2020,7 +2022,9 @@ fn a_tool_error_without_mod_id_extracts_culprit_from_file_path() {
 }"#;
     let line = diagnostic(err).unwrap();
     assert!(
-        line.starts_with("obsidian_physics: E_MODULE_CONFLICT: conflict in module obsidian_physics"),
+        line.starts_with(
+            "obsidian_physics: E_MODULE_CONFLICT: conflict in module obsidian_physics"
+        ),
         "{line}"
     );
 

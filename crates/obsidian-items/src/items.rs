@@ -2526,7 +2526,13 @@ impl LootContext<'_> {
                 // does in the main loot engine.
                 k if k.contains(':') && !k.starts_with("minecraft:") => {
                     let ctx = self.native_loot_context(random);
-                    mod_function(k, f, &ctx, stack, obsidian_world::loot::native_loot_function);
+                    mod_function(
+                        k,
+                        f,
+                        &ctx,
+                        stack,
+                        obsidian_world::loot::native_loot_function,
+                    );
                 }
                 _ => {}
             }
@@ -2592,7 +2598,9 @@ fn loot_of(stack: &ItemStack) -> obsidian_world::loot::LootStack {
         if let Some(trim) = &data.trim {
             components.push((
                 "minecraft:trim".to_owned(),
-                obsidian_client_core::scoreboard::tag_to_json(&crate::item_data::trim::to_nbt(trim)),
+                obsidian_client_core::scoreboard::tag_to_json(&crate::item_data::trim::to_nbt(
+                    trim,
+                )),
             ));
         }
     }

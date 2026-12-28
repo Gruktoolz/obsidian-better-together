@@ -226,9 +226,7 @@ enum Finger {
     },
     /// obsidian:hook entrada-tactil - a finger down while the camera finger is busy: it waits and takes
     /// over the camera the moment that one lifts (two thumbs aiming and shooting).
-    Spare {
-        last: [f32; 2],
-    },
+    Spare { last: [f32; 2] },
 }
 
 /// Velocity is measured when native touch samples reach the engine. A small
@@ -376,7 +374,13 @@ pub struct Controls {
 impl Controls {
     /// A finger on a control that allows camera rotation: the same look as the free-area camera (sensitivity, acceleration,
     /// fine aim), with state of its own. Returns the `Look` actions for this event.
-    pub fn girar_dedo(&mut self, id: u64, phase: TouchPhase, p: [f32; 2], size: [f32; 2]) -> Vec<Action> {
+    pub fn girar_dedo(
+        &mut self,
+        id: u64,
+        phase: TouchPhase,
+        p: [f32; 2],
+        size: [f32; 2],
+    ) -> Vec<Action> {
         if !p.into_iter().chain(size).all(f32::is_finite) || size[0] <= 0.0 || size[1] <= 0.0 {
             return Vec::new();
         }
@@ -1556,10 +1560,17 @@ mod tests {
         let a = c.girar_dedo(2, TouchPhase::Moved, [920.0, 400.0], size);
         assert!(matches!(a.as_slice(), [Action::Look([x, _])] if *x != 0.0));
         let b = c.update_with_safe_area(1, TouchPhase::Moved, [730.0, 250.0], size, safe);
-        assert!(b.iter().any(|a| matches!(a, Action::Look([x, _]) if *x != 0.0)), "the camera finger keeps its camera");
+        assert!(
+            b.iter()
+                .any(|a| matches!(a, Action::Look([x, _]) if *x != 0.0)),
+            "the camera finger keeps its camera"
+        );
         // lifting the control finger does not release the camera finger, and a lifted finger no longer looks
         c.girar_dedo(2, TouchPhase::Ended, [920.0, 400.0], size);
-        assert!(c.girar_dedo(2, TouchPhase::Moved, [940.0, 400.0], size).is_empty());
+        assert!(
+            c.girar_dedo(2, TouchPhase::Moved, [940.0, 400.0], size)
+                .is_empty()
+        );
         let d = c.update_with_safe_area(1, TouchPhase::Moved, [760.0, 250.0], size, safe);
         assert!(d.iter().any(|a| matches!(a, Action::Look(_))));
     }

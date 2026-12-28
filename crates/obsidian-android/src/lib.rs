@@ -7,7 +7,6 @@ mod resource_import;
 mod back_bridge;
 
 #[cfg(target_os = "android")]
-
 #[cfg(target_os = "android")]
 mod registry_bridge;
 

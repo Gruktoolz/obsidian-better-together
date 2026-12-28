@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 
 mod normalise;
 
+pub use normalise::{Run, Text};
 pub use obsidian_server_files::duration::{
     DurationUnit, duration_parts, duration_text, now_millis, parse_duration,
 };
-pub use normalise::{Run, Text};
 
 /// The list built into the game, used when `words_file` is empty.
 pub const DEFAULT_WORDS: &str = include_str!("../data/slurs.txt");

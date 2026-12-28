@@ -279,7 +279,14 @@ mod tests {
                     label: None,
                     source: wgpu::ShaderSource::Naga(std::borrow::Cow::Owned(module)),
                 });
-                pipeline(&device, &layout, &module, "obsidian_sky_fs_sky", &[], format)
+                pipeline(
+                    &device,
+                    &layout,
+                    &module,
+                    "obsidian_sky_fs_sky",
+                    &[],
+                    format,
+                )
             } else {
                 sky.pipeline.clone()
             };

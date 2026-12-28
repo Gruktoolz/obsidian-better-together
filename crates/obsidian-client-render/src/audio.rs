@@ -1209,7 +1209,10 @@ pub fn prewarm() {
             if let Ok(stream) = silent {
                 let _ = stream.play();
                 std::thread::sleep(std::time::Duration::from_millis(250));
-                log::info!("Obsidian: audio prewarmed in {} ms", started.elapsed().as_millis());
+                log::info!(
+                    "Obsidian: audio prewarmed in {} ms",
+                    started.elapsed().as_millis()
+                );
             }
         });
 }
@@ -1467,10 +1470,18 @@ impl Audio {
     fn with_output(root: &Path, output: bool, target_device: &str) -> Self {
         let registry_at = std::time::Instant::now();
         let registry = SoundRegistry::load(root);
-        log::info!("Obsidian: sound registry {} ms", registry_at.elapsed().as_millis());
+        log::info!(
+            "Obsidian: sound registry {} ms",
+            registry_at.elapsed().as_millis()
+        );
         Self::with_output_registry(root, output, target_device, registry)
     }
-    fn with_output_registry(root: &Path, output: bool, target_device: &str, registry: SoundRegistry) -> Self {
+    fn with_output_registry(
+        root: &Path,
+        output: bool,
+        target_device: &str,
+        registry: SoundRegistry,
+    ) -> Self {
         if output && registry.is_empty() {
             // The game then plays nothing on a working output (#1035, #1076).
             log::warn!(
@@ -2503,7 +2514,11 @@ mod tests {
         const VSCREEN: &str = "/run/user/1000/vscreen/main/wayland-1";
         assert!(output_disabled(env(&[("WAYLAND_DISPLAY", VSCREEN)])).is_some());
         assert!(
-            output_disabled(env(&[("WAYLAND_DISPLAY", VSCREEN), ("OBSIDIAN_AUDIO", "1")])).is_none()
+            output_disabled(env(&[
+                ("WAYLAND_DISPLAY", VSCREEN),
+                ("OBSIDIAN_AUDIO", "1")
+            ]))
+            .is_none()
         );
         assert!(
             output_disabled(env(&[("OBSIDIAN_NO_AUDIO", "1"), ("OBSIDIAN_AUDIO", "1")])).is_some()

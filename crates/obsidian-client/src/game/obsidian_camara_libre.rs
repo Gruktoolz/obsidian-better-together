@@ -132,7 +132,7 @@ impl FreeCamera {
     }
     /// What the player's model shows while the free camera runs.
     pub(super) fn model_look(&self) -> Option<ModelLook> {
-        self.on.then(|| ModelLook {
+        self.on.then_some(ModelLook {
             facing: self.body_yaw,
             head_yaw: self.body_yaw + self.head_turn,
             head_pitch: self.head_pitch,

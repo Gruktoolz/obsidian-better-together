@@ -809,7 +809,8 @@ impl Game<'_> {
         // Math.max(2, options.renderDistance): past vanilla's 32 when the
         // window's render distance is (Obsidian's options go to 64).
         // obsidian:hook phone-graphics
-        let view_distance = obsidian_client::phone::capped_distance(self.settings.render_distance).max(2);
+        let view_distance =
+            obsidian_client::phone::capped_distance(self.settings.render_distance).max(2);
         let config = HubConfig {
             allow_flight: true,
             default_game_mode: self.level.mode(),

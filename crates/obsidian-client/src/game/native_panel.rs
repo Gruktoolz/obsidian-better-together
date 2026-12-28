@@ -582,7 +582,10 @@ impl Game<'_> {
                 {
                     self.mod_browser_closed();
                     self.panel.recipes_settings_return = Some(self.screen);
-                    self.open_options_at(false, obsidian_client::options_ui::Page::NativeMod(index));
+                    self.open_options_at(
+                        false,
+                        obsidian_client::options_ui::Page::NativeMod(index),
+                    );
                 }
             }
             return true;

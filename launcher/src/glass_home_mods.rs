@@ -5,9 +5,9 @@
 use super::*;
 use crate::glass_ui::{self as ui, white};
 use glass_home_lists::Listener;
+use instance_mods::ModRow;
 use obsidian_launcher::browser::obsidian::Standing;
 use obsidian_theme::glass::{ink, radius};
-use instance_mods::ModRow;
 use servers_page::Field;
 
 impl Launcher {

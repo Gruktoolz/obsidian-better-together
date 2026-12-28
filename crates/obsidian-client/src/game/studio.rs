@@ -134,7 +134,10 @@ impl Game<'_> {
                             self.settings.fov.clamp(1.0, 179.0),
                         );
                         self.capture(true);
-                        self.system_message(Text::translate("obsidian.studio.freecam.enabled", &[]));
+                        self.system_message(Text::translate(
+                            "obsidian.studio.freecam.enabled",
+                            &[],
+                        ));
                     } else {
                         self.system_message(Text::translate(
                             "obsidian.studio.freecam.unavailable",
@@ -207,7 +210,9 @@ impl Game<'_> {
                             &[&index.to_string()],
                         ));
                     }
-                    _ => self.system_message(Text::translate("obsidian.studio.keyframe.usage", &[])),
+                    _ => {
+                        self.system_message(Text::translate("obsidian.studio.keyframe.usage", &[]))
+                    }
                 }
             }
             "path" => match words.get(1).copied() {

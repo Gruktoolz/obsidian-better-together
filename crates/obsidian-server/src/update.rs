@@ -736,7 +736,10 @@ pub fn command(dir: &Path, args: &[String]) -> Result<(), String> {
                     release.tag
                 );
             }
-            println!("Downloading Obsidian {} ({})...", release.tag, release.asset);
+            println!(
+                "Downloading Obsidian {} ({})...",
+                release.tag, release.asset
+            );
             let archive = download(&install, &release)?;
             (release.tag, archive, true)
         }
@@ -972,7 +975,10 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&running).unwrap(), "v2");
         assert!(root.join("current.switching").symlink_metadata().is_err());
         // Replacing the junction never touched the release it pointed at.
-        let v1 = root.join("releases").join("v1").join(exe("obsidian-server"));
+        let v1 = root
+            .join("releases")
+            .join("v1")
+            .join(exe("obsidian-server"));
         assert_eq!(std::fs::read_to_string(v1).unwrap(), "v1");
         // `%` keeps a meaning inside cmd's quotes: refused, and `current` stays where it was.
         let refused = install.switch("v%3").unwrap_err();

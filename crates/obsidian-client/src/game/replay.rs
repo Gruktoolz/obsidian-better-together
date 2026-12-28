@@ -160,7 +160,10 @@ impl Game<'_> {
                         r.set_paused(true);
                         self.system_message(Text::translate("obsidian.studio.replay.paused", &[]));
                     } else {
-                        self.system_message(Text::translate("obsidian.studio.replay.inactive", &[]));
+                        self.system_message(Text::translate(
+                            "obsidian.studio.replay.inactive",
+                            &[],
+                        ));
                     }
                 }
                 Some("resume") => {
@@ -168,7 +171,10 @@ impl Game<'_> {
                         r.set_paused(false);
                         self.system_message(Text::translate("obsidian.studio.replay.resumed", &[]));
                     } else {
-                        self.system_message(Text::translate("obsidian.studio.replay.inactive", &[]));
+                        self.system_message(Text::translate(
+                            "obsidian.studio.replay.inactive",
+                            &[],
+                        ));
                     }
                 }
                 Some("speed") => {
@@ -270,14 +276,20 @@ impl Game<'_> {
                             &[&position, &duration, &progress, &speed, &paused, &finished],
                         ));
                     } else {
-                        self.system_message(Text::translate("obsidian.studio.replay.inactive", &[]));
+                        self.system_message(Text::translate(
+                            "obsidian.studio.replay.inactive",
+                            &[],
+                        ));
                     }
                 }
                 Some("close") => {
                     if self.close_studio_replay() {
                         self.system_message(Text::translate("obsidian.studio.replay.closed", &[]));
                     } else {
-                        self.system_message(Text::translate("obsidian.studio.replay.inactive", &[]));
+                        self.system_message(Text::translate(
+                            "obsidian.studio.replay.inactive",
+                            &[],
+                        ));
                     }
                 }
                 _ => {

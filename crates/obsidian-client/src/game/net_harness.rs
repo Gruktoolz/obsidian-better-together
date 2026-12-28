@@ -105,12 +105,14 @@ impl Game<'_> {
                 }
                 2 if answered && !quiet.is_empty() => {
                     for data in obsidian_protocol::quiet::encode("net_harness", &quiet) {
-                        self.send(obsidian_protocol::packets::play::Serverbound::CustomPayload(
-                            obsidian_protocol::packets::configuration::CustomPayload {
-                                channel: obsidian_protocol::quiet::CHANNEL.into(),
-                                data,
-                            },
-                        ));
+                        self.send(
+                            obsidian_protocol::packets::play::Serverbound::CustomPayload(
+                                obsidian_protocol::packets::configuration::CustomPayload {
+                                    channel: obsidian_protocol::quiet::CHANNEL.into(),
+                                    data,
+                                },
+                            ),
+                        );
                     }
                     step = 4;
                     step_at = now;

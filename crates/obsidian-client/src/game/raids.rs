@@ -1472,8 +1472,11 @@ impl Game<'_> {
         stack: &obsidian_client::items::ItemStack,
     ) {
         let amplifier = stack.data().and_then(|d| d.ominous_amplifier).unwrap_or(0);
-        let mut effect =
-            obsidian_client::effects::EffectInstance::new("bad_omen", 120_000, i32::from(amplifier));
+        let mut effect = obsidian_client::effects::EffectInstance::new(
+            "bad_omen",
+            120_000,
+            i32::from(amplifier),
+        );
         effect.visible = false;
         let new = self.potions.effects.get("bad_omen").is_none();
         self.potions.effects.add(effect);

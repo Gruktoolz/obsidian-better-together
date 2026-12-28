@@ -1099,7 +1099,8 @@ mod tests {
     #[ignore = "needs prepared resources in OBSIDIAN_TEST_RESOURCES and a scratch OBSIDIAN_HOME"]
     fn a_reopened_world_has_each_levels_saved_border_from_the_start() {
         let root = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_TEST_RESOURCES").unwrap());
-        let home = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h260");
+        let home =
+            std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h260");
         let world = home.join("saves/h260");
         {
             let mut game = open_game(&root, &home, &world);
@@ -1207,7 +1208,8 @@ mod tests {
     #[ignore = "needs OBSIDIAN_TEST_RESOURCES, a scratch OBSIDIAN_HOME and the constructed H077_OLD_WORLD"]
     fn features_write_a_full_neighbour_only_through_its_sections() {
         let root = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_TEST_RESOURCES").unwrap());
-        let home = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h078");
+        let home =
+            std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h078");
         let world = home.join("saves/h078");
         let source = std::path::PathBuf::from(std::env::var_os("H077_OLD_WORLD").unwrap());
         fn copy(from: &std::path::Path, to: &std::path::Path) {
@@ -1268,7 +1270,8 @@ mod tests {
     fn an_old_chunk_saves_the_heights_its_new_neighbour_calculated() {
         use obsidian_world::nbt::Tag;
         let root = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_TEST_RESOURCES").unwrap());
-        let home = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h077");
+        let home =
+            std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("h077");
         let world = home.join("saves/h077");
         let source = std::path::PathBuf::from(std::env::var_os("H077_OLD_WORLD").unwrap());
         fn copy(from: &std::path::Path, to: &std::path::Path) {

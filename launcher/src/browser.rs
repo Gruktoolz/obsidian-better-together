@@ -9,13 +9,13 @@
 pub mod curseforge;
 pub mod details;
 pub mod download;
-pub mod obsidian;
 pub mod images;
 pub mod installed;
 pub mod java;
 pub mod java_instance;
 pub mod lock;
 pub mod modrinth;
+pub mod obsidian;
 
 pub use lock::{lock_home, try_lock_home, HomeLockGuard};
 

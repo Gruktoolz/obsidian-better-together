@@ -62,7 +62,8 @@ pub fn mark_ready() {
 /// First thing in the process: the activity says by `OBSIDIAN_PREWARM=1` that this start is hidden.
 pub fn init() {
     HIDDEN.store(
-        cfg!(target_os = "android") && std::env::var_os("OBSIDIAN_PREWARM").is_some_and(|v| v == "1"),
+        cfg!(target_os = "android")
+            && std::env::var_os("OBSIDIAN_PREWARM").is_some_and(|v| v == "1"),
         Relaxed,
     );
 }

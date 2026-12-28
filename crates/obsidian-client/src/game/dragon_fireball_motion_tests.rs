@@ -55,7 +55,9 @@ fn pos(game: &mut Game<'_>, uuid: &str) -> String {
     game.chat_capture = Some(Vec::new());
     assert!(game.run_command(&format!("data get entity {uuid} Pos")));
     let said = game.chat_capture.take().unwrap_or_default();
-    said.iter().map(obsidian_client::text::Text::plain).collect()
+    said.iter()
+        .map(obsidian_client::text::Text::plain)
+        .collect()
 }
 
 const DRAGON: &str = "0000d127-0000-0000-0000-000000000001";

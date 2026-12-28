@@ -1477,7 +1477,8 @@ mod tests {
                 .unwrap();
             (out, rgba)
         };
-        let dir = std::env::temp_dir().join(format!("obsidian-offline-skin-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("obsidian-offline-skin-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("steve.png");
         for (h, model, slim) in [(64, "slim", true), (32, "classic", false), (64, "", false)] {

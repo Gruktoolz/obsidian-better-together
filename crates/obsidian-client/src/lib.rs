@@ -24,9 +24,10 @@ pub mod obsidian_prewarm;
 // obsidian:hook entrada-tactil
 pub mod obsidian_refresco; // obsidian:hook entrada-tactil
 // obsidian:hook estabilidad
-pub mod obsidian_stall;
-mod obsidian_look;
 pub mod mod_api;
+pub mod mojang_objects;
+mod obsidian_look;
+pub mod obsidian_stall;
 
 #[cfg(test)]
 mod brewing_speed_load_tests;

@@ -86,14 +86,18 @@ impl Game<'_> {
             .iter()
             .filter(|p| p.arrow.is_some())
         {
-            scratch.inside.extend(obsidian_client::arrows::blocks_inside(
-                p.previous, p.position,
-            ));
+            scratch
+                .inside
+                .extend(obsidian_client::arrows::blocks_inside(
+                    p.previous, p.position,
+                ));
         }
         for t in &self.tridents {
-            scratch.inside.extend(obsidian_client::arrows::blocks_inside(
-                t.position, t.position,
-            ));
+            scratch
+                .inside
+                .extend(obsidian_client::arrows::blocks_inside(
+                    t.position, t.position,
+                ));
         }
         // BigDripleafBlock.entityInside also asks whether the player stands on
         // the ground and how high its feet are: the leaves its box's feet

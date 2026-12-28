@@ -10,7 +10,7 @@ pub mod jobs;
 mod obsidian_nucleos;
 // obsidian:hook entrada-fluida
 // obsidian:hook herramientas
-pub use obsidian_nucleos::{frame_target, frame_work, pin_big, pin_helper, pgo_dump, trim_heap};
+pub use obsidian_nucleos::{frame_target, frame_work, pgo_dump, pin_big, pin_helper, trim_heap};
 pub mod process_memory;
 
 use std::sync::{

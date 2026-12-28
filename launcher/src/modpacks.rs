@@ -550,7 +550,8 @@ mod tests {
     #[test]
     fn jars_only_curseforge_serves_are_left_off_as_coming_soon() {
         use obsidian_port_pack::fetch::Outcome;
-        let work = std::env::temp_dir().join(format!("obsidian-launcher-cf-{}", std::process::id()));
+        let work =
+            std::env::temp_dir().join(format!("obsidian-launcher-cf-{}", std::process::id()));
         let _ = fs::remove_dir_all(&work);
         fs::create_dir_all(&work).unwrap();
         pipeline::write_json(&work.join("pack.json"), &Pack::default()).unwrap();

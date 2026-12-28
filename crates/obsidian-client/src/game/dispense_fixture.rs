@@ -804,7 +804,10 @@ impl Game<'_> {
             .as_ref()
             .is_some_and(|p| p.health.health() < 20.0)
         {
-            self.post_entity_event("minecraft:entity_damage", obsidian_client::mobs::Who::Player);
+            self.post_entity_event(
+                "minecraft:entity_damage",
+                obsidian_client::mobs::Who::Player,
+            );
         }
         if let Some(s) = &stack {
             let used = self.stats.get("used", &s.item) - used_before;
@@ -1200,7 +1203,9 @@ impl Game<'_> {
                     .position(|s| s == name)
                     .filter(|_| stack.extra.is_some() || stack.damage > 0);
                 match kept {
-                    Some(at) => obsidian_client::mobs::finalize::set_item_stack(&mut mob, at, stack),
+                    Some(at) => {
+                        obsidian_client::mobs::finalize::set_item_stack(&mut mob, at, stack)
+                    }
                     None => mob_set_slot(&mut mob, slot, stack),
                 }
             }

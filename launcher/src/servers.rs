@@ -715,7 +715,9 @@ pub fn create(spec: &NewServer, tag: Option<&str>, log: &dyn Fn(String)) -> Resu
         let tag = tag.ok_or_else(|| {
             Problem::plain("Install a Obsidian version first (Versions page), then prepare it.")
         })?;
-        log(format!("Setting up the server programs from Obsidian {tag}"));
+        log(format!(
+            "Setting up the server programs from Obsidian {tag}"
+        ));
         set_up(tag).map_err(|e| {
             if e.contains("prepared") {
                 Problem {

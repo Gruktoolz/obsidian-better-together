@@ -53,33 +53,39 @@ pub(super) fn build_renderer(
     let mut prepared = Some(prepared.unwrap_or_else(|| prepare_renderer_textures(pack)));
     let atlas_pixels = atlas.pixels();
     // obsidian:hook compat-gpu
-    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| pollster::block_on(Renderer::new(
-        window.clone(),
-        offscreen,
-        &assets.pixels.get(),
-        assets.sprite_size,
-        assets.sprite_minimum_size,
-        assets.texture_layers,
-        &assets.sprite_mips,
-        &assets.animations,
-        (&atlas_pixels, atlas.width, atlas.height),
-        (&atlas.glint.0, atlas.glint.1, atlas.glint.2),
-        (
-            &atlas.glint_armor.0,
-            atlas.glint_armor.1,
-            atlas.glint_armor.2,
-        ),
-        (&pack.forcefield.2, pack.forcefield.0),
-        gui.panorama.clone(),
-        Some(prepared.take().unwrap_or_else(|| prepare_renderer_textures(pack))),
-        previous,
-        api,
-        translucent_batching,
-        shader_pack.draws_flat,
-        settings,
-        shader_pack.frame(),
-        display,
-    )))?;
+    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| {
+        pollster::block_on(Renderer::new(
+            window.clone(),
+            offscreen,
+            &assets.pixels.get(),
+            assets.sprite_size,
+            assets.sprite_minimum_size,
+            assets.texture_layers,
+            &assets.sprite_mips,
+            &assets.animations,
+            (&atlas_pixels, atlas.width, atlas.height),
+            (&atlas.glint.0, atlas.glint.1, atlas.glint.2),
+            (
+                &atlas.glint_armor.0,
+                atlas.glint_armor.1,
+                atlas.glint_armor.2,
+            ),
+            (&pack.forcefield.2, pack.forcefield.0),
+            gui.panorama.clone(),
+            Some(
+                prepared
+                    .take()
+                    .unwrap_or_else(|| prepare_renderer_textures(pack)),
+            ),
+            previous,
+            api,
+            translucent_batching,
+            shader_pack.draws_flat,
+            settings,
+            shader_pack.frame(),
+            display,
+        ))
+    })?;
     renderer.hud.sprite_animations = atlas
         .sprite_animations
         .iter()
@@ -132,31 +138,33 @@ pub(super) fn loading_renderer(
         atlas.font.reset_cache();
     }
     // obsidian:hook compat-gpu
-    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| pollster::block_on(Renderer::new(
-        window.clone(),
-        offscreen,
-        &[255, 255, 255, 255],
-        1,
-        1,
-        1,
-        &[],
-        &[],
-        (pixels, width, height),
-        (glint_pixels, glint_width, glint_height),
-        (glint_pixels, glint_width, glint_height),
-        (&FORCEFIELD[..], 1),
-        panorama.clone(),
-        None,
-        previous,
-        api,
-        // It draws no terrain.
-        false,
-        false,
-        // An 8-bit frame, which HDR output takes as well: HDR off until the settings apply.
-        &obsidian_client::graphics::Graphics::default(),
-        Default::default(),
-        previous.map(|r| r.display_reading()).unwrap_or_default(),
-    )))?;
+    let mut renderer = super::obsidian_gpu::open_renderer(api, |api| {
+        pollster::block_on(Renderer::new(
+            window.clone(),
+            offscreen,
+            &[255, 255, 255, 255],
+            1,
+            1,
+            1,
+            &[],
+            &[],
+            (pixels, width, height),
+            (glint_pixels, glint_width, glint_height),
+            (glint_pixels, glint_width, glint_height),
+            (&FORCEFIELD[..], 1),
+            panorama.clone(),
+            None,
+            previous,
+            api,
+            // It draws no terrain.
+            false,
+            false,
+            // An 8-bit frame, which HDR output takes as well: HDR off until the settings apply.
+            &obsidian_client::graphics::Graphics::default(),
+            Default::default(),
+            previous.map(|r| r.display_reading()).unwrap_or_default(),
+        ))
+    })?;
     if let Some(atlas) = atlas {
         renderer.hud.sprite_animations = atlas
             .sprite_animations

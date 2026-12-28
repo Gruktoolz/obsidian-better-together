@@ -1113,9 +1113,9 @@ fn configure(
             {
                 reply(cfg::Serverbound::CustomPayload(cfg::CustomPayload {
                     channel: obsidian_protocol::mod_list::CHANNEL.into(),
-                    data: obsidian_protocol::mod_list::encode(&obsidian_protocol::mod_list::shared(
-                        &obsidian_protocol::mod_list::local(),
-                    )),
+                    data: obsidian_protocol::mod_list::encode(
+                        &obsidian_protocol::mod_list::shared(&obsidian_protocol::mod_list::local()),
+                    ),
                 }))?;
             }
             cfg::Clientbound::CustomPayload(p) => {

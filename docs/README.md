@@ -1,5 +1,7 @@
 # Obsidian documentation
 
+Documentación de Obsidian Better Together: la capa Android y el motor en Rust que comparte con el cliente de escritorio. Para jugar, empieza por el [README](../README.md); para compilar Android, por [android.md](android.md). El estado de paridad con vanilla está en [parity-status.md](parity-status.md).
+
 To play, use [the launcher](../launcher/README.md); the project's source is on [GitHub](https://github.com/Gruktoolz/obsidian-better-together). These pages are for developers. What is being done now and next, the work board and how to help: [ROADMAP.md](../ROADMAP.md) and [roadmap/README.md](../roadmap/README.md) (for keeping it current).
 
 Spanish documentation for the Android layer: [obsidian/README.md](../obsidian/README.md) and its [module index](../obsidian/INDEX.md).

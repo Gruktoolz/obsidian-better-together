@@ -2282,7 +2282,10 @@ impl Game<'_> {
         }
         // BannerPatternLayers.addToTooltip: up to six layer names.
         if display.shows("minecraft:banner_patterns") {
-            for layer in obsidian_client::banner::tooltip_layers(stack).iter().take(6) {
+            for layer in obsidian_client::banner::tooltip_layers(stack)
+                .iter()
+                .take(6)
+            {
                 let key = self.stations().banners.layer_key(layer);
                 push(
                     &mut lines,

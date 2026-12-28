@@ -1,10 +1,10 @@
 //! Original controls for the signed GLSL IDs, independent of any shader pack source.
+use naga::valid::{Capabilities, ValidationFlags, Validator};
+use naga::{BinaryOperator, Expression, Scalar, TypeInner};
 use obsidian_shaders::{
     GbuffersInputs, GeometryInputs, Origin, Preprocessed, Program, Target, translate_composite,
     translate_gbuffers, translate_geometry, translate_shadow,
 };
-use naga::valid::{Capabilities, ValidationFlags, Validator};
-use naga::{BinaryOperator, Expression, Scalar, TypeInner};
 
 fn source(code: &str) -> Preprocessed {
     Preprocessed {

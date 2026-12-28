@@ -97,8 +97,8 @@ impl Options {
     /// The command line, then what it asks of the process: the game folder, the account.
     /// A bad command line is a [`launch_api::UsageError`] (exit code 2, no crash report).
     pub(super) fn read() -> Result<Option<Self>> {
-        let Some(mut o) = Self::parse(crate::launch_args())
-            .map_err(|e| launch_api::UsageError(e.to_string()))?
+        let Some(mut o) =
+            Self::parse(crate::launch_args()).map_err(|e| launch_api::UsageError(e.to_string()))?
         else {
             return Ok(None);
         };

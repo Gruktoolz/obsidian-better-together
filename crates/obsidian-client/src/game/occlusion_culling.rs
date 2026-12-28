@@ -2070,7 +2070,9 @@ impl Game<'_> {
                 match AsyncOcclusionCuller::new() {
                     Ok(culler) => self.async_occlusion_culler = Some(Box::new(culler)),
                     Err(error) => {
-                        log::warn!("Obsidian: cannot start world-occlusion-culling worker: {error}");
+                        log::warn!(
+                            "Obsidian: cannot start world-occlusion-culling worker: {error}"
+                        );
                         self.async_occlusion_culling_failed = true;
                     }
                 }

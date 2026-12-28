@@ -52,7 +52,11 @@ pub enum Message {
 /// each group is its own inner list.
 pub const FILTERS: [(&str, &str, &str); 6] = [
     ("obsidian.pack.filter.realistic", "categories", "realistic"),
-    ("obsidian.pack.filter.simplistic", "categories", "simplistic"),
+    (
+        "obsidian.pack.filter.simplistic",
+        "categories",
+        "simplistic",
+    ),
     (
         "obsidian.pack.filter.vanillaLike",
         "categories",

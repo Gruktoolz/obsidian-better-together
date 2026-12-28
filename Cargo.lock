@@ -2669,8 +2669,6 @@ version = "0.1.0"
 dependencies = [
  "obsidian-world",
  "serde_json",
- "sha1",
- "ureq",
 ]
 
 [[package]]

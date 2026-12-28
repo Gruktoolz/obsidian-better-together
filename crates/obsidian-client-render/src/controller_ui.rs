@@ -335,7 +335,9 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
             }
             // Nor Obsidian's gameplay guide: the custom HUD's buttons show the pad's glyphs.
             for group in groups.iter_mut() {
-                group.1.retain(|setting| !matches!(setting.item, Item::Option(Opt::PadGameplayGuide)));
+                group
+                    .1
+                    .retain(|setting| !matches!(setting.item, Item::Option(Opt::PadGameplayGuide)));
             }
         }
     }

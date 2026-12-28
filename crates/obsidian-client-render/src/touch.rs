@@ -20,7 +20,13 @@ pub const SWAP_HANDS: &str = "action:key.swapOffhand";
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Role {
     Move([f32; 2]),
-    Look { start: [f32; 2], since: Instant, dragged: bool, held_use: bool, committed: bool },
+    Look {
+        start: [f32; 2],
+        since: Instant,
+        dragged: bool,
+        held_use: bool,
+        committed: bool,
+    },
     Ignore,
     Shield,
     Button(Button),
@@ -59,7 +65,11 @@ pub struct TouchControls {
 
 impl TouchControls {
     fn aspect(&self) -> f32 {
-        if self.aspect > 0.0 { self.aspect } else { 16.0 / 9.0 }
+        if self.aspect > 0.0 {
+            self.aspect
+        } else {
+            16.0 / 9.0
+        }
     }
 
     pub fn viewport(&mut self, width: u32, height: u32) {
@@ -79,15 +89,25 @@ impl TouchControls {
         match c {
             Control::Shield
                 if !self.shield_available
-                    || (self.force_crosshair && vis(c) == layout::FOLLOW_SCHEME && vis(Control::Use) == layout::FOLLOW_SCHEME) =>
+                    || (self.force_crosshair
+                        && vis(c) == layout::FOLLOW_SCHEME
+                        && vis(Control::Use) == layout::FOLLOW_SCHEME) =>
             {
                 false
             }
-            Control::Attack | Control::Use if self.force_crosshair && vis(c) == layout::FOLLOW_SCHEME => true,
+            Control::Attack | Control::Use
+                if self.force_crosshair && vis(c) == layout::FOLLOW_SCHEME =>
+            {
+                true
+            }
             Control::Use
                 if vis(c) != layout::HIDDEN
                     && self.settings.contextual_interact
-                    && (self.context_use || self.fingers.values().any(|(r, _)| *r == Role::Button(Button::LeftTrigger))) =>
+                    && (self.context_use
+                        || self
+                            .fingers
+                            .values()
+                            .any(|(r, _)| *r == Role::Button(Button::LeftTrigger))) =>
             {
                 true
             }
@@ -96,19 +116,27 @@ impl TouchControls {
     }
 
     fn move_active(&self) -> bool {
-        self.fingers.values().any(|(r, _)| matches!(r, Role::Move(_)))
+        self.fingers
+            .values()
+            .any(|(r, _)| matches!(r, Role::Move(_)))
     }
 
     /// ¿`point` cae en la franja dinámica y puede tomar Move? (solo sin otro dedo Move)
     fn in_strip(&self, point: [f32; 2]) -> bool {
-        !self.move_active() && self.settings.dynamic_area(self.aspect()).is_some_and(|a| layout::contains(a, point))
+        !self.move_active()
+            && self
+                .settings
+                .dynamic_area(self.aspect())
+                .is_some_and(|a| layout::contains(a, point))
     }
 
     /// Control visible bajo `point`, el último dibujado primero; `None` = mundo.
     pub fn control_at(&self, point: [f32; 2]) -> Option<Control> {
         let aspect = self.aspect();
         if let Some(c) = Control::ALL.iter().rev().copied().find(|&c| {
-            c != Control::Move && self.visible(c) && layout::contains(self.settings.rect(c, aspect), point)
+            c != Control::Move
+                && self.visible(c)
+                && layout::contains(self.settings.rect(c, aspect), point)
         }) {
             return Some(c);
         }
@@ -144,7 +172,9 @@ impl TouchControls {
     }
 
     pub fn shield_held(&self) -> bool {
-        self.settings.shield_button && self.shield_available && self.fingers.values().any(|(r, _)| *r == Role::Shield)
+        self.settings.shield_button
+            && self.shield_available
+            && self.fingers.values().any(|(r, _)| *r == Role::Shield)
     }
 
     /// Marcador táctil: bajo el dedo de mirar (solo sin mira), o un instante donde cayó un toque.
@@ -152,12 +182,23 @@ impl TouchControls {
         if self.crosshair() {
             return None;
         }
-        let look = self.fingers.values().find_map(|(r, p)| matches!(r, Role::Look { .. }).then_some(*p));
-        look.or_else(|| self.last_marker.filter(|(_, t)| t.elapsed() < MARKER_TIME).map(|(p, _)| p))
+        let look = self
+            .fingers
+            .values()
+            .find_map(|(r, p)| matches!(r, Role::Look { .. }).then_some(*p));
+        look.or_else(|| {
+            self.last_marker
+                .filter(|(_, t)| t.elapsed() < MARKER_TIME)
+                .map(|(p, _)| p)
+        })
     }
 
     pub fn aim_at(&self, point: [f32; 2]) -> [f32; 2] {
-        if self.crosshair() || self.projectile_crosshair { [0.5, 0.5] } else { point }
+        if self.crosshair() || self.projectile_crosshair {
+            [0.5, 0.5]
+        } else {
+            point
+        }
     }
 
     pub fn take_tap(&mut self) -> Option<bool> {
@@ -188,7 +229,6 @@ fn button_for(c: Control) -> Option<Button> {
 }
 
 impl TouchControls {
-
     /// Un dedo cambia. Devuelve el giro de cámara en fracciones de superficie.
     pub fn update(&mut self, id: u64, point: [f32; 2], started: bool, ended: bool) -> [f32; 2] {
         if ended {
@@ -202,8 +242,19 @@ impl TouchControls {
     }
 
     fn lift(&mut self, id: u64) {
-        let Some((role, _)) = self.fingers.remove(&id) else { return };
-        let Role::Look { start, since, dragged, held_use, .. } = role else { return };
+        let Some((role, _)) = self.fingers.remove(&id) else {
+            return;
+        };
+        let Role::Look {
+            start,
+            since,
+            dragged,
+            held_use,
+            ..
+        } = role
+        else {
+            return;
+        };
         let short_tap = !dragged && since.elapsed() < HOLD_DELAY;
         if !(short_tap && self.world_gestures()) {
             return;
@@ -233,7 +284,13 @@ impl TouchControls {
     fn role_at_landing(&mut self, point: [f32; 2]) -> Role {
         let now = Instant::now();
         let Some(control) = self.control_at(point) else {
-            return Role::Look { start: point, since: now, dragged: false, held_use: self.hold_uses_item, committed: false };
+            return Role::Look {
+                start: point,
+                since: now,
+                dragged: false,
+                held_use: self.hold_uses_item,
+                committed: false,
+            };
         };
         match control {
             Control::Move if self.move_active() => Role::Ignore,
@@ -266,12 +323,17 @@ impl TouchControls {
 
     /// En la franja dinámica el ancla es el punto de aterrizaje; en el joystick fijo, su centro.
     fn stick_anchor(&self, point: [f32; 2]) -> [f32; 2] {
-        if self.in_strip(point) { point } else { self.settings.fit(Control::Move, self.aspect()).center }
+        if self.in_strip(point) {
+            point
+        } else {
+            self.settings.fit(Control::Move, self.aspect()).center
+        }
     }
 
     /// Con cruceta y sin nada que sumergir, montar ni volar, Sneak necesita doble toque para agacharse.
     fn sneak_is_double_tap_key(&self) -> bool {
-        self.settings.mode == Mode::Dpad && !(self.vertical_movement || self.swimming || self.mounted)
+        self.settings.mode == Mode::Dpad
+            && !(self.vertical_movement || self.swimming || self.mounted)
     }
 
     fn sneak_tap(&mut self, now: Instant) -> Role {
@@ -294,11 +356,19 @@ impl TouchControls {
     fn drag(&mut self, id: u64, point: [f32; 2]) -> [f32; 2] {
         let aspect = self.aspect();
         let look_button = self.crosshair() && self.settings.attack_button_look;
-        let Some((role, prev)) = self.fingers.get_mut(&id) else { return [0.0; 2] };
+        let Some((role, prev)) = self.fingers.get_mut(&id) else {
+            return [0.0; 2];
+        };
         let delta = [point[0] - prev[0], point[1] - prev[1]];
         *prev = point;
         match role {
-            Role::Look { start, since, dragged, committed, .. } => {
+            Role::Look {
+                start,
+                since,
+                dragged,
+                committed,
+                ..
+            } => {
                 if !*dragged && since.elapsed() >= HOLD_DELAY {
                     *committed = true;
                 }
@@ -316,7 +386,10 @@ impl TouchControls {
     fn stick(&self, anchor: [f32; 2], at: [f32; 2]) -> [f32; 2] {
         let aspect = self.aspect();
         let radius = self.settings.fit(Control::Move, aspect).size / 2.0;
-        [(at[0] - anchor[0]) * aspect / radius, (anchor[1] - at[1]) / radius]
+        [
+            (at[0] - anchor[0]) * aspect / radius,
+            (anchor[1] - at[1]) / radius,
+        ]
     }
 
     fn state(&self) -> PadState {
@@ -356,7 +429,14 @@ impl TouchControls {
         }
         let mut hold = None;
         for (role, at) in self.fingers.values_mut() {
-            if let Role::Look { since, dragged, committed, held_use, .. } = role {
+            if let Role::Look {
+                since,
+                dragged,
+                committed,
+                held_use,
+                ..
+            } = role
+            {
                 if !*dragged && since.elapsed() >= HOLD_DELAY {
                     *committed = true;
                 }
@@ -382,7 +462,12 @@ impl TouchControls {
     /// Una pulsación firme pasa a ser «usar» aunque el objeto haya cambiado (última manzana).
     pub fn latch_use(&mut self) {
         for (role, _) in self.fingers.values_mut() {
-            if let Role::Look { held_use, committed: true, .. } = role {
+            if let Role::Look {
+                held_use,
+                committed: true,
+                ..
+            } = role
+            {
                 *held_use = true;
                 self.holding_use = true;
             }

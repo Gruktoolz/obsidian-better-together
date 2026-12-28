@@ -67,9 +67,11 @@ fn a_reset_pack_draws_its_buffers_images_storage_and_shadow_from_the_start() {
         image.imgCounter=texCounter RED_INTEGER R32UI UNSIGNED_INT false false 1 1\n\
         blend.composite=ONE ONE ONE ONE\n",
     );
-    let pack =
-        obsidian_shaders::Pack::from_zip_bytes("original-reset", zip.finish().unwrap().into_inner())
-            .unwrap();
+    let pack = obsidian_shaders::Pack::from_zip_bytes(
+        "original-reset",
+        zip.finish().unwrap().into_inner(),
+    )
+    .unwrap();
     let mut macros = obsidian_shaders::Macros::standard();
     let (properties, _) = obsidian_shaders::read_properties(&pack, &mut macros);
     let load = || obsidian_shaders::load_post(&pack, "", &properties, &macros, &Default::default());

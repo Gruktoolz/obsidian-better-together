@@ -159,13 +159,18 @@ impl SessionLock {
         match file.try_lock() {
             Ok(()) => {}
             Err(fs::TryLockError::WouldBlock) => {
-                return Err(format!("{} is already open in another instance", world.display()).into());
+                return Err(
+                    format!("{} is already open in another instance", world.display()).into(),
+                );
             }
             // obsidian:hook estabilidad
             // obsidian:hook estabilidad - the phone's shared storage has no file locks: that is
             // not "open in another instance", the world opens without the lock.
             Err(fs::TryLockError::Error(e)) => {
-                log::warn!("Obsidian: {} cannot be locked ({e}); opening it without the lock", world.display());
+                log::warn!(
+                    "Obsidian: {} cannot be locked ({e}); opening it without the lock",
+                    world.display()
+                );
             }
         }
         file.set_len(0)?;
@@ -6658,7 +6663,8 @@ mod tests {
 
     #[test]
     fn failed_async_writes_are_readable_and_never_reported_durable() {
-        let dir = std::env::temp_dir().join(format!("obsidian-save-failure-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("obsidian-save-failure-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         // A file where a directory is needed causes a real writer I/O error.

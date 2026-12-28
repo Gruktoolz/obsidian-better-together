@@ -99,7 +99,8 @@ fn each_system_gets_its_plan() {
             &Found::default()
         ),
         Plan::Cmd {
-            line: r#"echo hi && nice -n 5 C:\Obsidian\obsidian-client.exe --world "My World""#.into()
+            line: r#"echo hi && nice -n 5 C:\Obsidian\obsidian-client.exe --world "My World""#
+                .into()
         }
     );
 }

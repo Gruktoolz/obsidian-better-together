@@ -86,7 +86,8 @@ pub(super) fn overlay_recipes(
     out: &mut BTreeMap<String, Value>,
 ) {
     for (id, files) in overlay.kind("recipe") {
-        if let Ok(v) = serde_json::from_slice::<Value>(obsidian_world::loot::PackOverlay::top(files))
+        if let Ok(v) =
+            serde_json::from_slice::<Value>(obsidian_world::loot::PackOverlay::top(files))
         {
             out.insert(id.to_owned(), v);
         }

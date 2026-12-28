@@ -1628,7 +1628,11 @@ mod gpu_span_tests {
             Some(&skin),
             (&[], &[]),
         );
-        assert_eq!(rest.len(), 4, "untagged CPU prefix stays in Obsidian's draw");
+        assert_eq!(
+            rest.len(),
+            4,
+            "untagged CPU prefix stays in Obsidian's draw"
+        );
         assert_eq!(geometry.scratch.len(), 4, "only CPU geometry is uploaded");
         assert_eq!(
             geometry

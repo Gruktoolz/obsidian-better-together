@@ -16,7 +16,9 @@ static ULTIMA: AtomicU64 = AtomicU64::new(0);
 
 /// Asks (at most once a second) for the highest refresh rate. Called by the loop.
 pub fn mantener() {
-    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+    let ahora = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
     if ULTIMA.swap(ahora, Relaxed) == ahora {
         return;
     }

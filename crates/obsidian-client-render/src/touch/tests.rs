@@ -36,7 +36,10 @@ fn offhand_swaps_hands() {
     t.settings.offhand_button = true;
     t.update(1, centre(&t, Control::Offhand), true, false);
     assert!(t.clicked);
-    assert_eq!(t.key_events(), vec![(SWAP_HANDS.into(), true), (SWAP_HANDS.into(), false)]);
+    assert_eq!(
+        t.key_events(),
+        vec![(SWAP_HANDS.into(), true), (SWAP_HANDS.into(), false)]
+    );
 }
 
 #[test]
@@ -134,7 +137,10 @@ fn contextual_use_in_tap() {
 fn wobble_is_not_a_drag_but_a_drag_turns() {
     let mut t = ctl(Mode::Tap);
     t.update(1, WORLD, true, false);
-    assert_eq!(t.update(1, [WORLD[0] + 0.001, WORLD[1]], false, false), [0.0; 2]);
+    assert_eq!(
+        t.update(1, [WORLD[0] + 0.001, WORLD[1]], false, false),
+        [0.0; 2]
+    );
     let d = t.update(1, [WORLD[0] + 0.1, WORLD[1]], false, false);
     assert!(d[0] > 0.09);
     assert_eq!(t.poll_state().triggers, [0.0; 2]);
@@ -322,8 +328,11 @@ fn dpad_dead_zone_is_a_third_and_diagonal_is_normalised() {
 #[test]
 fn button_map_and_swap_only_moves_slots() {
     let map = [
-        (Control::Sprint, Button::LeftStick), (Control::Jump, Button::South), (Control::Sneak, Button::RightStick),
-        (Control::Pause, Button::Start), (Control::Inventory, Button::North),
+        (Control::Sprint, Button::LeftStick),
+        (Control::Jump, Button::South),
+        (Control::Sneak, Button::RightStick),
+        (Control::Pause, Button::Start),
+        (Control::Inventory, Button::North),
     ];
     for (c, b) in map {
         let mut t = ctl(Mode::Crosshair);
@@ -354,7 +363,9 @@ fn requests_and_swap_use_action_token() {
     t.update(1, centre(&t, Control::Debug), true, false);
     t.update(2, centre(&t, Control::Perspective), true, false);
     t.update(3, centre(&t, Control::Settings), true, false);
-    assert!(t.debug_requested && t.perspective_requested && t.settings_requested && !t.chat_requested);
+    assert!(
+        t.debug_requested && t.perspective_requested && t.settings_requested && !t.chat_requested
+    );
     assert!(t.fingers.values().all(|(r, _)| *r == Role::Ignore));
     assert_eq!(SWAP_HANDS, "action:key.swapOffhand");
     assert!(t.key_events().is_empty());
@@ -503,7 +514,10 @@ fn fixed_joystick_and_buttons_win_over_strip() {
     t.settings.shield_button = true;
     t.shield_available = true;
     // el escudo (a la derecha) gana a la franja que lo cubre
-    assert_eq!(t.control_at(centre(&t, Control::Shield)), Some(Control::Shield));
+    assert_eq!(
+        t.control_at(centre(&t, Control::Shield)),
+        Some(Control::Shield)
+    );
     // dynamic_area_x = 0: no captura
     t.settings.dynamic_area_x = 0.0;
     assert_eq!(t.control_at([0.02, 0.3]), None);

@@ -1961,8 +1961,10 @@ impl Game<'_> {
             return Ok(());
         };
         let Some(signature) = r.signatures.unpack(packed) else {
-            let reason =
-                obsidian_client::text::Text::translate("multiplayer.disconnect.invalid_packet", &[]);
+            let reason = obsidian_client::text::Text::translate(
+                "multiplayer.disconnect.invalid_packet",
+                &[],
+            );
             return self.leave_server(Some(reason.plain()));
         };
         r.secure_chat.ignore_pending(&signature);
@@ -3842,7 +3844,8 @@ impl Game<'_> {
                                 m.glowing = flags & 0x40 != 0;
                             }
                             (2, Value::OptText(name)) => {
-                                let text = name.as_ref().map(obsidian_client::entity_nbt::name_text);
+                                let text =
+                                    name.as_ref().map(obsidian_client::entity_nbt::name_text);
                                 m.custom_name =
                                     text.as_ref().map(obsidian_client::text::Text::plain);
                                 m.custom_name_text = text;
@@ -4513,7 +4516,9 @@ impl Game<'_> {
                                 obsidian_client::projectiles::ProjectileKind::Snowball => {
                                     "minecraft:snowball"
                                 }
-                                obsidian_client::projectiles::ProjectileKind::Egg => "minecraft:egg",
+                                obsidian_client::projectiles::ProjectileKind::Egg => {
+                                    "minecraft:egg"
+                                }
                                 obsidian_client::projectiles::ProjectileKind::Thrown(t) => t.item,
                                 _ => return None,
                             };
@@ -5904,7 +5909,8 @@ impl Game<'_> {
         uuid: u128,
         (skin, slim): (String, bool),
     ) -> (String, bool) {
-        if (skin.starts_with("skins/") || skin == "obsidian/offline_skin") && !self.again_skin(&skin)
+        if (skin.starts_with("skins/") || skin == "obsidian/offline_skin")
+            && !self.again_skin(&skin)
         {
             let skin = obsidian_client::tab_list::default_skin(uuid);
             return (skin.to_owned(), skin.contains("/slim/"));
@@ -6460,7 +6466,11 @@ impl Game<'_> {
             keys.analog = Some([strafe, forward]);
         }
         // obsidian:hook camara-carrera
-        keys.sprint = obsidian_client::obsidian_camara::sprint_key(keys.sprint, keys.forward, obsidian_client::obsidian_camara::current().auto_sprint);
+        keys.sprint = obsidian_client::obsidian_camara::sprint_key(
+            keys.sprint,
+            keys.forward,
+            obsidian_client::obsidian_camara::current().auto_sprint,
+        );
         let input = u8::from(keys.forward)
             | u8::from(keys.backward) << 1
             | u8::from(keys.left) << 2
@@ -9700,7 +9710,10 @@ impl Game<'_> {
         let key = p.attributes.key(id)?;
         p.attributes.lookup(Some(&key))?;
         p.attributes
-            .value(Some(key), obsidian_world::attribute_map::ValueKind::Computed)
+            .value(
+                Some(key),
+                obsidian_world::attribute_map::ValueKind::Computed,
+            )
             .ok()
     }
 

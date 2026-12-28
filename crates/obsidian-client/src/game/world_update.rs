@@ -89,7 +89,10 @@ impl Game<'_> {
                 .map(|source| {
                     use obsidian_client::{bluemap, bluemap_detect::Source};
                     // The map's address only at debug: logs land in crash reports.
-                    log::info!("Obsidian: far terrain also draws {}'s BlueMap", remote.level);
+                    log::info!(
+                        "Obsidian: far terrain also draws {}'s BlueMap",
+                        remote.level
+                    );
                     if let Source::Url { url, .. } = &source {
                         log::debug!("Obsidian: BlueMap at {url}");
                     }
@@ -137,7 +140,10 @@ impl Game<'_> {
             _ => Some(self.streaming.lod_source()),
         };
         if let Some(source) = source {
-            self.lod = Some(obsidian_client::lod::Lod::new(source, self.worker_context()));
+            self.lod = Some(obsidian_client::lod::Lod::new(
+                source,
+                self.worker_context(),
+            ));
             self.lod_observe.extend(self.world.chunks.keys().copied());
         }
     }

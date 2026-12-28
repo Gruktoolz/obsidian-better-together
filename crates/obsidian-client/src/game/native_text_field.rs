@@ -346,10 +346,11 @@ mod tests {
             std::path::PathBuf::from("/nonexistent-native-field-fixture/saves"),
             std::path::Path::new("/nonexistent-native-field-fixture"),
         );
-        title.mode =
-            obsidian_client::title::Mode::Multiplayer(obsidian_client::multiplayer::Screen::Direct {
+        title.mode = obsidian_client::title::Mode::Multiplayer(
+            obsidian_client::multiplayer::Screen::Direct {
                 address: "a\u{1f600}b".into(),
-            });
+            },
+        );
         title.edit_focused_text_field(|edit| {
             edit.set_cursor(1, false);
             edit.highlight = 2;

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use obsidian_telemetry::payload::{Bug, Crash, Perf, System, Timings};
 use obsidian_telemetry::scrub::Scrubber;
 use obsidian_telemetry::upload::{self, Flush};
-use obsidian_telemetry::{Choices, Consent, Item, Kind, Payload, Source, outbox};
+use obsidian_telemetry::{outbox, Choices, Consent, Item, Kind, Payload, Source};
 
 use crate::{account::Accounts, backend};
 

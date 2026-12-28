@@ -46,9 +46,16 @@ mod imp {
             if caps.len() <= 4 || max == 0 || caps.iter().any(|c| c.1 == 0) {
                 return None;
             }
-            let big: Vec<usize> = caps.iter().filter(|c| c.1 * 100 >= max * 85).map(|c| c.0).collect();
-            let not_fastest: Vec<usize> =
-                caps.iter().filter(|c| c.1 * 100 < max * 95).map(|c| c.0).collect();
+            let big: Vec<usize> = caps
+                .iter()
+                .filter(|c| c.1 * 100 >= max * 85)
+                .map(|c| c.0)
+                .collect();
+            let not_fastest: Vec<usize> = caps
+                .iter()
+                .filter(|c| c.1 * 100 < max * 95)
+                .map(|c| c.0)
+                .collect();
             // Every core alike, or nothing left for the helpers: leave it to the scheduler.
             if big.len() == caps.len() || not_fastest.is_empty() {
                 return None;
@@ -107,15 +114,23 @@ mod imp {
                     (!p.is_null()).then_some(p)
                 };
                 let get: GetManager = std::mem::transmute(sym(c"APerformanceHint_getManager")?);
-                let create: CreateSession = std::mem::transmute(sym(c"APerformanceHint_createSession")?);
-                let report: Report = std::mem::transmute(sym(c"APerformanceHint_reportActualWorkDuration")?);
-                let update: Report = std::mem::transmute(sym(c"APerformanceHint_updateTargetWorkDuration")?);
+                let create: CreateSession =
+                    std::mem::transmute(sym(c"APerformanceHint_createSession")?);
+                let report: Report =
+                    std::mem::transmute(sym(c"APerformanceHint_reportActualWorkDuration")?);
+                let update: Report =
+                    std::mem::transmute(sym(c"APerformanceHint_updateTargetWorkDuration")?);
                 let manager = get();
                 if manager.is_null() {
                     return None;
                 }
                 let tid = libc::gettid();
-                let session = create(manager, &tid, 1, TARGET.load(Ordering::Relaxed).max(4_000_000));
+                let session = create(
+                    manager,
+                    &tid,
+                    1,
+                    TARGET.load(Ordering::Relaxed).max(4_000_000),
+                );
                 if session.is_null() {
                     return None;
                 }
@@ -186,11 +201,11 @@ pub fn pgo_dump() -> bool {
     false
 }
 
-/// The calling thread to the big cores (render and server threads). Whether it was pinned.
-pub use imp::pin_big;
-/// The calling helper thread to the cores but the fastest ones. Whether it was pinned.
-pub use imp::pin_helper;
 /// The display's frame period, for the performance hint's target.
 pub use imp::frame_target;
 /// One frame's CPU time, to the performance hint session.
 pub use imp::frame_work;
+/// The calling thread to the big cores (render and server threads). Whether it was pinned.
+pub use imp::pin_big;
+/// The calling helper thread to the cores but the fastest ones. Whether it was pinned.
+pub use imp::pin_helper;

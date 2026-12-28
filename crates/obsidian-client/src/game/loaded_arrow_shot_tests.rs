@@ -182,9 +182,9 @@ fn loaded_arrow_first_tick_dispatches_once_with_its_real_owner() {
             assert_eq!(first, expected, "actual first tick, input={flag:?}");
             assert!(game.run_command(&format!(
                 "kill {}",
-                obsidian_protocol::crypto::uuid_string(obsidian_client::lan::playerdata::ints_uuid(
-                    [114, 0, 0, n]
-                ))
+                obsidian_protocol::crypto::uuid_string(
+                    obsidian_client::lan::playerdata::ints_uuid([114, 0, 0, n])
+                )
             )));
         }
     });

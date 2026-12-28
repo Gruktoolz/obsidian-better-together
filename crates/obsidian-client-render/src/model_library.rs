@@ -22,7 +22,9 @@ pub struct ParsedModels {
 fn valid_model_id(id: &str) -> bool {
     let valid = |c: u8| c.is_ascii_lowercase() || c.is_ascii_digit() || b"_.-".contains(&c);
     let ok = id.split_once(':').is_some_and(|(namespace, path)| {
-        namespace.bytes().all(valid) && !path.contains(':') && path.bytes().all(|c| valid(c) || c == b'/')
+        namespace.bytes().all(valid)
+            && !path.contains(':')
+            && path.bytes().all(|c| valid(c) || c == b'/')
     });
     if !ok {
         log::warn!("Obsidian: model file {id} is not a valid resource name; ignored");
@@ -292,7 +294,8 @@ mod tests {
     /// file outside the content root.
     #[test]
     fn root_assets_stay_inside_the_content_root() {
-        let root = std::env::temp_dir().join(format!("obsidian-root-assets-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-root-assets-{}", std::process::id()));
         let inside = root.join("content");
         fs::create_dir_all(inside.join("assets/m/models")).unwrap();
         fs::write(inside.join("assets/m/models/a.mtl"), "newmtl a").unwrap();

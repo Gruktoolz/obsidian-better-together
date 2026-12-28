@@ -103,7 +103,8 @@ fn component_value(tag: &obsidian_world::nbt::Tag) -> crate::server::json::Json 
         Tag::List(items) => Json::Array(items.iter().map(component_value).collect()),
         Tag::Compound(map) => {
             if map.len() == 1
-                && let Some(Tag::String(t)) = map.get(&obsidian_world::nbt::JavaString::from("text"))
+                && let Some(Tag::String(t)) =
+                    map.get(&obsidian_world::nbt::JavaString::from("text"))
             {
                 return Json::String(t.to_string_lossy());
             }

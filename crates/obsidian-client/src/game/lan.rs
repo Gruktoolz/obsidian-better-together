@@ -7,6 +7,7 @@ mod level_event_targets;
 
 use super::{Game, shield::OFFHAND_SLOT};
 use event_timings::EventTimings;
+use level_event_targets::level_event_except;
 use obsidian_client::{
     Result,
     lan::{
@@ -26,7 +27,6 @@ use obsidian_protocol::{
     packets::play::{self, Clientbound as C},
 };
 use obsidian_world::block_collision::BlockCollisionRegistry;
-use level_event_targets::level_event_except;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},

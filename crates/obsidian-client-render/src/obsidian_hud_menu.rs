@@ -87,7 +87,11 @@ pub fn cycle(p: &mut Pvp, switch: Opt, back: bool) -> bool {
     };
     let steps = Corner::ALL.len() + 1;
     let now = position(*on, *corner);
-    let next = if back { (now + steps - 1) % steps } else { (now + 1) % steps };
+    let next = if back {
+        (now + steps - 1) % steps
+    } else {
+        (now + 1) % steps
+    };
     if next == 0 {
         *on = false;
     } else {

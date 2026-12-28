@@ -529,7 +529,8 @@ fn shadow_angle(frame: &Frame) -> f32 {
 /// shadow map drawn a moment ago (`phone::shadow_frozen`), those it was drawn with.
 // obsidian:hook shaders-moviles
 fn shadow_sky(frame: &Frame) -> (f32, f32) {
-    crate::phone::shadow_frozen().map_or((frame.sky.sun_angle, frame.sky.moon_angle), |f| (f.1, f.2))
+    crate::phone::shadow_frozen()
+        .map_or((frame.sky.sun_angle, frame.sky.moon_angle), |f| (f.1, f.2))
 }
 // obsidian:hook shaders-moviles
 fn shadow_eye(frame: &Frame) -> DVec3 {
@@ -1167,7 +1168,9 @@ fn components(name: &str) -> usize {
 /// shapes check out as on a frame (#9086).
 pub fn zero(name: &str) -> Option<obsidian_shaders::Val> {
     index(name)?;
-    Some(obsidian_shaders::Val::vector(&[0.0; 16][..components(name)]))
+    Some(obsidian_shaders::Val::vector(
+        &[0.0; 16][..components(name)],
+    ))
 }
 
 /// The position of `name` in [`NAMES`].

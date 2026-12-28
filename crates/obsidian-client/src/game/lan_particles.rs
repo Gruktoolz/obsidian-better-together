@@ -352,9 +352,11 @@ impl Game<'_> {
         if self.remote.is_some() || (known_movement.x == 0.0 && known_movement.z == 0.0) {
             return;
         }
-        let snow = obsidian_client::powder_snow::contacts(previous, position, bounds, living, |p| {
-            &*self.res.facts().get(self.world.block(p.x, p.y, p.z)).name == "minecraft:powder_snow"
-        });
+        let snow =
+            obsidian_client::powder_snow::contacts(previous, position, bounds, living, |p| {
+                &*self.res.facts().get(self.world.block(p.x, p.y, p.z)).name
+                    == "minecraft:powder_snow"
+            });
         for block in snow {
             self.powder_snow_particle(block, position, known_movement);
         }

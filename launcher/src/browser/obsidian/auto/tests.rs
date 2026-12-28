@@ -329,8 +329,8 @@ fn the_report_says_what_changed_and_nothing_otherwise() {
 /// the file without undoing it (#10071). A new install and the player's own install turn it on.
 #[test]
 fn an_automatic_update_keeps_a_disabled_mod_off() {
-    use crate::browser::obsidian::install_version;
     use crate::browser::java;
+    use crate::browser::obsidian::install_version;
     let dir = scratch("auto-disabled");
     let home = dir.join("home");
     let v1 = ruby(&dir, "1.0.0", &["lamp"], &[]);

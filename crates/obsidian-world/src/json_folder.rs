@@ -165,7 +165,10 @@ pub fn list(dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
             let entry = match entry {
                 Ok(entry) => entry,
                 Err(e) => {
-                    log::warn!("Obsidian: failed to list an entry of {}: {e}", dir.display());
+                    log::warn!(
+                        "Obsidian: failed to list an entry of {}: {e}",
+                        dir.display()
+                    );
                     continue;
                 }
             };

@@ -259,7 +259,12 @@ impl Loading {
         // "window closed". The loader threads go on; the handoff waits for the window.
         #[cfg(target_os = "android")]
         // obsidian:hook estabilidad
-        if self.window.is_none() || self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
+        if self.window.is_none()
+            || self
+                .renderer
+                .as_ref()
+                .is_some_and(Renderer::surface_suspended)
+        {
             crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
             event_loop.set_control_flow(ControlFlow::Wait);
             return;
@@ -389,7 +394,10 @@ impl Loading {
                 None => Audio::with_device(&options.resources, &self.settings.sound_device),
             }
         };
-        log::info!("Obsidian: handoff audio {} ms", audio_at.elapsed().as_millis());
+        log::info!(
+            "Obsidian: handoff audio {} ms",
+            audio_at.elapsed().as_millis()
+        );
         let pack_error = loaded.pack_error.or_else(|| self.pack_error.take());
         // The game borrows its shared resources for the process's lifetime,
         // like the single copy an integrated server would share.
@@ -430,7 +438,10 @@ impl Loading {
             obsidian_client::options_file::V::Bool(true),
         );
         game.settings.save(&Game::options_path());
-        log::info!("Obsidian: handoff tail {} ms", tail_at.elapsed().as_millis());
+        log::info!(
+            "Obsidian: handoff tail {} ms",
+            tail_at.elapsed().as_millis()
+        );
         log::info!(
             "Obsidian: startup handoff {} ms (renderer {} ms, start_game {} ms)",
             handoff_at.elapsed().as_millis(),

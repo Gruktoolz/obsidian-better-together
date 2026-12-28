@@ -135,7 +135,8 @@ impl Game<'_> {
         let abilities = self.chat_abilities();
         self.ui.chat.set_abilities(&self.gui.atlas.font, abilities);
         // obsidian:hook phone-graphics - a low-memory phone draws no farther than it can hold.
-        let wanted_distance = obsidian_client::phone::capped_distance(self.settings.render_distance);
+        let wanted_distance =
+            obsidian_client::phone::capped_distance(self.settings.render_distance);
         let render_distance_changed = self.streaming.radius != wanted_distance;
         self.streaming.radius = wanted_distance;
         // Options.renderDistance, biomeBlendRadius, ambientOcclusion,

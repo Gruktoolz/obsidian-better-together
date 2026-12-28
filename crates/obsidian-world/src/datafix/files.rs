@@ -1262,7 +1262,8 @@ mod upgrade_tests {
     /// every chunk at the current version.
     #[test]
     fn parallel_region_upgrade_matches_one_thread() {
-        let base = std::env::temp_dir().join(format!("obsidian-par-regions-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("obsidian-par-regions-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let mut outputs = Vec::new();
         for threads in [1, 4] {

@@ -1126,7 +1126,8 @@ mod tests {
         let packets = sync.registry_packets(false, &LevelShapes::VANILLA);
         let data = packets[0].entries[0].data.as_ref().unwrap();
         let encoded =
-            obsidian_world::nbt::write_network(data, obsidian_world::nbt::Limits::default()).unwrap();
+            obsidian_world::nbt::write_network(data, obsidian_world::nbt::Limits::default())
+                .unwrap();
         // Compound, string key/type, 21-byte value, compound end.
         let mut expected = vec![10, 8, 0, 4, b't', b'y', b'p', b'e', 0, 21];
         expected.extend_from_slice(b"minecraft:dialog_list");

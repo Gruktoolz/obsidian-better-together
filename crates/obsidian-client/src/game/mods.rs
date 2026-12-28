@@ -946,8 +946,9 @@ mod tests {
             Mob::new(2, ghoul.clone(), at, 0.0),
         );
         assert_eq!(ghoul.health, 40.0);
-        let saved =
-            |m: &Mob| obsidian_client::entity_nbt::mob_to_nbt(m, [0, 0, 0, 2], None, None, |_| None);
+        let saved = |m: &Mob| {
+            obsidian_client::entity_nbt::mob_to_nbt(m, [0, 0, 0, 2], None, None, |_| None)
+        };
         let keys = |tag: &obsidian_world::nbt::Tag| -> Vec<String> {
             let obsidian_world::nbt::Tag::Compound(map) = tag else {
                 panic!("a mob saves a compound");
@@ -998,8 +999,9 @@ mod tests {
         let trader = Mob::new(1, types["minecraft:wandering_trader"].clone(), at, 0.0);
         let merchant = Mob::new(2, merchant.clone(), at, 0.0);
         assert!(merchant.ai.goals.has("Float") && trader.ai.goals.has("Float"));
-        let saved =
-            |m: &Mob| obsidian_client::entity_nbt::mob_to_nbt(m, [0, 0, 0, 2], None, None, |_| None);
+        let saved = |m: &Mob| {
+            obsidian_client::entity_nbt::mob_to_nbt(m, [0, 0, 0, 2], None, None, |_| None)
+        };
         let keys = |tag: &Tag| -> Vec<String> {
             let Tag::Compound(map) = tag else {
                 panic!("a mob saves a compound");
@@ -1012,8 +1014,8 @@ mod tests {
             keys(&saved(&trader)),
             "it saves what a trader saves"
         );
-        let loaded =
-            obsidian_client::entity_nbt::mob_from_nbt(&tag, &types, 3, None).expect("it loads back");
+        let loaded = obsidian_client::entity_nbt::mob_from_nbt(&tag, &types, 3, None)
+            .expect("it loads back");
         assert_eq!(
             (loaded.kind.id.as_str(), loaded.species()),
             ("ruby:merchant", Species::WanderingTrader)
@@ -1063,7 +1065,8 @@ mod tests {
     /// files, and a refused mod's error stays with that mod alone.
     #[test]
     fn mods_read_at_once_keep_their_order_and_their_own_errors() {
-        let dir = std::env::temp_dir().join(format!("obsidian-read-at-once-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("obsidian-read-at-once-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let paths: Vec<PathBuf> = (0..12).map(|i| dir.join(format!("m{i}"))).collect();
         for (i, path) in paths.iter().enumerate() {

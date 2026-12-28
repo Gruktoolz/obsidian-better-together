@@ -159,7 +159,8 @@ impl Game<'_> {
         };
         let kind = self.mobs[i].kind.id.clone();
         let op = self.acting_player_is_op();
-        let Some(data) = obsidian_client::block_entity_item::spawn_egg_entity_data(stack, &kind, op)
+        let Some(data) =
+            obsidian_client::block_entity_item::spawn_egg_entity_data(stack, &kind, op)
         else {
             return;
         };

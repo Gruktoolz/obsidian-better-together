@@ -2540,7 +2540,9 @@ impl EntityMoveWorld for MotionWorld<'_, '_, '_> {
             state,
             position,
         });
-        obsidian_world::living_landing::check_living_fall_damage(self, dy, grounded, state, position)
+        obsidian_world::living_landing::check_living_fall_damage(
+            self, dy, grounded, state, position,
+        )
     }
     fn removed(&mut self) -> Result<bool> {
         Ok(false)

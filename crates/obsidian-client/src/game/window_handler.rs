@@ -207,7 +207,8 @@ impl Game<'_> {
             }
             return;
         }
-        if let Err(error) = obsidian_client::spans::time("world_entry", || self.resume_world_entry())
+        if let Err(error) =
+            obsidian_client::spans::time("world_entry", || self.resume_world_entry())
         {
             self.error = Some(error);
             self.exit_on_error(event_loop);
@@ -377,7 +378,11 @@ impl ApplicationHandler for Game<'_> {
         #[cfg(target_os = "android")]
         if matches!(
             &event,
-            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Left,
+                ..
+            }
         ) {
             // obsidian:hook touch
             if self.android_inventory_shift_button_hit() {
@@ -470,7 +475,11 @@ impl ApplicationHandler for Game<'_> {
         #[cfg(target_os = "android")]
         self.sync_android_ime();
         #[cfg(target_os = "android")]
-        if self.renderer.as_ref().is_some_and(Renderer::surface_suspended) {
+        if self
+            .renderer
+            .as_ref()
+            .is_some_and(Renderer::surface_suspended)
+        {
             crate::obsidian_stall::sleeping(); // obsidian:hook estabilidad
             event_loop.set_control_flow(ControlFlow::Wait);
             return;

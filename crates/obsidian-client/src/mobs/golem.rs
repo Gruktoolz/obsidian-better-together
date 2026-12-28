@@ -688,7 +688,8 @@ mod tests {
     #[test]
     fn the_poppy_needs_sight_and_a_dimension_with_a_day() {
         let villager = villager_at(2, Vec3::new(4.5, 64.0, 0.5));
-        let wall = |world: &mut crate::world::World, r: &obsidian_world::registry::BlockRegistry| {
+        let wall = |world: &mut crate::world::World,
+                    r: &obsidian_world::registry::BlockRegistry| {
             with_chunks(world, r);
             let stone = r.default_state("minecraft:stone").unwrap();
             for y in 62..70 {

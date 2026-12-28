@@ -16,7 +16,10 @@ pub fn item_places_entity_on_tap(item: &str) -> bool {
             || n.ends_with("_spawn_egg")
             || n == "minecart"
             || n.ends_with("_minecart")
-            || matches!(n, "armor_stand" | "item_frame" | "glow_item_frame" | "painting" | "end_crystal")
+            || matches!(
+                n,
+                "armor_stand" | "item_frame" | "glow_item_frame" | "painting" | "end_crystal"
+            )
     })
 }
 
@@ -24,7 +27,10 @@ pub fn item_places_entity_on_tap(item: &str) -> bool {
 pub fn item_uses_on_tap(item: &str) -> bool {
     vanilla(item).is_some_and(|n| {
         ((n == "bucket" || n.ends_with("_bucket")) && n != "milk_bucket")
-            || matches!(n, "bone_meal" | "flint_and_steel" | "fire_charge" | "honeycomb" | "glass_bottle")
+            || matches!(
+                n,
+                "bone_meal" | "flint_and_steel" | "fire_charge" | "honeycomb" | "glass_bottle"
+            )
     })
 }
 
@@ -33,8 +39,17 @@ pub fn projectile_crosshair(item: &str) -> bool {
     vanilla(item).is_some_and(|n| {
         matches!(
             n,
-            "bow" | "crossbow" | "trident" | "snowball" | "egg" | "ender_pearl" | "experience_bottle"
-                | "splash_potion" | "lingering_potion" | "wind_charge" | "fishing_rod"
+            "bow"
+                | "crossbow"
+                | "trident"
+                | "snowball"
+                | "egg"
+                | "ender_pearl"
+                | "experience_bottle"
+                | "splash_potion"
+                | "lingering_potion"
+                | "wind_charge"
+                | "fishing_rod"
         )
     })
 }
@@ -52,15 +67,29 @@ pub fn camera_delta(delta: [f32; 2], width: u32, height: u32, s: &Settings) -> [
 
 /// 0 apagado, 1 mira, 2 barra de objetos. Sin mira, el 1 pasa a la barra.
 pub fn attack_indicator(setting: u8, crosshair: bool) -> u8 {
-    if setting == 1 && !crosshair { 2 } else { setting }
+    if setting == 1 && !crosshair {
+        2
+    } else {
+        setting
+    }
 }
 
 fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
 }
 
 /// Rayo unitario del ojo por `point` (y hacia abajo); `fov` vertical en grados.
-pub fn screen_direction(forward: [f64; 3], up: [f64; 3], point: [f32; 2], aspect: f64, fov: f64) -> [f64; 3] {
+pub fn screen_direction(
+    forward: [f64; 3],
+    up: [f64; 3],
+    point: [f32; 2],
+    aspect: f64,
+    fov: f64,
+) -> [f64; 3] {
     let right = cross(forward, up);
     let t = (fov.to_radians() / 2.0).tan();
     let x = (2.0 * point[0] as f64 - 1.0) * aspect * t;
@@ -87,22 +116,57 @@ mod tests {
     #[test]
     fn item_classes() {
         for id in [
-            "oak_boat", "bamboo_raft", "cow_spawn_egg", "minecart", "chest_minecart", "armor_stand", "item_frame",
-            "glow_item_frame", "painting", "end_crystal",
+            "oak_boat",
+            "bamboo_raft",
+            "cow_spawn_egg",
+            "minecart",
+            "chest_minecart",
+            "armor_stand",
+            "item_frame",
+            "glow_item_frame",
+            "painting",
+            "end_crystal",
         ] {
-            assert!(item_places_entity_on_tap(&format!("minecraft:{id}")), "{id}");
+            assert!(
+                item_places_entity_on_tap(&format!("minecraft:{id}")),
+                "{id}"
+            );
         }
         for id in ["boat", "minecart_x", "apple", "frame"] {
-            assert!(!item_places_entity_on_tap(&format!("minecraft:{id}")), "{id}");
+            assert!(
+                !item_places_entity_on_tap(&format!("minecraft:{id}")),
+                "{id}"
+            );
         }
-        for id in ["water_bucket", "bucket", "bone_meal", "flint_and_steel", "fire_charge", "honeycomb", "glass_bottle"] {
+        for id in [
+            "water_bucket",
+            "bucket",
+            "bone_meal",
+            "flint_and_steel",
+            "fire_charge",
+            "honeycomb",
+            "glass_bottle",
+        ] {
             assert!(item_uses_on_tap(&format!("minecraft:{id}")), "{id}");
         }
         assert!(!item_uses_on_tap("minecraft:milk_bucket") && !item_uses_on_tap("minecraft:apple"));
-        assert!(!item_places_entity_on_tap("mod:oak_boat") && !item_uses_on_tap("mod:bucket") && !item_uses_on_tap("bucket"));
+        assert!(
+            !item_places_entity_on_tap("mod:oak_boat")
+                && !item_uses_on_tap("mod:bucket")
+                && !item_uses_on_tap("bucket")
+        );
         for id in [
-            "bow", "crossbow", "trident", "snowball", "egg", "ender_pearl", "experience_bottle", "splash_potion",
-            "lingering_potion", "wind_charge", "fishing_rod",
+            "bow",
+            "crossbow",
+            "trident",
+            "snowball",
+            "egg",
+            "ender_pearl",
+            "experience_bottle",
+            "splash_potion",
+            "lingering_potion",
+            "wind_charge",
+            "fishing_rod",
         ] {
             assert!(projectile_crosshair(&format!("minecraft:{id}")), "{id}");
         }
@@ -112,7 +176,13 @@ mod tests {
     #[test]
     fn indicator() {
         assert_eq!(
-            [attack_indicator(0, true), attack_indicator(1, true), attack_indicator(1, false), attack_indicator(2, false), attack_indicator(0, false)],
+            [
+                attack_indicator(0, true),
+                attack_indicator(1, true),
+                attack_indicator(1, false),
+                attack_indicator(2, false),
+                attack_indicator(0, false)
+            ],
             [0, 1, 2, 2, 0]
         );
     }
@@ -126,7 +196,12 @@ mod tests {
         let d = camera_delta([0.05, 0.1], 2000, 1000, &s);
         assert!((d[0] - d[1]).abs() < 1e-4 && (d[0] - 9.0).abs() < 1e-4);
         assert_eq!(camera_delta([0.3, 0.3], 0, 0, &s), [0.0, 0.0]);
-        let s = Settings { sensitivity: 2.0, sensitivity_horizontal: 0.5, sensitivity_vertical: 3.0, ..Settings::default() };
+        let s = Settings {
+            sensitivity: 2.0,
+            sensitivity_horizontal: 0.5,
+            sensitivity_vertical: 3.0,
+            ..Settings::default()
+        };
         assert_eq!(camera_delta([1.0, 1.0], 1000, 1000, &s), [180.0, 1080.0]);
     }
 

@@ -46,7 +46,8 @@ fn with_game(test: impl FnOnce(&mut Game<'_>)) {
         .add_empty_chunk(ChunkPos::new(0, 0))
         .unwrap();
     game.player = Some(
-        obsidian_client::motion::PlayerMotion::new(game.motion, Vec3::new(2.5, 200.0, 2.5)).unwrap(),
+        obsidian_client::motion::PlayerMotion::new(game.motion, Vec3::new(2.5, 200.0, 2.5))
+            .unwrap(),
     );
     game.world.random = LegacyRandom::new(114);
     test(&mut game);

@@ -337,7 +337,11 @@ impl Game<'_> {
             framebuffer,
             batch.scale as i32,
             // obsidian:hook menu-semantico
-            if g.debug_size > 0 { g.debug_size as i32 } else { self.settings.file.int("debugGuiScale") },
+            if g.debug_size > 0 {
+                g.debug_size as i32
+            } else {
+                self.settings.file.int("debugGuiScale")
+            },
             self.settings.force_unicode,
             [batch.width as i32, batch.height as i32],
         );
@@ -928,7 +932,8 @@ impl Game<'_> {
     pub(super) fn block_entity_tag(&self, pos: [i32; 3]) -> Option<Tag> {
         let e = self.world.block_entities.get(&(pos[0], pos[1], pos[2]))?;
         let name = self.data_block_name(pos);
-        let mut tag = obsidian_client::save::encode_block_entity((pos[0], pos[1], pos[2]), e, &name);
+        let mut tag =
+            obsidian_client::save::encode_block_entity((pos[0], pos[1], pos[2]), e, &name);
         if let Tag::Compound(c) = &mut tag {
             for key in ["id", "x", "y", "z", "keepPacked"] {
                 c.remove(&key.into());

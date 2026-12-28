@@ -90,7 +90,11 @@ impl Default for CamaraCarrera {
         Self {
             first_person_body: ANDROID,
             over_shoulder: ANDROID,
-            shoulder_mode: if ANDROID { ShoulderMode::Dynamic } else { ShoulderMode::Fixed },
+            shoulder_mode: if ANDROID {
+                ShoulderMode::Dynamic
+            } else {
+                ShoulderMode::Fixed
+            },
             first_person_fov: if ANDROID { 90 } else { 0 },
             third_person_fov: if ANDROID { 80 } else { 0 },
             fov_linked: !ANDROID,
@@ -115,11 +119,17 @@ impl CamaraCarrera {
         let number = |v: &str| v.parse::<u32>().ok();
         match key {
             SHOULDER_MODE => {
-                self.shoulder_mode = number(value).map_or(self.shoulder_mode, |m| ShoulderMode::from_index(m.min(2)))
+                self.shoulder_mode =
+                    number(value).map_or(self.shoulder_mode, |m| ShoulderMode::from_index(m.min(2)))
             }
-            FIRST_PERSON_FOV => self.first_person_fov = number(value).map_or(self.first_person_fov, clamp_custom_fov),
+            FIRST_PERSON_FOV => {
+                self.first_person_fov =
+                    number(value).map_or(self.first_person_fov, clamp_custom_fov)
+            }
             THIRD_PERSON_FOV => {
-                self.third_person_fov = number(value).map_or(self.third_person_fov, |v| if v == 0 { 0 } else { v.clamp(30, 120) })
+                self.third_person_fov = number(value).map_or(self.third_person_fov, |v| {
+                    if v == 0 { 0 } else { v.clamp(30, 120) }
+                })
             }
             OLD_SHOULDER => {
                 if number(value).unwrap_or(0) > 0 {
@@ -163,14 +173,22 @@ impl CamaraCarrera {
     /// The field of view a view uses (`Graphics::view_fov` on the LG): the general one while
     /// synced or when the view has no value of its own (0), otherwise the view's.
     pub fn view_fov(&self, general: f32, own: u32) -> f32 {
-        if self.fov_linked || own == 0 { general } else { own as f32 }
+        if self.fov_linked || own == 0 {
+            general
+        } else {
+            own as f32
+        }
     }
 
     /// The Field of View the camera uses for a view (`Game::fov_option` on the LG): first person's
     /// own, or the third-person views' only with Over shoulder on; the new camera spreads its
     /// slider over 30..60.
     pub fn fov_option(&self, general: f32, first_person: bool, new_camera: bool) -> i32 {
-        let own = if first_person || !self.over_shoulder { self.first_person_fov } else { self.third_person_fov };
+        let own = if first_person || !self.over_shoulder {
+            self.first_person_fov
+        } else {
+            self.third_person_fov
+        };
         let fov = self.view_fov(general, own);
         if new_camera {
             return new_camera_fov(fov).round() as i32;
@@ -298,8 +316,12 @@ pub fn caption(opt: crate::settings::Opt) -> &'static str {
 pub fn slider(opt: crate::settings::Opt, s: &crate::settings::Settings) -> f32 {
     let c = s.extras.touch.camara;
     match opt {
-        crate::settings::Opt::ObsFirstPersonFov | crate::settings::Opt::ObsFov => custom_fov_to_slider(c.view_fov(s.fov, c.first_person_fov).round() as u32),
-        crate::settings::Opt::ObsThirdPersonFov => third_fov_to_slider(c.view_fov(s.fov, c.third_person_fov).round() as u32),
+        crate::settings::Opt::ObsFirstPersonFov | crate::settings::Opt::ObsFov => {
+            custom_fov_to_slider(c.view_fov(s.fov, c.first_person_fov).round() as u32)
+        }
+        crate::settings::Opt::ObsThirdPersonFov => {
+            third_fov_to_slider(c.view_fov(s.fov, c.third_person_fov).round() as u32)
+        }
         _ => 0.0,
     }
 }
@@ -324,7 +346,9 @@ pub fn value(opt: crate::settings::Opt, s: &crate::settings::Settings) -> Value 
     let c = s.extras.touch.camara;
     let on = |b: bool| Value::Key(if b { "options.on" } else { "options.off" });
     match opt {
-        ObsFirstPersonFov | ObsFov => Value::Degrees(c.view_fov(s.fov, c.first_person_fov).round() as u32),
+        ObsFirstPersonFov | ObsFov => {
+            Value::Degrees(c.view_fov(s.fov, c.first_person_fov).round() as u32)
+        }
         ObsThirdPersonFov => Value::Degrees(c.view_fov(s.fov, c.third_person_fov).round() as u32),
         ObsShoulderMode => Value::Key(c.shoulder_mode.key()),
         ObsFirstPersonBody => on(c.first_person_body),
@@ -339,7 +363,10 @@ pub fn set_slider(opt: crate::settings::Opt, s: &mut crate::settings::Settings, 
     let general = s.fov;
     let c = &mut s.extras.touch.camara;
     c.unlink_fov(general);
-    if matches!(opt, crate::settings::Opt::ObsFirstPersonFov | crate::settings::Opt::ObsFov) {
+    if matches!(
+        opt,
+        crate::settings::Opt::ObsFirstPersonFov | crate::settings::Opt::ObsFov
+    ) {
         c.first_person_fov = custom_fov_from_slider(v);
         s.fov = c.first_person_fov as f32;
     } else {
@@ -435,22 +462,50 @@ pub fn align_new_camera(
     }
     view.position = view.eye;
     let clip = &mut clip;
-    let lift = clear_distance_box(view.position, [0.0, 1.0, 0.0], OVER_SHOULDER_LIFT, 0.1, 0.0, clip);
+    let lift = clear_distance_box(
+        view.position,
+        [0.0, 1.0, 0.0],
+        OVER_SHOULDER_LIFT,
+        0.1,
+        0.0,
+        clip,
+    );
     view.position[1] += f64::from((lift - 0.1).max(0.0));
     if extra.dip != 0.0 {
         let sign = extra.dip.signum();
-        let room = clear_distance_box(view.position, [0.0, -sign, 0.0], extra.dip.abs() + 0.1, 0.1, 0.0, clip);
+        let room = clear_distance_box(
+            view.position,
+            [0.0, -sign, 0.0],
+            extra.dip.abs() + 0.1,
+            0.1,
+            0.0,
+            clip,
+        );
         let by = (room - 0.1).clamp(0.0, extra.dip.abs());
         view.position[1] -= f64::from(sign * by);
     }
     let right = view.left.map(|v| -v);
     extra.room = [
         clear_distance_box(view.position, right, OVER_SHOULDER_OFFSET, 0.1, 0.0, clip),
-        clear_distance_box(view.position, view.left, OVER_SHOULDER_OFFSET, 0.1, 0.0, clip),
+        clear_distance_box(
+            view.position,
+            view.left,
+            OVER_SHOULDER_OFFSET,
+            0.1,
+            0.0,
+            clip,
+        ),
     ];
     let sign = extra.over_shoulder.signum();
     let toward = view.left.map(|v| -v * sign);
-    let side = clear_distance_box(view.position, toward, extra.over_shoulder.abs(), 0.1, 0.0, clip);
+    let side = clear_distance_box(
+        view.position,
+        toward,
+        extra.over_shoulder.abs(),
+        0.1,
+        0.0,
+        clip,
+    );
     let moved = (side - 0.1).max(0.0);
     // Only a wall counts: crossing the middle between shoulders is not a squeeze.
     extra.shoulder_reached = if side >= extra.over_shoulder.abs() {
@@ -492,7 +547,11 @@ fn clear_distance_box(
     clip: &mut impl FnMut([f64; 3], [f64; 3]) -> Option<[f64; 3]>,
 ) -> f32 {
     for i in 0..8 {
-        let corner = [((i & 1) * 2 - 1) as f32, ((i >> 1 & 1) * 2 - 1) as f32, ((i >> 2 & 1) * 2 - 1) as f32];
+        let corner = [
+            ((i & 1) * 2 - 1) as f32,
+            ((i >> 1 & 1) * 2 - 1) as f32,
+            ((i >> 2 & 1) * 2 - 1) as f32,
+        ];
         let from: [f64; 3] = std::array::from_fn(|a| at[a] + f64::from(corner[a] * half));
         let to: [f64; 3] = std::array::from_fn(|a| from[a] + f64::from(dir[a] * distance));
         if let Some(hit) = clip(from, to) {
@@ -544,14 +603,22 @@ mod tests {
 
     #[test]
     fn beta_27s_shoulder_option_turns_the_new_camera_on() {
-        let mut c = CamaraCarrera { over_shoulder: false, ..Default::default() };
+        let mut c = CamaraCarrera {
+            over_shoulder: false,
+            ..Default::default()
+        };
         c.parse_line("obsidianShoulder", "2");
         assert!(c.over_shoulder);
     }
 
     #[test]
     fn sync_uses_the_general_fov_and_unlinking_keeps_what_the_views_showed() {
-        let mut c = CamaraCarrera { fov_linked: true, first_person_fov: 0, third_person_fov: 0, ..Default::default() };
+        let mut c = CamaraCarrera {
+            fov_linked: true,
+            first_person_fov: 0,
+            third_person_fov: 0,
+            ..Default::default()
+        };
         assert_eq!(c.fov_option(75.0, true, false), 75);
         c.unlink_fov(75.0);
         assert!(!c.fov_linked);
@@ -574,7 +641,10 @@ mod tests {
         };
         assert_eq!(c.fov_option(70.0, true, false), 90);
         assert_eq!(c.fov_option(70.0, false, false), 90);
-        let c = CamaraCarrera { over_shoulder: true, ..c };
+        let c = CamaraCarrera {
+            over_shoulder: true,
+            ..c
+        };
         assert_eq!(c.fov_option(70.0, false, false), 50);
     }
 
@@ -589,9 +659,18 @@ mod tests {
     #[test]
     fn in_open_air_the_new_camera_rises_slides_and_backs_off() {
         let mut view = looking_south_from([0.0, 64.0, 0.0]);
-        let mut extra = NewView { over_shoulder: OVER_SHOULDER_OFFSET, ..Default::default() };
+        let mut extra = NewView {
+            over_shoulder: OVER_SHOULDER_OFFSET,
+            ..Default::default()
+        };
         let right_x = -view.left[0];
-        align_new_camera(&mut view, &mut extra, CameraType::ThirdPersonBack, 2.6, |_, _| None);
+        align_new_camera(
+            &mut view,
+            &mut extra,
+            CameraType::ThirdPersonBack,
+            2.6,
+            |_, _| None,
+        );
         let [x, y, z] = view.position;
         assert!((y - 64.15).abs() < 1e-4, "{y}");
         assert!((x - f64::from(right_x * 0.45)).abs() < 1e-4, "{x}");
@@ -603,27 +682,52 @@ mod tests {
     fn a_wall_beside_the_player_squeezes_the_shoulder() {
         let mut view = looking_south_from([0.0, 64.0, 0.0]);
         let right_x = -view.left[0];
-        let mut extra = NewView { over_shoulder: OVER_SHOULDER_OFFSET, ..Default::default() };
+        let mut extra = NewView {
+            over_shoulder: OVER_SHOULDER_OFFSET,
+            ..Default::default()
+        };
         // A wall 0.25 blocks to the right of the eye.
         let wall = right_x as f64 * 0.25;
         let mut clip = |from: [f64; 3], to: [f64; 3]| {
             let crosses = (from[0] - wall) * (to[0] - wall) < 0.0;
             crosses.then(|| {
                 let t = (wall - from[0]) / (to[0] - from[0]);
-                [wall, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t]
+                [
+                    wall,
+                    from[1] + (to[1] - from[1]) * t,
+                    from[2] + (to[2] - from[2]) * t,
+                ]
             })
         };
-        align_new_camera(&mut view, &mut extra, CameraType::ThirdPersonBack, 2.6, &mut clip);
+        align_new_camera(
+            &mut view,
+            &mut extra,
+            CameraType::ThirdPersonBack,
+            2.6,
+            &mut clip,
+        );
         assert!(extra.shoulder_reached < 1.0, "{}", extra.shoulder_reached);
-        assert!((view.position[0] * f64::from(right_x)) < 0.25, "never through the wall");
+        assert!(
+            (view.position[0] * f64::from(right_x)) < 0.25,
+            "never through the wall"
+        );
     }
 
     #[test]
     fn the_front_view_and_first_person_stay_vanillas() {
         let mut view = looking_south_from([0.0, 64.0, 0.0]);
         view.position = [1.0, 2.0, 3.0];
-        let mut extra = NewView { over_shoulder: OVER_SHOULDER_OFFSET, ..Default::default() };
-        align_new_camera(&mut view, &mut extra, CameraType::ThirdPersonFront, 2.6, |_, _| None);
+        let mut extra = NewView {
+            over_shoulder: OVER_SHOULDER_OFFSET,
+            ..Default::default()
+        };
+        align_new_camera(
+            &mut view,
+            &mut extra,
+            CameraType::ThirdPersonFront,
+            2.6,
+            |_, _| None,
+        );
         assert_eq!(view.position, [1.0, 2.0, 3.0]);
     }
 
@@ -636,7 +740,10 @@ mod tests {
             let (toggle, auto) = mode.cycled(false).settings();
             mode = SprintMode::of(toggle, auto);
         }
-        assert_eq!(seen, [SprintMode::Hold, SprintMode::Toggle, SprintMode::Always]);
+        assert_eq!(
+            seen,
+            [SprintMode::Hold, SprintMode::Toggle, SprintMode::Always]
+        );
         assert_eq!(mode, SprintMode::Hold);
         assert_eq!(SprintMode::Always.settings(), (false, true));
         assert_eq!(SprintMode::of(true, true), SprintMode::Always);

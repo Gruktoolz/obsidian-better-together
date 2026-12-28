@@ -189,10 +189,11 @@ impl Devices {
         };
         let device = self.devices.entry(id).or_default();
         let previous = std::mem::replace(&mut device.axes[axis as usize], value);
-        if let Some(index) = trigger {
-            if previous < 0.5 && value >= 0.5 {
-                device.pending_triggers[index] = value;
-            }
+        if let Some(index) = trigger
+            && previous < 0.5
+            && value >= 0.5
+        {
+            device.pending_triggers[index] = value;
         }
         let activity = value.abs() > 0.25 && (value - previous).abs() > 0.01;
         if activity {

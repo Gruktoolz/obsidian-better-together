@@ -3439,7 +3439,10 @@ impl Game<'_> {
         // the mask, white at `ARGB.white(1 - deathTime / 200)` and no overlay.
         let mask = sprite("entity/enderdragon/dragon_exploding").filter(|_| death > 0.0);
         let (color, overlay) = if mask.is_some() {
-            (dissolve_color(death), obsidian_client::gfx::DISSOLVE_OVERLAY)
+            (
+                dissolve_color(death),
+                obsidian_client::gfx::DISSOLVE_OVERLAY,
+            )
         } else {
             (0xFFFF_FFFF, u32::from(d.hurt_time > 0))
         };

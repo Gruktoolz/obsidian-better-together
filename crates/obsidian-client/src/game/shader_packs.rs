@@ -298,10 +298,12 @@ impl Game<'_> {
         let auto = u8::from(self.settings.obsidian.shader_auto);
         // obsidian:hook shaders-moviles
         let auto_changed = AUTO.swap(auto, std::sync::atomic::Ordering::Relaxed) != auto;
-        if auto_changed && !picked.is_empty() && !scale_changed {
-            if let Some(renderer) = &mut self.renderer {
-                renderer.drop_shader_packs();
-            }
+        if auto_changed
+            && !picked.is_empty()
+            && !scale_changed
+            && let Some(renderer) = &mut self.renderer
+        {
+            renderer.drop_shader_packs();
         }
         if scale_changed {
             let h = &self.settings.obsidian;
@@ -384,7 +386,11 @@ impl Game<'_> {
                 match Pack::open(&path).map(|p| {
                     let chosen = chosen_shader_options(name);
                     // obsidian:hook shaders-moviles
-                    let chosen = if auto { auto_profile_values(&p, name, chosen) } else { chosen };
+                    let chosen = if auto {
+                        auto_profile_values(&p, name, chosen)
+                    } else {
+                        chosen
+                    };
                     p.with_chosen(chosen)
                 }) {
                     Ok(pack) => {
@@ -420,7 +426,9 @@ impl Game<'_> {
                         let folder = dimension_folder_named(&pack, self.dim.id(), dimension);
                         let inputs = renderer.pack_inputs();
                         // obsidian:hook compat-gpu - programs that killed this phone's shader compiler before stay out.
-                        obsidian_shaders::set_skipped_programs(obsidian_client::phone::programs_to_skip(name));
+                        obsidian_shaders::set_skipped_programs(
+                            obsidian_client::phone::programs_to_skip(name),
+                        );
                         let mut post = load_post(&pack, &folder, &properties, &macros, &inputs);
                         // Textures that name one of the game's: from the resource packs over
                         // the game's own resources.

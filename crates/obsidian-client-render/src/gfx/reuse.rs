@@ -109,7 +109,11 @@ impl Reuse {
     }
     pub fn finish(&self, generation: u32) {
         if STATS[3].load(Relaxed) > 0
-            && let Some(disk) = self.disk.lock().unwrap_or_else(PoisonError::into_inner).as_mut()
+            && let Some(disk) = self
+                .disk
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .as_mut()
         {
             disk.save();
         }
@@ -186,7 +190,11 @@ impl On<'_> {
     ) -> wgpu::RenderPipeline {
         let key = format!("{descriptor:?}");
         self.reuse.render.get(key, self.generation, || {
-            let disk = self.reuse.disk.lock().unwrap_or_else(PoisonError::into_inner);
+            let disk = self
+                .reuse
+                .disk
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
             match disk.as_ref() {
                 Some(disk) => {
                     let mut descriptor = descriptor.clone();

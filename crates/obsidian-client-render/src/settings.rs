@@ -346,7 +346,9 @@ impl Settings {
     /// settings were made from P1's rather than loaded.
     pub fn load_stores(path: &Path) {
         let dir = path.parent();
-        obsidian_hooks::settings::engine::load(&mut |file| fs::read_to_string(dir?.join(file)).ok());
+        obsidian_hooks::settings::engine::load(&mut |file| {
+            fs::read_to_string(dir?.join(file)).ok()
+        });
     }
     pub fn load(path: &Path) -> Self {
         // Obsidian (crate::phone): a phone's first start takes its tier's settings.

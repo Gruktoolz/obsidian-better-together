@@ -51,7 +51,12 @@ pub fn wgsl_constants() -> String {
     // array, which Adreno's Vulkan compiler fails to link (the renderer never starts).
     // obsidian:hook compat-gpu
     let cases: String = (0..15)
-        .map(|u| format!("        case {u}u: {{ a = {}.0 / 255.0; }}\n", white_alpha(u)))
+        .map(|u| {
+            format!(
+                "        case {u}u: {{ a = {}.0 / 255.0; }}\n",
+                white_alpha(u)
+            )
+        })
         .collect();
     format!(
         "// OverlayTexture (overlay.rs): the hurt texel and the white row's alpha by column.\n\

@@ -124,7 +124,7 @@ mod tests {
         assert_eq!(value["protocol"], version::PROTOCOL_VERSION);
         assert_eq!(value["data_version"], version::DATA_VERSION);
         assert_eq!(value["mod_api_level"], obsidian_mods::api_level::LEVEL);
-        assert_eq!(value["mod_runtime"], cfg!(feature = "mods"));
+        assert_eq!(value["mod_runtime"], true);
         assert_eq!(value["shader_api"], obsidian_shader_api::manifest::API);
         let source = include_str!("../../obsidian-prepare/src/lib.rs");
         assert!(

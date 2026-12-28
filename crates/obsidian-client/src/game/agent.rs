@@ -8,6 +8,7 @@ mod navigation;
 
 use super::event_loop::EventLoopCtl;
 use super::{Game, Screen};
+use navigation::{Cell, Node, Plan, Progress};
 use obsidian_client::actions::Action;
 use obsidian_client::held::Source;
 use obsidian_client::{
@@ -22,7 +23,6 @@ use obsidian_client::{
 };
 use obsidian_core::geometry::Vec3;
 use obsidian_world::registry::BlockStateId;
-use navigation::{Cell, Node, Plan, Progress};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -725,7 +725,8 @@ impl Game<'_> {
                 json!({ "mode": "world-operation-error", "message": message })
             }
             Mode::Multiplayer(obsidian_client::multiplayer::Screen::Disconnected {
-                reason, ..
+                reason,
+                ..
             }) => {
                 json!({ "mode": "multiplayer", "disconnected": reason })
             }

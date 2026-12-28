@@ -4,9 +4,9 @@ mod facts;
 mod json;
 pub(crate) mod snapshot;
 use crate::{DATA_VERSION, chunk::BlockState, compression::invalid, nbt::Tag};
-use obsidian_core::fast_hash::FxHashMap;
 pub use json::BlockStateJsonCodec;
 pub(crate) use json::java_integer;
+use obsidian_core::fast_hash::FxHashMap;
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     hash::{DefaultHasher, Hash, Hasher},

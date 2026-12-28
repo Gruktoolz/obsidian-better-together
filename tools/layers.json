@@ -49,6 +49,7 @@
     "obsidian-theme": "platform",
 
     "obsidian-addresses": "obsidian",
+    "obsidian-android": "obsidian",
     "obsidian-bench": "obsidian",
     "obsidian-cosmetics": "obsidian",
     "obsidian-discord": "obsidian",
@@ -82,6 +83,7 @@
     "forbidden": ["arboard", "cpal", "gilrs", "ureq", "wgpu", "winit"]
   },
   "allowed": [
+    "obsidian-android -> obsidian-client",
     "obsidian-client -> obsidian-anticheat",
     "obsidian-client -> obsidian-bench",
     "obsidian-client -> obsidian-chat-filter",

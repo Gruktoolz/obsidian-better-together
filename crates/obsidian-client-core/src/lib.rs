@@ -7,14 +7,13 @@
 #![forbid(unsafe_code)]
 pub mod block_entity_nbt;
 pub mod bossbar;
+pub mod branding;
 pub mod component;
 pub mod fastutil_order;
 pub mod gamerules;
 pub mod identifier;
 pub mod key_display;
 pub mod lang;
-pub mod branding;
-pub mod mojang_objects;
 pub mod nbt_path;
 pub mod nbt_value;
 pub mod particle_type;

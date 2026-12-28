@@ -276,7 +276,11 @@ impl BlockEntities {
             .collect()
     }
     /// Restore a loaded block entity's attachment map.
-    pub fn restore_attachments(&mut self, pos: Pos, data: obsidian_world::attachments::Attachments) {
+    pub fn restore_attachments(
+        &mut self,
+        pos: Pos,
+        data: obsidian_world::attachments::Attachments,
+    ) {
         if self.map.contains_key(&pos) {
             self.attachments.insert(pos, data);
         }

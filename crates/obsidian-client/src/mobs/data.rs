@@ -88,9 +88,12 @@ impl MobData {
             &obsidian_world::loot::PackOverlay::NONE,
         )
         .unwrap_or_default();
-        data.entity_tags =
-            crate::items::load_tags(root, "entity_type", &obsidian_world::loot::PackOverlay::NONE)
-                .unwrap_or_default();
+        data.entity_tags = crate::items::load_tags(
+            root,
+            "entity_type",
+            &obsidian_world::loot::PackOverlay::NONE,
+        )
+        .unwrap_or_default();
         data.villager_hats = std::sync::RwLock::new(super::villager_hats::VillagerHats::load(root));
         let random = obsidian_optifine::random_textures::RandomTextures::scan(root);
         let blinks = obsidian_optifine::blink::Blinks::scan(root, &random);

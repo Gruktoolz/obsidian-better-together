@@ -17,7 +17,9 @@ struct Probe {
 static PROBE: Mutex<Option<Probe>> = Mutex::new(None);
 
 fn with(f: impl FnOnce(&mut Probe)) {
-    let mut guard = PROBE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut guard = PROBE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     f(guard.get_or_insert_with(|| Probe {
         touched: None,
         samples: Vec::new(),

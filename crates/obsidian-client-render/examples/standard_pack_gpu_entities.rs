@@ -81,7 +81,8 @@ fn pack(renderer: &mut Renderer, folder: &Path, valid: bool) {
     let mut macros = obsidian_shaders::Macros::standard();
     renderer.define_pack_macros(&mut macros);
     let (properties, _) = obsidian_shaders::read_properties(&pack, &mut macros);
-    let post = obsidian_shaders::load_post(&pack, "", &properties, &macros, &renderer.pack_inputs());
+    let post =
+        obsidian_shaders::load_post(&pack, "", &properties, &macros, &renderer.pack_inputs());
     assert_eq!(post.notes.is_empty(), valid, "{:?}", post.notes);
     let (_, notes) = renderer
         .set_shader_pack(0, Some(post), &[])

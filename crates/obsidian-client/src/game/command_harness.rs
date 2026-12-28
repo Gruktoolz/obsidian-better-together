@@ -760,7 +760,11 @@ impl Game<'_> {
                             &mut host,
                             conn,
                             obsidian_protocol::packets::play::Serverbound::PlayerCommand(
-                                obsidian_protocol::packets::play::PlayerCommand { id, action, data },
+                                obsidian_protocol::packets::play::PlayerCommand {
+                                    id,
+                                    action,
+                                    data,
+                                },
                             ),
                         );
                         g.lan = Some(host);

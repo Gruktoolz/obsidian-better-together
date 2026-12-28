@@ -129,7 +129,8 @@ pub const GLYPH_ROWS: u32 = 512;
 pub const MAX_ATLAS_SIZE: u32 = 16384;
 /// The 2D texture limit of the GPU the game runs on, set by the renderer when it opens its
 /// device: a phone's PowerVR GE8320 allows 4096, and the default resources alone need 4096x5120.
-static GPU_TEXTURE_LIMIT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(MAX_ATLAS_SIZE);
+static GPU_TEXTURE_LIMIT: std::sync::atomic::AtomicU32 =
+    std::sync::atomic::AtomicU32::new(MAX_ATLAS_SIZE);
 // obsidian:hook shaders-moviles
 pub fn set_gpu_texture_limit(side: u32) {
     let side = side.clamp(2048, MAX_ATLAS_SIZE);
@@ -144,7 +145,9 @@ fn atlas_side_limit() -> u32 {
     let side = GPU_TEXTURE_LIMIT.load(std::sync::atomic::Ordering::Relaxed);
     // obsidian:hook compat-gpu
     if side == MAX_ATLAS_SIZE && cfg!(target_os = "android") {
-        return crate::phone::remembered_texture_limit().unwrap_or(4096).min(side);
+        return crate::phone::remembered_texture_limit()
+            .unwrap_or(4096)
+            .min(side);
     }
     side
 }
@@ -1180,9 +1183,13 @@ impl HudAtlas {
                 if halved > 0 {
                     images.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.cmp(&a.1)));
                     if entity_phase {
-                        log::warn!("atlas over this GPU's {max}x{max}: halved {halved} entity textures of {threshold}+");
+                        log::warn!(
+                            "atlas over this GPU's {max}x{max}: halved {halved} entity textures of {threshold}+"
+                        );
                     } else {
-                        log::warn!("atlas over this GPU's {max}x{max}: halved {halved} textures of {threshold}+");
+                        log::warn!(
+                            "atlas over this GPU's {max}x{max}: halved {halved} textures of {threshold}+"
+                        );
                     }
                     layout = Self::layout(images, max);
                 }
@@ -3545,7 +3552,8 @@ mod tests {
     }
     #[test]
     fn content_mod_entity_textures_pack_under_their_namespace() {
-        let root = std::env::temp_dir().join(format!("obsidian-atlas-equip-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-atlas-equip-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let equipment = root.join("assets/gems/textures/entity/equipment/humanoid");
         fs::create_dir_all(&equipment).unwrap();
@@ -3582,8 +3590,10 @@ mod tests {
     /// it (a light shaft drawn from a 1024-wide texture); the cap on GUI textures stays.
     #[test]
     fn large_particle_sprites_pack_and_large_gui_textures_dont() {
-        let root =
-            std::env::temp_dir().join(format!("obsidian-atlas-big-particle-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!(
+            "obsidian-atlas-big-particle-{}",
+            std::process::id()
+        ));
         let _ = fs::remove_dir_all(&root);
         let rays = root.join("assets/mypack/textures/particle/light_rays");
         fs::create_dir_all(&rays).unwrap();
@@ -3680,7 +3690,8 @@ mod tests {
     /// Variants past the budget, in name order, stay out of the atlas.
     #[test]
     fn random_variants_stop_at_their_budget() {
-        let dir = std::env::temp_dir().join(format!("obsidian-atlas-budget-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("obsidian-atlas-budget-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let files: Vec<PathBuf> = ["a2.png", "a3.png", "a4.png"]
@@ -4152,15 +4163,17 @@ texture=wide",
         // Without extras to leave out, an image whose odd sides cannot be halved still fails.
         let mut alone = vec![image("item/big", 1101)];
         let none = HashSet::new();
-        assert!(HudAtlas::layout_leaving_out(
-            &mut alone,
-            &mut animated,
-            &none,
-            1024,
-            &mut HashMap::new(),
-            &HashSet::new(),
-        )
-        .is_err());
+        assert!(
+            HudAtlas::layout_leaving_out(
+                &mut alone,
+                &mut animated,
+                &none,
+                1024,
+                &mut HashMap::new(),
+                &HashSet::new(),
+            )
+            .is_err()
+        );
     }
     #[test]
     fn a_root_without_cit_rules_packs_the_same_sprites() {
@@ -4343,8 +4356,17 @@ texture=wide",
         assert!(width <= 4096 && free + GLYPH_ROWS <= 4096);
         assert_eq!(placements.len(), images.len());
         // The interface sprite kept its size; the entity textures lost some.
-        assert!(images.iter().any(|i| i.0 == "gui/sprites/hud/heart" && i.1 == 9));
-        assert!(images.iter().filter(|i| i.0.starts_with("entity/")).all(|i| i.1 < 512));
+        assert!(
+            images
+                .iter()
+                .any(|i| i.0 == "gui/sprites/hud/heart" && i.1 == 9)
+        );
+        assert!(
+            images
+                .iter()
+                .filter(|i| i.0.starts_with("entity/"))
+                .all(|i| i.1 < 512)
+        );
     }
     #[test]
     fn a_large_gpu_keeps_full_size_entity_textures() {
@@ -4399,19 +4421,23 @@ texture=wide",
         assert!(width <= 4096 && free + GLYPH_ROWS <= 4096);
         assert_eq!(placements.len(), images.len());
         // Empty run-time slots are not halved; their GUI size is untouched.
-        assert!(images
-            .iter()
-            .filter(|i| i.0.starts_with("slot/"))
-            .all(|i| (i.1, i.2) == (128, 128)));
+        assert!(
+            images
+                .iter()
+                .filter(|i| i.0.starts_with("slot/"))
+                .all(|i| (i.1, i.2) == (128, 128))
+        );
         assert!(!gui_sizes.contains_key("slot/0"));
         // Reduced pack textures draw at their original size.
         assert_eq!(gui_sizes.get("block/x0"), Some(&(512, 256)));
         assert_eq!(gui_sizes.get("environment/x1"), Some(&(512, 256)));
         // Fonts, animated strips and border-wrapped sprites keep their texels.
         for name in ["font/x", "block/animated", "block/blurred"] {
-            assert!(images
-                .iter()
-                .any(|i| i.0 == name && (i.1, i.2) == (512, 256)));
+            assert!(
+                images
+                    .iter()
+                    .any(|i| i.0 == name && (i.1, i.2) == (512, 256))
+            );
             assert!(!gui_sizes.contains_key(name));
         }
         // A GPU that fits them all never shrinks anything.
@@ -4425,9 +4451,11 @@ texture=wide",
             &HashSet::new(),
         )
         .unwrap();
-        assert!(large
-            .iter()
-            .all(|i| (i.1, i.2) == (512, 256) || (i.1, i.2) == (128, 128)));
+        assert!(
+            large
+                .iter()
+                .all(|i| (i.1, i.2) == (512, 256) || (i.1, i.2) == (128, 128))
+        );
         assert!(large_gui.is_empty());
     }
 

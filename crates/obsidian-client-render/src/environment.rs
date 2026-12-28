@@ -535,8 +535,10 @@ pub(crate) fn polytone_colormap_modifiers(
                         .unwrap_or(&path)
                         .to_string_lossy();
                     let implicit = obsidian_polytone::implicit_id(&relative, kind);
-                    match obsidian_polytone::Targets::parse(json.get("targets"), implicit.as_deref())
-                    {
+                    match obsidian_polytone::Targets::parse(
+                        json.get("targets"),
+                        implicit.as_deref(),
+                    ) {
                         Ok(targets) => out.push((fluid, targets, id)),
                         Err(e) => log::warn!("{relative}: {e}"),
                     }

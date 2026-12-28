@@ -10721,7 +10721,8 @@ impl Renderer {
         // Two solid passes only where a discard costs the GPU its hidden surface
         // removal: Apple's tiled GPUs, behind Metal. Elsewhere the second pass
         // would double the solid draw calls and vertex work for nothing.
-        let split_solid = (self.info.backend == wgpu::Backend::Metal || crate::phone::split_terrain())
+        let split_solid = (self.info.backend == wgpu::Backend::Metal
+            || crate::phone::split_terrain())
             && !warp_on;
         let translucent_pipeline = match warped {
             Some(w) => &w.translucent,
@@ -15971,7 +15972,10 @@ mod terrain_glsl_es_tests {
                     &module,
                     &info,
                     &naga::back::glsl::Options {
-                        version: naga::back::glsl::Version::Embedded { version, is_webgl: false },
+                        version: naga::back::glsl::Version::Embedded {
+                            version,
+                            is_webgl: false,
+                        },
                         ..Default::default()
                     },
                     &naga::back::glsl::PipelineOptions {
@@ -15987,7 +15991,9 @@ mod terrain_glsl_es_tests {
                 eprintln!(
                     "{entry} ES {version}: {} lines, {} samplers, {} storage blocks, {} uniform blocks, {} varyings in, {} out",
                     glsl.lines().count(),
-                    count("uniform highp sampler") + count("uniform mediump sampler") + count("uniform sampler"),
+                    count("uniform highp sampler")
+                        + count("uniform mediump sampler")
+                        + count("uniform sampler"),
                     count("buffer "),
                     count("uniform ") - count("sampler"),
                     count(") in "),

@@ -24,13 +24,15 @@ fn content_files(bundle: &Bundle) -> Result<Vec<(String, PathBuf)>, String> {
         return Err(tr("Native and content mod ids differ.").into());
     }
     let content = obsidian_mods::Content::read(root, &package.manifest)?;
-    Ok(std::iter::once(obsidian_mods::manifest::MANIFEST.to_owned())
-        .chain(content.files)
-        .map(|name| {
-            let path = root.join(&name);
-            (name, path)
-        })
-        .collect())
+    Ok(
+        std::iter::once(obsidian_mods::manifest::MANIFEST.to_owned())
+            .chain(content.files)
+            .map(|name| {
+                let path = root.join(&name);
+                (name, path)
+            })
+            .collect(),
+    )
 }
 
 pub(super) fn build_files(bundle: &Bundle) -> Result<Vec<(String, PathBuf)>, String> {

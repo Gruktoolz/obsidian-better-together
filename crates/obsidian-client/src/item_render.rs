@@ -1459,7 +1459,8 @@ mod tests {
     /// none of the client item definitions.
     #[test]
     fn a_server_keeps_prototypes_without_definitions() -> crate::Result<()> {
-        let root = std::env::temp_dir().join(format!("obsidian-item-server-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-item-server-{}", std::process::id()));
         let definitions = root.join("assets/obsidian/items");
         fs::create_dir_all(&definitions)?;
         fs::write(

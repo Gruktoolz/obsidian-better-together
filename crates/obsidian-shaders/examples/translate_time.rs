@@ -12,7 +12,13 @@ fn main() {
     let (properties, _) = obsidian_shaders::read_properties(&pack, &mut macros);
     println!("open + properties: {} ms", started.elapsed().as_millis());
     let started = Instant::now();
-    let post = obsidian_shaders::load_post(&pack, std::env::args().nth(2).as_deref().unwrap_or(""), &properties, &macros, &Default::default());
+    let post = obsidian_shaders::load_post(
+        &pack,
+        std::env::args().nth(2).as_deref().unwrap_or(""),
+        &properties,
+        &macros,
+        &Default::default(),
+    );
     for n in post.notes.iter().take(8) {
         println!("note: {}", n.chars().take(300).collect::<String>());
     }
@@ -21,12 +27,27 @@ fn main() {
         .iter()
         .filter_map(|p| {
             let m = &p.program.as_ref()?.fragment;
-            let exprs: usize = m.functions.iter().map(|(_, f)| f.expressions.len()).sum::<usize>()
-                + m.entry_points.iter().map(|e| e.function.expressions.len()).sum::<usize>();
-            Some((exprs, format!("{} ({} functions, {} types)", p.name, m.functions.len(), m.types.len())))
+            let exprs: usize = m
+                .functions
+                .iter()
+                .map(|(_, f)| f.expressions.len())
+                .sum::<usize>()
+                + m.entry_points
+                    .iter()
+                    .map(|e| e.function.expressions.len())
+                    .sum::<usize>();
+            Some((
+                exprs,
+                format!(
+                    "{} ({} functions, {} types)",
+                    p.name,
+                    m.functions.len(),
+                    m.types.len()
+                ),
+            ))
         })
         .collect();
-    sizes.sort_by(|a, b| b.0.cmp(&a.0));
+    sizes.sort_by_key(|a| std::cmp::Reverse(a.0));
     for (exprs, what) in sizes.iter().take(8) {
         println!("  {exprs:>7} expressions  {what}");
     }

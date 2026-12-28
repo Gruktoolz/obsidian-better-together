@@ -15,7 +15,16 @@ pub enum Evento {
 }
 
 /// The actions that sound when pressed: selections and switches. Hit, jump, sneak, sprint and place do not.
-const SONORAS: &[&str] = &["inventario", "chat", "comando", "perspectiva", "pausa", "ocultar_hud", "f3", "mano2"];
+const SONORAS: &[&str] = &[
+    "inventario",
+    "chat",
+    "comando",
+    "perspectiva",
+    "pausa",
+    "ocultar_hud",
+    "f3",
+    "mano2",
+];
 
 /// Whether an action is held while the finger is on its button (and pulsed otherwise). The button is smart about it: jump, sneak,
 /// sprint, hit, use and a plain key keep their key down while touched, so a tap is a short press and a hold carries on (jump
@@ -28,7 +37,19 @@ pub fn es_sostenida(accion: &str) -> bool {
     if accion.contains('+') || mensaje(accion).is_some() || accion.starts_with("hotbar_") {
         return false;
     }
-    !matches!(accion, "inventario" | "chat" | "comando" | "perspectiva" | "pausa" | "ocultar_hud" | "f3" | "mano2" | "soltar" | "clic_central")
+    !matches!(
+        accion,
+        "inventario"
+            | "chat"
+            | "comando"
+            | "perspectiva"
+            | "pausa"
+            | "ocultar_hud"
+            | "f3"
+            | "mano2"
+            | "soltar"
+            | "clic_central"
+    )
 }
 
 /// Modes of the inventory (the same for every profile).
@@ -116,7 +137,11 @@ impl Motor {
 
     fn controles(&self) -> impl Iterator<Item = (usize, &Control)> {
         let ctx = self.contexto;
-        self.perfil.controles.iter().enumerate().filter(move |(_, c)| c.contexto == ctx)
+        self.perfil
+            .controles
+            .iter()
+            .enumerate()
+            .filter(move |(_, c)| c.contexto == ctx)
     }
 
     fn enviar(out: &mut impl SalidaControles, id: &str, estado: Estado) {
@@ -140,7 +165,11 @@ impl Motor {
     fn slot_de(&self, c: &Control, p: [f32; 2]) -> Option<usize> {
         let lado = c.tam * self.alto;
         let largo = lado * 9.0;
-        let (an, al) = if c.vertical { (lado, largo) } else { (largo, lado) };
+        let (an, al) = if c.vertical {
+            (lado, largo)
+        } else {
+            (largo, lado)
+        };
         let (x0, y0) = (c.x * self.ancho - an / 2.0, c.y * self.alto - al / 2.0);
         if p[0] < x0 || p[0] > x0 + an || p[1] < y0 || p[1] > y0 + al {
             return None;
@@ -156,7 +185,10 @@ impl Motor {
         let der = MODOS_INV.len() - izq;
         let filas = izq.max(der) as f32;
         let (ancho, total) = (2.0 * l + gap, filas * l + (filas - 1.0) * gap);
-        let (x0, y0) = (c.x * self.ancho - ancho / 2.0, c.y * self.alto - total / 2.0);
+        let (x0, y0) = (
+            c.x * self.ancho - ancho / 2.0,
+            c.y * self.alto - total / 2.0,
+        );
         let (mut fi, mut fd) = (0.0, 0.0);
         MODOS_INV
             .iter()
@@ -179,7 +211,8 @@ impl Motor {
                 Tipo::Joystick => {
                     let r = c.radio(self.alto);
                     let f = if c.flotante { 1.2 } else { 1.0 };
-                    ((p[0] - c.x * self.ancho).powi(2) + (p[1] - c.y * self.alto).powi(2)).sqrt() <= r * f
+                    ((p[0] - c.x * self.ancho).powi(2) + (p[1] - c.y * self.alto).powi(2)).sqrt()
+                        <= r * f
                 }
                 _ => {
                     // Buttons are squares, touched over their whole square and a 5 % margin.
@@ -200,7 +233,15 @@ impl Motor {
             return;
         }
         let destino = self.hit(p);
-        let mut t = Toque { destino, inicio: p, centro: p, ultimo: p, teclas: Vec::new(), sector: -1, bloquea: false };
+        let mut t = Toque {
+            destino,
+            inicio: p,
+            centro: p,
+            ultimo: p,
+            teclas: Vec::new(),
+            sector: -1,
+            bloquea: false,
+        };
         match destino {
             Destino::Camara => {}
             Destino::Control(i) => {
@@ -213,7 +254,11 @@ impl Motor {
                             Self::enviar(out, "correr", Estado::Up);
                             Self::enviar(out, "adelante", Estado::Up);
                         }
-                        t.centro = if c.flotante { p } else { [c.x * self.ancho, c.y * self.alto] };
+                        t.centro = if c.flotante {
+                            p
+                        } else {
+                            [c.x * self.ancho, c.y * self.alto]
+                        };
                         self.toques.insert(id, t);
                         self.mover_joystick(id, &c, p, out);
                         return;
@@ -251,7 +296,9 @@ impl Motor {
     }
 
     fn boton_abajo(&mut self, c: &Control, ahora_ms: u64, out: &mut impl SalidaControles) {
-        let Some(accion) = Self::accion_de(c) else { return };
+        let Some(accion) = Self::accion_de(c) else {
+            return;
+        };
         let accion = accion.as_str();
         if let Some(texto) = mensaje(accion) {
             if c.modo == Modo::Tap && !texto.is_empty() {
@@ -260,7 +307,9 @@ impl Motor {
             return;
         }
         match c.modo {
-            Modo::Mantener | Modo::Tap if es_sostenida(accion) => Self::enviar(out, accion, Estado::Down),
+            Modo::Mantener | Modo::Tap if es_sostenida(accion) => {
+                Self::enviar(out, accion, Estado::Down)
+            }
             Modo::Mantener => Self::enviar(out, accion, Estado::Tap),
             Modo::Toggle => {
                 out.sonido(Sonido::Clic); // a switch sounds, on and off
@@ -285,7 +334,9 @@ impl Motor {
     }
 
     pub fn mueve(&mut self, id: u64, p: [f32; 2], out: &mut impl SalidaControles) {
-        let Some(t) = self.toques.get_mut(&id) else { return };
+        let Some(t) = self.toques.get_mut(&id) else {
+            return;
+        };
         let (destino, ultimo) = (t.destino, t.ultimo);
         t.ultimo = p;
         match destino {
@@ -299,7 +350,9 @@ impl Motor {
                     Tipo::Radial => {
                         let r = c.radio(self.alto);
                         let n = c.sectores.len();
-                        let Some(t) = self.toques.get_mut(&id) else { return };
+                        let Some(t) = self.toques.get_mut(&id) else {
+                            return;
+                        };
                         let d = [p[0] - t.centro[0], p[1] - t.centro[1]];
                         let nuevo = if n > 0 && d[0].hypot(d[1]) > r * 0.6 {
                             let ang = (d[1].atan2(d[0]).to_degrees() + 90.0).rem_euclid(360.0);
@@ -309,7 +362,13 @@ impl Motor {
                         };
                         // back to the centre after having been on an option = CANCEL: releasing does nothing
                         let antes = t.sector;
-                        t.sector = if nuevo >= 0 { nuevo } else if t.sector != -1 { -2 } else { -1 };
+                        t.sector = if nuevo >= 0 {
+                            nuevo
+                        } else if t.sector != -1 {
+                            -2
+                        } else {
+                            -1
+                        };
                         if t.sector != antes && t.sector >= 0 {
                             out.sonido(Sonido::RadialCambia);
                         }
@@ -320,9 +379,17 @@ impl Motor {
         }
     }
 
-    fn mover_joystick(&mut self, id: u64, c: &Control, p: [f32; 2], out: &mut impl SalidaControles) {
+    fn mover_joystick(
+        &mut self,
+        id: u64,
+        c: &Control,
+        p: [f32; 2],
+        out: &mut impl SalidaControles,
+    ) {
         let r = c.radio(self.alto);
-        let Some(t) = self.toques.get_mut(&id) else { return };
+        let Some(t) = self.toques.get_mut(&id) else {
+            return;
+        };
         let (dx, dy) = ((p[0] - t.centro[0]) / r, (p[1] - t.centro[1]) / r);
         let zm = c.zona_muerta;
         let analogico = out.analogico();
@@ -333,13 +400,15 @@ impl Motor {
             let m = ((d - zm) / (1.0 - zm).max(0.05)).clamp(0.0, 1.0);
             // The game's move vector is x LEFT-positive, y forward-positive (like `touch::movement_value`): a thumb to the
             // right gives a negative x.
-            let (sx, fy) = if d > 0.0 { (-dx / d * m, -dy / d * m) } else { (0.0, 0.0) };
+            let (sx, fy) = if d > 0.0 {
+                (-dx / d * m, -dy / d * m)
+            } else {
+                (0.0, 0.0)
+            };
             out.mover(sx, fy);
         }
-        if dy < -zm {
-            if !analogico {
-                nuevo.push("adelante");
-            }
+        if dy < -zm && !analogico {
+            nuevo.push("adelante");
         }
         if !analogico {
             if dy > zm {
@@ -356,7 +425,9 @@ impl Motor {
             nuevo.push("correr");
         }
         // Run without holding (always on): reach the mark, in a lane as wide as the joystick, and let go.
-        t.bloquea = c.correr && (t.centro[1] - p[1]) >= c.altura_auto * r * 0.92 && (p[0] - t.centro[0]).abs() <= r;
+        t.bloquea = c.correr
+            && (t.centro[1] - p[1]) >= c.altura_auto * r * 0.92
+            && (p[0] - t.centro[0]).abs() <= r;
         for k in t.teclas.iter().filter(|k| !nuevo.contains(k)) {
             Self::enviar(out, k, Estado::Up);
         }
@@ -367,7 +438,9 @@ impl Motor {
     }
 
     pub fn arriba(&mut self, id: u64, p: [f32; 2], out: &mut impl SalidaControles) {
-        let Some(t) = self.toques.remove(&id) else { return };
+        let Some(t) = self.toques.remove(&id) else {
+            return;
+        };
         let Destino::Control(i) = t.destino else {
             // a touch on a free area of the inventory is a click on a slot: it spends a "one time" mode
             if self.contexto == Contexto::Inventario {
@@ -391,7 +464,11 @@ impl Motor {
                 }
                 if t.bloquea {
                     // let go on the mark: keeps running forward until the next touch
-                    for k in t.teclas.iter().filter(|k| **k != "adelante" && **k != "correr") {
+                    for k in t
+                        .teclas
+                        .iter()
+                        .filter(|k| **k != "adelante" && **k != "correr")
+                    {
                         Self::enviar(out, k, Estado::Up);
                     }
                     for k in ["adelante", "correr"] {
@@ -410,7 +487,10 @@ impl Motor {
                 if t.sector >= 0 {
                     out.sonido(Sonido::RadialElige);
                 }
-                if let Some(s) = usize::try_from(t.sector).ok().and_then(|n| c.sectores.get(n)) {
+                if let Some(s) = usize::try_from(t.sector)
+                    .ok()
+                    .and_then(|n| c.sectores.get(n))
+                {
                     if let Some(perfil) = &s.perfil {
                         self.eventos.push(Evento::CambiarPerfil(perfil.clone()));
                     } else if let Some(a) = s.accion.as_deref() {
@@ -434,7 +514,13 @@ impl Motor {
                 let accion = if dx.hypot(dy) < r * 0.5 {
                     c.accion.clone()
                 } else {
-                    let dir = if dx.abs() > dy.abs() { if dx > 0.0 { "der" } else { "izq" } } else if dy > 0.0 { "abajo" } else { "arriba" };
+                    let dir = if dx.abs() > dy.abs() {
+                        if dx > 0.0 { "der" } else { "izq" }
+                    } else if dy > 0.0 {
+                        "abajo"
+                    } else {
+                        "arriba"
+                    };
                     c.dirs.get(dir).cloned()
                 };
                 if let Some(a) = accion {
@@ -447,7 +533,9 @@ impl Motor {
 
     /// A touch on the inventory's free area is a click on a slot: it spends a "one time" mode.
     pub fn casilla_tocada(&mut self, out: &mut impl SalidaControles) {
-        let Some(m) = MODOS_INV.iter().find(|m| m.0 == self.modo_inv && m.2) else { return };
+        let Some(m) = MODOS_INV.iter().find(|m| m.0 == self.modo_inv && m.2) else {
+            return;
+        };
         match m.0 {
             "tirar" => Self::enviar(out, "soltar", Estado::Tap),
             "tirarpila" => {
@@ -466,7 +554,11 @@ impl Motor {
     /// "Rápido" holds Shift (a touch = Shift + click); tapping the same "one time" mode again cancels it.
     pub fn elegir_modo(&mut self, id: &str, out: &mut impl SalidaControles) {
         let una_vez = MODOS_INV.iter().any(|m| m.0 == id && m.2);
-        let id = if self.modo_inv == id && una_vez { "tomar" } else { id };
+        let id = if self.modo_inv == id && una_vez {
+            "tomar"
+        } else {
+            id
+        };
         if self.modo_inv == id {
             return;
         }
@@ -546,7 +638,10 @@ impl Motor {
     }
     /// Whether any finger or key is held by the engine (the adapter skips `cancelar_todo` when nothing is).
     pub fn ocupado(&self) -> bool {
-        !self.toques.is_empty() || !self.toggles.is_empty() || !self.bloqueados.is_empty() || self.modo_inv == "rapido"
+        !self.toques.is_empty()
+            || !self.toggles.is_empty()
+            || !self.bloqueados.is_empty()
+            || self.modo_inv == "rapido"
     }
 
     /// For drawing: the wheel option chosen by a finger now (-1 centre, -2 cancel), if one is open.

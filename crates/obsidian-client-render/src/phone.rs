@@ -34,8 +34,15 @@ pub fn total_ram_gib() -> f64 {
 /// The memory `debug.obsidian.ram_gib` names, if it is set (Android's property store).
 #[cfg(target_os = "android")]
 fn simulated_ram_gib() -> Option<f64> {
-    let out = std::process::Command::new("getprop").arg("debug.obsidian.ram_gib").output().ok()?;
-    String::from_utf8_lossy(&out.stdout).trim().parse().ok().filter(|g: &f64| *g > 0.0)
+    let out = std::process::Command::new("getprop")
+        .arg("debug.obsidian.ram_gib")
+        .output()
+        .ok()?;
+    String::from_utf8_lossy(&out.stdout)
+        .trim()
+        .parse()
+        .ok()
+        .filter(|g: &f64| *g > 0.0)
 }
 #[cfg(not(target_os = "android"))]
 fn simulated_ram_gib() -> Option<f64> {
@@ -62,7 +69,11 @@ pub fn set_ram_limit(mib: u32) {
 pub fn effective_ram_gib() -> f64 {
     let limit = RAM_LIMIT_MIB.load(std::sync::atomic::Ordering::Relaxed);
     let real = total_ram_gib();
-    if limit > 0 { real.min(f64::from(limit) / 1024.0) } else { real }
+    if limit > 0 {
+        real.min(f64::from(limit) / 1024.0)
+    } else {
+        real
+    }
 }
 
 /// The block-texture budget (MiB, 0 = the default) under the RAM limit: smaller as the limit is.
@@ -315,7 +326,11 @@ pub fn migrate_profile(s: &mut Settings) {
 /// meshes in one frame is a visible hitch (the 1% low); unbounded elsewhere (0). What Obsidian
 /// Android's first version always defaulted to; `Chunk Updates` and `Upload Budget` change them.
 pub fn mobile_upload_budget() -> (u32, u32) {
-    if cfg!(target_os = "android") { (24, 4096) } else { (0, 0) }
+    if cfg!(target_os = "android") {
+        (24, 4096)
+    } else {
+        (0, 0)
+    }
 }
 
 /// Frames the swapchain may hold ahead of the display (module `entrada-fluida`): one on Android,
@@ -379,15 +394,24 @@ pub fn auto_shadow_rate(chosen: u32, auto_quality: bool, level: u32) -> u32 {
 // obsidian:hook shaders-moviles
 pub fn shadow_begin(camera: glam::DVec3, sun: f32, moon: f32) -> bool {
     let hz = SHADOW_RATE.load(std::sync::atomic::Ordering::Relaxed);
-    let mut c = SHADOW_CLOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut c = SHADOW_CLOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     if hz == 0 {
         c.at = None;
         c.reuse = false;
         return false;
     }
-    let due = c.at.is_none_or(|t| t.elapsed().as_secs_f32() >= 1.0 / hz as f32);
+    let due =
+        c.at.is_none_or(|t| t.elapsed().as_secs_f32() >= 1.0 / hz as f32);
     if due {
-        *c = ShadowClock { at: Some(std::time::Instant::now()), camera, sun, moon, reuse: false };
+        *c = ShadowClock {
+            at: Some(std::time::Instant::now()),
+            camera,
+            sun,
+            moon,
+            reuse: false,
+        };
     } else {
         c.reuse = true;
     }
@@ -397,7 +421,9 @@ pub fn shadow_begin(camera: glam::DVec3, sun: f32, moon: f32) -> bool {
 /// The camera and sky angles the shadow was drawn with, while frames reuse it.
 // obsidian:hook shaders-moviles
 pub fn shadow_frozen() -> Option<(glam::DVec3, f32, f32)> {
-    let c = SHADOW_CLOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let c = SHADOW_CLOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     c.reuse.then_some((c.camera, c.sun, c.moon))
 }
 
@@ -407,7 +433,11 @@ static SHADOW_REUSED: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU3
 /// A pack's shadow stage ran this frame: it drew the map (`reused` false) or kept the last one.
 // obsidian:hook shaders-moviles
 pub fn note_shadow_pass(reused: bool) {
-    let counter = if reused { &SHADOW_REUSED } else { &SHADOW_DRAWN };
+    let counter = if reused {
+        &SHADOW_REUSED
+    } else {
+        &SHADOW_DRAWN
+    };
     counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 }
 
@@ -419,7 +449,10 @@ pub fn take_shadow_counts() -> (u32, u32) {
 
 /// Whether this frame reuses the last shadow map.
 pub fn shadow_reusing() -> bool {
-    SHADOW_CLOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner).reuse
+    SHADOW_CLOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .reuse
 }
 
 // ------------------------------------------------------------------ self-repair
@@ -444,7 +477,11 @@ fn marker(name: &str) -> std::path::PathBuf {
 /// The 2D texture limit the last graphics device reported (`gpu-texture-limit` in the game's
 /// folder), for an atlas laid out before this run's device opens.
 pub fn remembered_texture_limit() -> Option<u32> {
-    std::fs::read_to_string(marker("gpu-texture-limit")).ok()?.trim().parse().ok()
+    std::fs::read_to_string(marker("gpu-texture-limit"))
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
 }
 /// Kept for the next start (`remembered_texture_limit`); written only when it changes. The smallest
 /// side seen stays: a PowerVR GE8320 reports 8192 on OpenGL ES and 4096 on Vulkan, and an atlas laid out
@@ -479,7 +516,9 @@ impl Drop for Compiling {
 }
 
 fn note_compiling(change: impl FnOnce(&mut Vec<String>)) {
-    let mut names = COMPILING.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut names = COMPILING
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     change(&mut names);
     if cfg!(target_os = "android") {
         let file = marker("shader-compiling");
@@ -507,7 +546,11 @@ fn driver_key() -> String {
 fn record_compiler_crash(pack: &str, labels: &[&str]) {
     use std::io::Write;
     let line = format!("{}\t{pack}\t{}\n", driver_key(), labels.join(","));
-    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(marker("shader-crashes.txt")) {
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(marker("shader-crashes.txt"))
+    {
         let _ = file.write_all(line.as_bytes());
     }
 }
@@ -520,8 +563,13 @@ pub fn programs_to_skip(pack: &str) -> Vec<String> {
     let text = std::fs::read_to_string(marker("shader-crashes.txt")).unwrap_or_default();
     let (careful, skipped) = crash_plan(&text, pack, &driver_key());
     // From the first crash of a pack the programs build one at a time, so the next crash names exactly one.
-    SERIAL_BUILD.store(!careful.is_empty() || !skipped.is_empty(), std::sync::atomic::Ordering::Relaxed);
-    *CAREFUL.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = careful;
+    SERIAL_BUILD.store(
+        !careful.is_empty() || !skipped.is_empty(),
+        std::sync::atomic::Ordering::Relaxed,
+    );
+    *CAREFUL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = careful;
     skipped
 }
 
@@ -529,7 +577,11 @@ static CAREFUL: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new()
 
 /// Whether the program `label` crashed this phone's compiler before and is now built without its optimizations.
 pub fn careful_program(label: &str) -> bool {
-    CAREFUL.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().any(|c| c == label)
+    CAREFUL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .iter()
+        .any(|c| c == label)
 }
 
 /// Asks the driver, for the pipelines made from now on, not to optimize them (Vulkan only).
@@ -548,17 +600,42 @@ fn crash_plan(records: &str, pack: &str, key: &str) -> (Vec<String>, Vec<String>
         .lines()
         .filter_map(|l| {
             let mut parts = l.splitn(3, '\t');
-            (parts.next()? == key && parts.next()? == pack)
-                .then(|| parts.next().unwrap_or("").split(',').filter(|p| !p.is_empty()).collect())
+            (parts.next()? == key && parts.next()? == pack).then(|| {
+                parts
+                    .next()
+                    .unwrap_or("")
+                    .split(',')
+                    .filter(|p| !p.is_empty())
+                    .collect()
+            })
         })
         .collect();
-    let single: Vec<&str> = crashes.iter().filter(|c| c.len() == 1).map(|c| c[0]).collect();
-    let mut skipped: Vec<&str> = single.iter().copied().filter(|p| single.iter().filter(|q| *q == p).count() >= 2).collect();
+    let single: Vec<&str> = crashes
+        .iter()
+        .filter(|c| c.len() == 1)
+        .map(|c| c[0])
+        .collect();
+    let mut skipped: Vec<&str> = single
+        .iter()
+        .copied()
+        .filter(|p| single.iter().filter(|q| *q == p).count() >= 2)
+        .collect();
     let mut careful: Vec<&str> = single.clone();
-    let open: Vec<&Vec<&str>> = crashes.iter().filter(|c| c.len() > 1 && !c.iter().any(|p| single.contains(p))).collect();
+    let open: Vec<&Vec<&str>> = crashes
+        .iter()
+        .filter(|c| c.len() > 1 && !c.iter().any(|p| single.contains(p)))
+        .collect();
     if let Some(last) = open.last() {
-        let common: Vec<&str> = last.iter().copied().filter(|p| open.iter().all(|c| c.contains(p))).collect();
-        careful.extend(if common.is_empty() { last.as_slice() } else { common.as_slice() });
+        let common: Vec<&str> = last
+            .iter()
+            .copied()
+            .filter(|p| open.iter().all(|c| c.contains(p)))
+            .collect();
+        careful.extend(if common.is_empty() {
+            last.as_slice()
+        } else {
+            common.as_slice()
+        });
     }
     skipped.sort_unstable();
     skipped.dedup();
@@ -572,22 +649,44 @@ fn crash_plan(records: &str, pack: &str, key: &str) -> (Vec<String>, Vec<String>
 /// The pack being loaded has crashed the compiler before: build its programs one at a time.
 static SERIAL_BUILD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+#[cfg(target_os = "android")]
 fn skipped_programs(records: &str, pack: &str, key: &str) -> Vec<String> {
     let crashes: Vec<Vec<&str>> = records
         .lines()
         .filter_map(|l| {
             let mut parts = l.splitn(3, '\t');
-            (parts.next()? == key && parts.next()? == pack)
-                .then(|| parts.next().unwrap_or("").split(',').filter(|p| !p.is_empty()).collect())
+            (parts.next()? == key && parts.next()? == pack).then(|| {
+                parts
+                    .next()
+                    .unwrap_or("")
+                    .split(',')
+                    .filter(|p| !p.is_empty())
+                    .collect()
+            })
         })
         .collect();
     // A crash with one program compiling names it. A crash with several names them all, until another crash
     // narrows it down: the ones in every such crash that no single-program crash already explains.
-    let mut out: Vec<&str> = crashes.iter().filter(|c| c.len() == 1).map(|c| c[0]).collect();
-    let open: Vec<&Vec<&str>> = crashes.iter().filter(|c| c.len() > 1 && !c.iter().any(|p| out.contains(p))).collect();
+    let mut out: Vec<&str> = crashes
+        .iter()
+        .filter(|c| c.len() == 1)
+        .map(|c| c[0])
+        .collect();
+    let open: Vec<&Vec<&str>> = crashes
+        .iter()
+        .filter(|c| c.len() > 1 && !c.iter().any(|p| out.contains(p)))
+        .collect();
     if let Some(last) = open.last() {
-        let common: Vec<&str> = last.iter().copied().filter(|p| open.iter().all(|c| c.contains(p))).collect();
-        out.extend(if common.is_empty() { last.as_slice() } else { common.as_slice() });
+        let common: Vec<&str> = last
+            .iter()
+            .copied()
+            .filter(|p| open.iter().all(|c| c.contains(p)))
+            .collect();
+        out.extend(if common.is_empty() {
+            last.as_slice()
+        } else {
+            common.as_slice()
+        });
     }
     out.sort_unstable();
     out.dedup();
@@ -637,7 +736,10 @@ pub fn repair(s: &mut Settings, step: u32) {
         g.lod_distance = 0;
         g.translucent_batching = false;
         if let Ok(files) = std::fs::read_dir(marker("cache")) {
-            for f in files.flatten().filter(|f| f.path().extension().is_some_and(|e| e == "bin")) {
+            for f in files
+                .flatten()
+                .filter(|f| f.path().extension().is_some_and(|e| e == "bin"))
+            {
                 let _ = std::fs::remove_file(f.path());
             }
         }
@@ -665,7 +767,9 @@ pub fn repair_after_failed_opening(s: &mut Settings) {
         let programs = compiling.trim().replace('\n', ", ");
         log::warn!("Obsidian: the game died while the driver compiled: {programs}");
         record_compiler_crash(&pack, &compiling.trim().lines().collect::<Vec<_>>());
-        note_fallback(&format!("the game died while the GPU compiler worked on {programs} (pack {pack})"));
+        note_fallback(&format!(
+            "the game died while the GPU compiler worked on {programs} (pack {pack})"
+        ));
     }
     repair(s, step);
     let _ = std::fs::remove_file(marker("world-opening"));
@@ -673,7 +777,9 @@ pub fn repair_after_failed_opening(s: &mut Settings) {
     // The notice names the shader pack that was on, so the player knows which one to leave alone (and the report does).
     let _ = std::fs::write(marker("repair-notice"), format!("{step}\n{pack}"));
     if !pack.is_empty() {
-        note_fallback(&format!("the last world did not open with the shader pack {pack}: it was turned off (step {step})"));
+        note_fallback(&format!(
+            "the last world did not open with the shader pack {pack}: it was turned off (step {step})"
+        ));
     }
     REPAIRED.store(true, std::sync::atomic::Ordering::Relaxed);
     log::warn!("Obsidian: the last world did not open; settings repaired (step {step})");
@@ -772,7 +878,11 @@ pub mod inputs {
     const ACTIVE_TOUCH: u8 = 0;
     const ACTIVE_KEYS: u8 = 1;
     const ACTIVE_GAMEPAD: u8 = 2;
-    static ACTIVE: AtomicU8 = AtomicU8::new(if cfg!(target_os = "android") { ACTIVE_TOUCH } else { ACTIVE_KEYS });
+    static ACTIVE: AtomicU8 = AtomicU8::new(if cfg!(target_os = "android") {
+        ACTIVE_TOUCH
+    } else {
+        ACTIVE_KEYS
+    });
 
     pub fn active() -> Active {
         match ACTIVE.load(Relaxed) {
@@ -782,18 +892,33 @@ pub mod inputs {
         }
     }
     pub fn set_active(active: Active) {
-        ACTIVE.store(match active { Active::Touch => ACTIVE_TOUCH, Active::Keys => ACTIVE_KEYS, Active::Gamepad => ACTIVE_GAMEPAD }, Relaxed);
+        ACTIVE.store(
+            match active {
+                Active::Touch => ACTIVE_TOUCH,
+                Active::Keys => ACTIVE_KEYS,
+                Active::Gamepad => ACTIVE_GAMEPAD,
+            },
+            Relaxed,
+        );
     }
 
     pub fn set(keyboard: bool, mouse: bool, gamepad: bool) {
         // obsidian:hook entrada-fisica
-        log::info!("Obsidian: physical devices reported: keyboard={keyboard} mouse={mouse} gamepad={gamepad}");
+        log::info!(
+            "Obsidian: physical devices reported: keyboard={keyboard} mouse={mouse} gamepad={gamepad}"
+        );
         KEYBOARD.store(keyboard, Relaxed);
         MOUSE.store(mouse, Relaxed);
         GAMEPAD.store(gamepad, Relaxed);
         // On a phone, connecting a device changes the context; on a desktop the keys are always there.
         if cfg!(target_os = "android") {
-            set_active(if gamepad { Active::Gamepad } else if keyboard || mouse { Active::Keys } else { Active::Touch });
+            set_active(if gamepad {
+                Active::Gamepad
+            } else if keyboard || mouse {
+                Active::Keys
+            } else {
+                Active::Touch
+            });
         }
     }
     pub fn keyboard() -> bool {
@@ -830,7 +955,11 @@ pub fn memory_kib() -> Option<(u64, u64)> {
 pub fn memory_pressure() -> bool {
     // obsidian:hook phone-graphics
     // A system warning (`report_trim`) counts for 30 s.
-    if TRIM_UNTIL.lock().unwrap_or_else(std::sync::PoisonError::into_inner).is_some_and(|t| t > std::time::Instant::now()) {
+    if TRIM_UNTIL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .is_some_and(|t| t > std::time::Instant::now())
+    {
         return true;
     }
     // obsidian:hook phone-graphics
@@ -849,9 +978,13 @@ pub fn memory_pressure() -> bool {
 // obsidian:hook estabilidad
 pub fn report_trim(level: i32) {
     if level >= 10 {
-        log::info!("Obsidian: system memory warning (level {level}): the allocator gives its free pages back");
+        log::info!(
+            "Obsidian: system memory warning (level {level}): the allocator gives its free pages back"
+        );
         obsidian_threads::trim_heap();
-        *TRIM_UNTIL.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
+        *TRIM_UNTIL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) =
             Some(std::time::Instant::now() + std::time::Duration::from_secs(30));
     }
 }
@@ -869,11 +1002,7 @@ pub fn shared_map_cap() -> u64 {
 /// the old and the new page together while it copies, a spike a 2 GB phone cannot afford. No cap
 /// elsewhere (same approach on 32-bit phones, in steps of 8 MiB).
 pub fn grow_step_cap() -> u64 {
-    if low_ram() {
-        32 << 20
-    } else {
-        u64::MAX
-    }
+    if low_ram() { 32 << 20 } else { u64::MAX }
 }
 
 /// Screen sizes the player can pick, by aspect ratio: the window's buffer is made this size and
@@ -882,13 +1011,37 @@ pub fn grow_step_cap() -> u64 {
 pub const ASPECTS: [(&str, &[(u32, u32)]); 11] = [
     ("1:1", &[(800, 800), (1000, 1000), (1200, 1200)]),
     ("5:4", &[(1000, 800), (1280, 1024), (1500, 1200)]),
-    ("4:3", &[(800, 600), (1024, 768), (1280, 960), (1440, 1080), (1600, 1200)]),
-    ("3:2", &[(1200, 800), (1440, 960), (1620, 1080), (1800, 1200)]),
-    ("16:10", &[(960, 600), (1280, 800), (1600, 1000), (1920, 1200)]),
-    ("16:9", &[(960, 540), (1280, 720), (1600, 900), (1920, 1080)]),
-    ("18:9", &[(1280, 640), (1600, 800), (1920, 960), (2160, 1080)]),
+    (
+        "4:3",
+        &[
+            (800, 600),
+            (1024, 768),
+            (1280, 960),
+            (1440, 1080),
+            (1600, 1200),
+        ],
+    ),
+    (
+        "3:2",
+        &[(1200, 800), (1440, 960), (1620, 1080), (1800, 1200)],
+    ),
+    (
+        "16:10",
+        &[(960, 600), (1280, 800), (1600, 1000), (1920, 1200)],
+    ),
+    (
+        "16:9",
+        &[(960, 540), (1280, 720), (1600, 900), (1920, 1080)],
+    ),
+    (
+        "18:9",
+        &[(1280, 640), (1600, 800), (1920, 960), (2160, 1080)],
+    ),
     ("19.5:9", &[(1560, 720), (1950, 900), (2340, 1080)]),
-    ("20:9", &[(1280, 576), (1600, 720), (1920, 864), (2400, 1080)]),
+    (
+        "20:9",
+        &[(1280, 576), (1600, 720), (1920, 864), (2400, 1080)],
+    ),
     ("21:9", &[(1680, 720), (2100, 900), (2520, 1080)]),
     ("32:9", &[(1920, 540), (2560, 720)]),
 ];
@@ -897,9 +1050,10 @@ pub const ASPECTS: [(&str, &[(u32, u32)]); 11] = [
 /// `resolution` indexes that ratio's sizes (clamped).
 pub fn buffer_size(aspect: u8, resolution: u8) -> Option<(u32, u32)> {
     let (_, sizes) = ASPECTS.get(usize::from(aspect).checked_sub(1)?)?;
-    sizes.get(usize::from(resolution).min(sizes.len() - 1)).copied()
+    sizes
+        .get(usize::from(resolution).min(sizes.len() - 1))
+        .copied()
 }
-
 
 /// Graphics device losses in a row (each within a minute of the one before): 1 for the first.
 /// The game rebuilds its renderer after each, lighter every time, and gives up at the third.
@@ -952,10 +1106,23 @@ pub struct Compat {
 
 /// `compat-active.json` as text. Anything it does not understand is left out, not an error.
 pub fn parse_compat(text: &str) -> Compat {
-    let Ok(v) = serde_json::from_str::<serde_json::Value>(text) else { return Compat::default() };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(text) else {
+        return Compat::default();
+    };
     Compat {
-        rules: v["rules"].as_array().map(|a| a.iter().filter_map(|r| r.as_str().map(str::to_owned)).collect()).unwrap_or_default(),
-        api_first: v["api_first"].as_str().filter(|a| matches!(*a, "gl" | "vulkan")).unwrap_or("").to_owned(),
+        rules: v["rules"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|r| r.as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default(),
+        api_first: v["api_first"]
+            .as_str()
+            .filter(|a| matches!(*a, "gl" | "vulkan"))
+            .unwrap_or("")
+            .to_owned(),
         no_flat: v["no_flat"].as_bool().unwrap_or(false),
         pack_threads: v["pack_threads"].as_u64().unwrap_or(0).min(8) as usize,
     }
@@ -969,15 +1136,23 @@ pub fn compat() -> &'static Compat {
         if !cfg!(target_os = "android") {
             return Compat::default();
         }
-        let compat = std::fs::read_to_string(crate::logging::game_home().join("compat-active.json"))
-            .map(|t| parse_compat(&t))
-            .unwrap_or_default();
+        let compat =
+            std::fs::read_to_string(crate::logging::game_home().join("compat-active.json"))
+                .map(|t| parse_compat(&t))
+                .unwrap_or_default();
         if !compat.rules.is_empty() {
-            log::info!("Obsidian: compatibility rules for this phone: {}", compat.rules.join(" | "));
+            log::info!(
+                "Obsidian: compatibility rules for this phone: {}",
+                compat.rules.join(" | ")
+            );
             note_fallback(&format!(
                 "compatibility rules: {} (api first: {}, no flat: {}, pack threads: {})",
                 compat.rules.join(" | "),
-                if compat.api_first.is_empty() { "-" } else { &compat.api_first },
+                if compat.api_first.is_empty() {
+                    "-"
+                } else {
+                    &compat.api_first
+                },
                 compat.no_flat,
                 compat.pack_threads
             ));
@@ -1004,7 +1179,11 @@ pub fn pack_compile_threads(cores: usize) -> usize {
     if backend == "Gl" {
         return 1;
     }
-    let cap = cores.min(if gpu.to_ascii_lowercase().contains("mali") || low_ram() { 2 } else { 4 });
+    let cap = cores.min(if gpu.to_ascii_lowercase().contains("mali") || low_ram() {
+        2
+    } else {
+        4
+    });
     // A rule of the compatibility list may ask for fewer.
     match compat().pack_threads {
         0 => cap,
@@ -1092,7 +1271,11 @@ pub fn note_shader_build(build: serde_json::Value) {
 
 /// A shader pack that did not load; at most 50 are kept, the error cut to 2000 characters.
 pub fn note_shader_failure(pack: &str, error: &str) {
-    keep(&SHADER_FAILS, (pack.to_owned(), error.chars().take(2000).collect()), 50);
+    keep(
+        &SHADER_FAILS,
+        (pack.to_owned(), error.chars().take(2000).collect()),
+        50,
+    );
 }
 
 /// The engine fell back to a lesser mode (no Vulkan, a driver unsupported...), with why.
@@ -1103,7 +1286,10 @@ pub fn note_fallback(reason: &str) {
 /// The GPU profile as one JSON object (what `diagnostics/gpu-profile.json` holds).
 pub fn gpu_profile() -> serde_json::Value {
     fn slot(s: &std::sync::Mutex<Option<serde_json::Value>>) -> serde_json::Value {
-        s.lock().ok().and_then(|v| v.clone()).unwrap_or(serde_json::Value::Null)
+        s.lock()
+            .ok()
+            .and_then(|v| v.clone())
+            .unwrap_or(serde_json::Value::Null)
     }
     fn list<T: Clone>(l: &std::sync::Mutex<Vec<T>>) -> Vec<T> {
         l.lock().map(|v| v.clone()).unwrap_or_default()
@@ -1134,7 +1320,10 @@ mod compiler_crash_tests {
     fn a_crashed_program_is_built_without_optimizations_and_skipped_if_it_crashes_again() {
         // One crash with several programs compiling: all of them, built carefully.
         let one = "b1\tphoton.zip\tgbuffers_water,deferred1\n";
-        assert_eq!(plan(one), (vec!["deferred1".into(), "gbuffers_water".into()], vec![]));
+        assert_eq!(
+            plan(one),
+            (vec!["deferred1".into(), "gbuffers_water".into()], vec![])
+        );
         // Another pack or another system build: nothing.
         assert_eq!(crash_plan(one, "bsl.zip", "b1"), (vec![], vec![]));
         assert_eq!(crash_plan(one, "photon.zip", "b2"), (vec![], vec![]));
@@ -1143,10 +1332,16 @@ mod compiler_crash_tests {
         assert_eq!(plan(&two), (vec!["gbuffers_water".into()], vec![]));
         // A crash with one program names it for good; the first time it is built carefully.
         let solo = format!("{two}b1\tphoton.zip\tdeferred4\n");
-        assert_eq!(plan(&solo), (vec!["deferred4".into(), "gbuffers_water".into()], vec![]));
+        assert_eq!(
+            plan(&solo),
+            (vec!["deferred4".into(), "gbuffers_water".into()], vec![])
+        );
         // The same program alone twice: it is left out.
         let again = format!("{solo}b1\tphoton.zip\tdeferred4\n");
-        assert_eq!(plan(&again), (vec!["gbuffers_water".into()], vec!["deferred4".into()]));
+        assert_eq!(
+            plan(&again),
+            (vec!["gbuffers_water".into()], vec!["deferred4".into()])
+        );
     }
 }
 
@@ -1175,8 +1370,18 @@ mod compat_tests {
 
     #[test]
     fn a_rule_file_is_read_and_what_is_off_the_scale_is_left_out() {
-        let c = parse_compat(r#"{"rules":["a","b"],"api_first":"vulkan","no_flat":true,"pack_threads":99}"#);
-        assert_eq!(c, Compat { rules: vec!["a".into(), "b".into()], api_first: "vulkan".into(), no_flat: true, pack_threads: 8 });
+        let c = parse_compat(
+            r#"{"rules":["a","b"],"api_first":"vulkan","no_flat":true,"pack_threads":99}"#,
+        );
+        assert_eq!(
+            c,
+            Compat {
+                rules: vec!["a".into(), "b".into()],
+                api_first: "vulkan".into(),
+                no_flat: true,
+                pack_threads: 8
+            }
+        );
         let odd = parse_compat(r#"{"api_first":"directx","pack_threads":-3,"no_flat":"yes"}"#);
         assert_eq!(odd, Compat::default());
         assert_eq!(parse_compat("not json"), Compat::default());

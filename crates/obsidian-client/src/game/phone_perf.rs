@@ -21,6 +21,7 @@ pub(super) struct PhonePerf {
     hold_goal_until: Option<Instant>,
     goal_failures: u32,
     /// The screen size last asked of the launcher (`None`: not yet): re-asked when the settings change.
+    #[cfg(target_os = "android")]
     buffer_asked: Option<Option<(u32, u32)>>,
 }
 
@@ -36,6 +37,7 @@ impl Default for PhonePerf {
             easy_seconds: 0,
             hold_goal_until: None,
             goal_failures: 0,
+            #[cfg(target_os = "android")]
             buffer_asked: None,
         }
     }

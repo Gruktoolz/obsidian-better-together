@@ -1893,7 +1893,9 @@ mod tests {
             let mut w = Writer::new();
             obsidian_protocol::item::Slot::write(&Some(stack), &mut w);
             let mut r = Reader::new(&w.data);
-            let decoded = obsidian_protocol::item::Slot::read(&mut r).unwrap().unwrap();
+            let decoded = obsidian_protocol::item::Slot::read(&mut r)
+                .unwrap()
+                .unwrap();
             assert!(decoded.component(component::CAN_BREAK).is_some());
             assert_eq!(r.remaining(), 0);
         }

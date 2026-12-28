@@ -14,9 +14,9 @@
 use super::*;
 use gpui::Hsla;
 use obsidian_cosmetics::viewer::BodyMotion;
-use obsidian_cosmetics::{BODY, Part, Pose};
+use obsidian_cosmetics::{Part, Pose, BODY};
 use obsidian_launcher::shop::{self as rules, FOUNDER_SET};
-use obsidian_launcher::wardrobe::{Me, Order, Player, Set, words};
+use obsidian_launcher::wardrobe::{words, Me, Order, Player, Set};
 use std::collections::{BTreeMap, HashSet};
 
 mod buy;

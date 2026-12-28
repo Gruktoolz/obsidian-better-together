@@ -632,7 +632,8 @@ impl Game<'_> {
                 if let Some(at) = entity_nbt::position(&tag) {
                     self.next_entity += 1;
                     let id = self.next_entity;
-                    let delay = obsidian_client::save::number(tag.get("Warmup")).unwrap_or(0) as i32;
+                    let delay =
+                        obsidian_client::save::number(tag.get("Warmup")).unwrap_or(0) as i32;
                     let owner = self.loaded_fangs_owner(&tag);
                     self.insert_fangs(
                         id,
@@ -876,7 +877,8 @@ impl Game<'_> {
                 velocity: entity_nbt::motion(&tag),
                 fuse,
                 on_ground: entity_nbt::flag(&tag, "OnGround"),
-                fall_distance: obsidian_client::save::float(tag.get("fall_distance")).unwrap_or(0.0),
+                fall_distance: obsidian_client::save::float(tag.get("fall_distance"))
+                    .unwrap_or(0.0),
                 stuck: Vec3::ZERO,
                 in_water: false,
                 owner: None,
@@ -920,8 +922,10 @@ impl Game<'_> {
             (b.on_ground, b.fall_distance) = entity_nbt::ground_from_nbt(&tag);
             if chest {
                 b = b.with_chest();
-                b.items =
-                    obsidian_client::save::decode_items(tag.get("Items"), super::boats::CHEST_SLOTS);
+                b.items = obsidian_client::save::decode_items(
+                    tag.get("Items"),
+                    super::boats::CHEST_SLOTS,
+                );
             }
             b.velocity = velocity;
             // AbstractBoat.readAdditionalSaveData: the lead's holder.

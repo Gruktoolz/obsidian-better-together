@@ -419,7 +419,9 @@ impl Game<'_> {
         };
         self.adv.pending_tree = std::thread::Builder::new()
             .name("obsidian-advancements".into())
-            .spawn(move || Tree::shared(&data, &obsidian_world::loot::PackOverlay { files: &files }))
+            .spawn(move || {
+                Tree::shared(&data, &obsidian_world::loot::PackOverlay { files: &files })
+            })
             .ok();
     }
     pub(super) fn load_advancements(&mut self) {
@@ -797,9 +799,10 @@ impl Game<'_> {
             let uuid = self.persist.uuids.get(&m.id).copied().unwrap_or_default();
             let raw = self.persist.raw.get(&m.id);
             let registry = Some(self.pack.assets.registry);
-            let mut tag = obsidian_client::entity_nbt::mob_to_nbt(m, uuid, raw, registry, |other| {
-                self.persist.uuid_of(other)
-            });
+            let mut tag =
+                obsidian_client::entity_nbt::mob_to_nbt(m, uuid, raw, registry, |other| {
+                    self.persist.uuid_of(other)
+                });
             self.put_last_hurt_by_mob(m, &mut tag);
             let riders = passengers.iter().filter_map(|r| r.nbt.clone()).collect();
             super::persist::add_passengers(&mut tag, riders);

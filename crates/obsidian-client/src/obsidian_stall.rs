@@ -56,7 +56,8 @@ pub fn watch() {
                 // The activity answers "done" even when it could not add the panel (a window without its
                 // token, a refused `addView`): while the loop stays blocked the shield is asked for again,
                 // or the touches of a 15-20 s stall (3.6 GB phones) wait in the queue until Android says "not responding".
-                let again = want_shield && shielded && now_ms().saturating_sub(asked_at) >= REASK_MS;
+                let again =
+                    want_shield && shielded && now_ms().saturating_sub(asked_at) >= REASK_MS;
                 if (want_shield != shielded || again) && shield_busy(want_shield) {
                     shielded = want_shield;
                     asked_at = now_ms();

@@ -279,8 +279,10 @@ impl Game<'_> {
                 if own {
                     hook_calls.push((id.to_string(), kind_of, e.clone(), *level));
                 } else if kind_of == "minecraft:ignite" {
-                    ignite =
-                        ignite.max(obsidian_client::enchant::level_value(&e["duration"], *level));
+                    ignite = ignite.max(obsidian_client::enchant::level_value(
+                        &e["duration"],
+                        *level,
+                    ));
                 } else {
                     mob_effects.push((e.clone(), *level));
                 }
@@ -1003,8 +1005,10 @@ impl Game<'_> {
                     )
                 });
                 if ok {
-                    let seconds =
-                        obsidian_client::enchant::level_value(&effect["effect"]["duration"], *level);
+                    let seconds = obsidian_client::enchant::level_value(
+                        &effect["effect"]["duration"],
+                        *level,
+                    );
                     ignite = Some(ignite.map_or(seconds, |s: f32| s.max(seconds)));
                 }
             }

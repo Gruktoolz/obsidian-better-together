@@ -125,7 +125,10 @@ fn game() -> Game<'static> {
         game.chat_capture = Some(Vec::new());
         let ok = game.run_command(&command);
         let said = game.chat_capture.take().unwrap_or_default();
-        let said: Vec<_> = said.iter().map(obsidian_client::text::Text::plain).collect();
+        let said: Vec<_> = said
+            .iter()
+            .map(obsidian_client::text::Text::plain)
+            .collect();
         assert!(ok, "{command}: {said:?}");
     };
     setup(format!(
@@ -144,7 +147,9 @@ fn run(game: &mut Game<'_>, command: &str) -> (bool, Vec<String>) {
     let said = game.chat_capture.take().unwrap_or_default();
     (
         ok,
-        said.iter().map(obsidian_client::text::Text::plain).collect(),
+        said.iter()
+            .map(obsidian_client::text::Text::plain)
+            .collect(),
     )
 }
 

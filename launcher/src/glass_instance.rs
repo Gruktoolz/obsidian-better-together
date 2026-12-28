@@ -5,10 +5,10 @@
 //! appearance only: the light look keeps `instance_dialog`.
 use super::*;
 use crate::glass_ui::{self as ui, white};
+use new_instance::{NewKind, VersionList};
 use obsidian_launcher::instances::{self, Icon, Instance};
 use obsidian_launcher::loaders::Kind as Loader;
 use obsidian_theme::glass::{fill, ink, radius};
-use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 use std::sync::Arc;
 

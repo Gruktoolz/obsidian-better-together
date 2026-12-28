@@ -751,7 +751,8 @@ checksum = "def"
     fn post_build_steps_run_in_the_version_folder_with_the_mods_folders() {
         let json = r#"[{"mod":"bake","package":"bake-engine","bin":"bake","args":["--fast"]},
             {"mod":"zoom","package":"zoom-tables","bin":"tables"}]"#;
-        let root = std::env::temp_dir().join(format!("obsidian-native-post-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-native-post-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join(POST_BUILD), json).unwrap();

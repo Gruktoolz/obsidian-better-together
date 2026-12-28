@@ -2724,7 +2724,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                     }
                 }
                 // obsidian:hook branding
-                let brand = if cfg!(target_os = "android") { "Obsidian" } else { "Obsidian" };
+                let brand = "Obsidian";
                 let version = format!("{brand} {} (Rust)", obsidian_core::VANILLA_VERSION);
                 batch.text(atlas, &version, 2.0, h - 10.0, u32::MAX, true);
                 // A nightly names its build in the top-left corner, the one spot no button reaches at any GUI

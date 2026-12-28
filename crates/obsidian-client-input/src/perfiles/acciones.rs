@@ -47,20 +47,30 @@ pub fn resolver(id: &str) -> Vec<String> {
         return keys;
     }
     let one = resolver_una(id);
-    if one.is_empty() { Vec::new() } else { vec![one] }
+    if one.is_empty() {
+        Vec::new()
+    } else {
+        vec![one]
+    }
 }
 
 /// The actions of mods (`acciones_mods.json`: `{id, nombre, tecla}`): the id a profile stores and the key the mod listens to. The ones that
 /// ship with the game are the prototype's own file; the game adds the player's (`obsidian-controles/acciones_mods.json`) when it loads.
 fn mods() -> &'static std::sync::RwLock<Vec<(String, String)>> {
-    static M: std::sync::OnceLock<std::sync::RwLock<Vec<(String, String)>>> = std::sync::OnceLock::new();
+    static M: std::sync::OnceLock<std::sync::RwLock<Vec<(String, String)>>> =
+        std::sync::OnceLock::new();
     M.get_or_init(|| std::sync::RwLock::new(leer_mods(super::fabrica::ACCIONES_MODS)))
 }
 fn leer_mods(json: &str) -> Vec<(String, String)> {
     serde_json::from_str::<Vec<serde_json::Value>>(json)
         .unwrap_or_default()
         .into_iter()
-        .filter_map(|o| Some((o.get("id")?.as_str()?.to_owned(), o.get("tecla")?.as_str()?.to_owned())))
+        .filter_map(|o| {
+            Some((
+                o.get("id")?.as_str()?.to_owned(),
+                o.get("tecla")?.as_str()?.to_owned(),
+            ))
+        })
         .collect()
 }
 /// Adds the actions of another `acciones_mods.json` (the player's).
@@ -75,7 +85,9 @@ pub fn cargar_mods(json: &str) {
 
 fn resolver_una(id: &str) -> String {
     // Quick use of hotbar slot N: not a key, the game decides what the item in it needs (`obsidian_perfiles.rs`).
-    if let Some(n) = id.strip_prefix("uso_rapido:").and_then(|n| n.parse::<u8>().ok())
+    if let Some(n) = id
+        .strip_prefix("uso_rapido:")
+        .and_then(|n| n.parse::<u8>().ok())
         && n <= 9
     {
         return format!("obsidian.quick_use.{n}");
@@ -83,7 +95,9 @@ fn resolver_una(id: &str) -> String {
     if let Some((_, key)) = BASE.iter().find(|(name, _)| *name == id) {
         return (*key).to_owned();
     }
-    if let Some(n) = id.strip_prefix("hotbar_").and_then(|n| n.parse::<u8>().ok())
+    if let Some(n) = id
+        .strip_prefix("hotbar_")
+        .and_then(|n| n.parse::<u8>().ok())
         && (1..=9).contains(&n)
     {
         return format!("key.hotbar.{n}");

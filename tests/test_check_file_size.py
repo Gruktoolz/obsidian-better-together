@@ -15,6 +15,12 @@ def entry(path, before, now, generated=False):
 
 
 class ProblemsTests(unittest.TestCase):
+    def setUp(self):
+        # This fork sets LIMIT = None (no limit); the rule itself is tested at 3000.
+        patcher = mock.patch.object(check_file_size, "LIMIT", 3000)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_a_big_file_may_not_grow(self):
         found = check_file_size.problems([entry("crates/a/src/game.rs", 21000, 21001)])
         self.assertEqual(len(found), 1)
@@ -109,6 +115,13 @@ class TestModuleTests(unittest.TestCase):
 
 class GitTests(unittest.TestCase):
     """Against a real repository: renames compare with the old name, the working tree counts."""
+
+    def setUp(self):
+        # This fork sets LIMIT = None (no limit); the rule itself is tested at 3000.
+        patcher = mock.patch.object(check_file_size, "LIMIT", 3000)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
 
     def test_rename_and_growth_in_a_repository(self):
         with tempfile.TemporaryDirectory() as tmp:

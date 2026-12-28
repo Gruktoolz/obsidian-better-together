@@ -708,7 +708,7 @@ impl Default for PadSettings {
             toggle_sneak: true,
             craft_on_servers: false,
             glyphs: GlyphStyle::Auto,
-            nintendo_letters: cfg!(target_os = "obsidian"),
+            nintendo_letters: cfg!(target_os = "horizon"),
             keyboard: TextKeyboard::Auto,
             guide_detail: GuideDetail::Full,
             pointer_speed: 1.0,

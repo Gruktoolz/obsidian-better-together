@@ -307,7 +307,8 @@ impl Biomes {
         let mut list = Vec::new();
         // The folder's own files (not its subfolders'), by file name: through `json_folder`,
         // from the prepared data file when there is one.
-        let folder = obsidian_world::json_folder::read(&root.join("data/minecraft/worldgen/biome"))?;
+        let folder =
+            obsidian_world::json_folder::read(&root.join("data/minecraft/worldgen/biome"))?;
         let mut files: Vec<_> = folder
             .files
             .iter()

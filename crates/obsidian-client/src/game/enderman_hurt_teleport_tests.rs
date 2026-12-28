@@ -382,7 +382,10 @@ fn a_teleporting_shulker_posts_teleport_where_it_stood() {
         game.chat_capture = Some(Vec::new());
         assert!(game.run_command("data get block 8 5 8 listener.selector.event"));
         let said = game.chat_capture.take().unwrap_or_default();
-        let said: String = said.iter().map(obsidian_client::text::Text::plain).collect();
+        let said: String = said
+            .iter()
+            .map(obsidian_client::text::Text::plain)
+            .collect();
         assert!(
             said.contains("minecraft:teleport") && said.contains("[8.5d, 4.5d, 8.5d]"),
             "seed {seed}: the sensor did not hear the teleport: {said}"

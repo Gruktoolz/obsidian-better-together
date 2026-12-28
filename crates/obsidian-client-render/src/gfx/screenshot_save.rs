@@ -130,7 +130,10 @@ impl Drop for Saves {
 fn log_saved(saved: &Saved) {
     match &saved.result {
         Ok(_) => log::info!("Saved screenshot to {}", saved.path.display()),
-        Err(e) => log::warn!("Obsidian renderer: screenshot {}: {e}", saved.path.display()),
+        Err(e) => log::warn!(
+            "Obsidian renderer: screenshot {}: {e}",
+            saved.path.display()
+        ),
     }
 }
 fn map(buffer: &wgpu::Buffer, mapped: &Sender<Result<(), String>>) {

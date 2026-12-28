@@ -1,22 +1,25 @@
-# Contributing to Obsidian
+# Contribuir a Obsidian Better Together / Contributing
 
-Thanks for helping. Obsidian is Minecraft: Java Edition 26.3 rewritten in Rust, and the one rule that shapes
-everything is that **it plays exactly like vanilla**. This page is the short version of how we work; questions are
-welcome in [the issue tracker](https://github.com/Gruktoolz/obsidian-better-together/issues).
+Gracias por ayudar. Este repositorio es el de Obsidian Better Together: la
+capa Android (lanzador, controles táctiles y rendimiento en teléfonos
+reales) sobre un motor en Rust compatible con Minecraft: Java Edition 26.3,
+que también incluye el cliente de escritorio.
 
-This repository holds the game and the launcher, plus the tools, tests and docs that build, check and release them.
-The project website is built in a separate repository (Gruktoolz/obsidian-better-together-site) from this one's README, `docs/api/` and roadmap. Community channels live elsewhere.
+Thanks for helping. This repository is Obsidian Better Together: the Android
+layer (launcher, touch controls and performance on real phones) on top of a
+Rust engine compatible with Minecraft: Java Edition 26.3, which also
+includes the desktop client.
 
-**Where to start: [ROADMAP.md](ROADMAP.md) and [the issue tracker](https://github.com/Gruktoolz/obsidian-better-together/issues).** They show what is being done now and next, good first tasks, and where to report a bug or
-suggest something. A pull request for a roadmap item carries its `roadmap:<id>` label; ideas go to the issue tracker (mark them as suggestions) rather than to bug reports.
+**Empieza por [ROADMAP.md](ROADMAP.md) y los
+[issues](https://github.com/Gruktoolz/obsidian-better-together/issues).**
+Ahí está qué se está haciendo, qué sigue y dónde reportar un fallo o proponer
+una idea. Las pruebas en teléfonos reales y los reportes reproducibles
+cuentan como contribución.
 
-**Mod-related pull requests go to [arismoko/obsidian](https://github.com/arismoko/obsidian)**, the fork that carries the
-mod API and reviews and merges that work. That covers the mod API, native hooks and events for mods, native mods,
-content mods (`.hmod`), mixins, wasm mods, `cargo obsidian-mod`, `obsidian-mods`, mod builds and the registry, and
-their docs ([mods](docs/mods.md), [native mods](docs/native-mods.md)). Open the pull request there from your usual
-branch. Mod-related pull requests opened here are closed with a pointer to it. Engine extension points that Obsidian's
-own crates register (the [layer split](docs/layers.md)), resource and shader pack formats, and gameplay fixes stay
-here.
+**Start with [ROADMAP.md](ROADMAP.md) and the
+[issues](https://github.com/Gruktoolz/obsidian-better-together/issues).**
+That is where current work, next steps, bug reports and ideas live. Testing
+on real phones and reproducible reports count as contributions.
 
 ## Build it
 

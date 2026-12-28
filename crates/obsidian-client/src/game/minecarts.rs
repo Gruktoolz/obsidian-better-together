@@ -1589,8 +1589,9 @@ impl Game<'_> {
                 pushers.push((Vec3::new(x, y, z), g.bounds()));
             }
         }
-        let cells =
-            obsidian_client::mobs::seen_grid::SeenGrid::new(self.carts.iter().map(Minecart::bounds));
+        let cells = obsidian_client::mobs::seen_grid::SeenGrid::new(
+            self.carts.iter().map(Minecart::bounds),
+        );
         let mut near = Vec::new();
         for (feet, bb) in pushers {
             if !cells.candidates(bb, &mut near) {

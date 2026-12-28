@@ -232,9 +232,9 @@ impl Game<'_> {
                 }
                 first = false;
                 let piece = if interpret {
-                    obsidian_client::scoreboard::comp_text(&obsidian_client::scoreboard::tag_to_json(
-                        &tag,
-                    ))
+                    obsidian_client::scoreboard::comp_text(
+                        &obsidian_client::scoreboard::tag_to_json(&tag),
+                    )
                 } else if plain {
                     Text::literal(obsidian_client::snbt::pretty(&tag).plain())
                 } else {

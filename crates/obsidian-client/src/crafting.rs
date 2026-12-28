@@ -2390,7 +2390,8 @@ mod tests {
     }
     #[test]
     fn a_shapeless_recipe_makes_the_item_its_bare_result_names() {
-        let root = std::env::temp_dir().join(format!("obsidian-bare-result-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-bare-result-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("data/minecraft/recipe")).unwrap();
         fs::write(

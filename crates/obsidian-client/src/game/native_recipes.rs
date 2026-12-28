@@ -28,7 +28,8 @@ const MAX_SYNCED_RECIPES: usize = 1_000_000;
 #[derive(Default)]
 pub(super) struct RecipeTables {
     tables: Option<Arc<Recipes>>,
-    pub(super) categories: Option<HashMap<String, obsidian_client::recipe_book::RecipeBookCategory>>,
+    pub(super) categories:
+        Option<HashMap<String, obsidian_client::recipe_book::RecipeBookCategory>>,
     known: (Option<u64>, Arc<[i32]>),
     /// The server's recipes of the types its native mods sent (`obsidian:
     /// recipe_content`) over the window's own: what `Game::recipes` reads on

@@ -67,9 +67,9 @@ mod jei_sprites;
 // obsidian:hook controles-perfiles
 pub mod obsidian_controles_arte; // obsidian:hook controles-perfiles
 // obsidian:hook menu-semantico
-pub mod obsidian_hud_menu; // obsidian:hook menu-semantico
 pub mod jigsaw_block;
 pub mod keypad;
+pub mod obsidian_hud_menu; // obsidian:hook menu-semantico
 pub mod terrain_model;
 pub use obsidian_polytone::creative_tabs as polytone_creative_tabs;
 pub use obsidian_world::json_folder;
@@ -105,6 +105,7 @@ pub mod pad_glyph;
 pub mod paged_maps;
 pub mod par;
 pub mod particles;
+pub mod phone;
 pub mod poi_sections;
 pub mod polytone_post;
 pub mod post_chain;
@@ -143,7 +144,6 @@ pub mod sprites;
 pub mod streaming;
 pub mod structure_block;
 pub mod studio_ui;
-pub mod phone;
 // obsidian:hook entrada-tactil
 pub mod touch_camera; // obsidian:hook entrada-tactil
 // obsidian:hook camara-carrera

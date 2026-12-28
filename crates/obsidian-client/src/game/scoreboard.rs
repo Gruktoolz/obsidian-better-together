@@ -359,7 +359,9 @@ impl Game<'_> {
                 let data = self.entity_nbt(t);
                 for (pattern, negated) in &s.nbt {
                     let matches = match (&data, obsidian_world::nbt::parse_snbt(pattern)) {
-                        (Some(d), Ok((p, _))) => obsidian_client::nbt_path::compare_nbt(&p, Some(d)),
+                        (Some(d), Ok((p, _))) => {
+                            obsidian_client::nbt_path::compare_nbt(&p, Some(d))
+                        }
                         _ => false,
                     };
                     if matches == *negated {

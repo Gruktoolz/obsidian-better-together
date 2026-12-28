@@ -46,6 +46,7 @@ fn fit(batch: &mut HudBatch, start: usize, inset: f32) {
 }
 
 /// A touched point (GUI units) taken back to where the menu was drawn before `fit`.
+#[cfg(target_os = "android")]
 fn unfit(point: (f32, f32), size: (f32, f32), inset: f32) -> (f32, f32) {
     let k = 1.0 - 2.0 * inset;
     if inset <= 0.0 || k <= 0.0 {
@@ -67,6 +68,7 @@ impl Game<'_> {
         fit(batch, start, self.zona_segura());
     }
     /// A touched point back to the menu's own coordinates.
+    #[cfg(target_os = "android")]
     pub(in crate::game) fn zona_segura_punto(&self, batch: &HudBatch, point: (f32, f32)) -> (f32, f32) {
         unfit(point, (batch.width, batch.height), self.zona_segura())
     }

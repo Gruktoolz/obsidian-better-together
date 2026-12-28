@@ -29,7 +29,8 @@ fn tr(key: &str) -> Text {
 /// False only in a game built without the `obsidian-extras` feature (docs/forking.md), which says
 /// so once at startup: the Options screen then has vanilla's Telemetry Data slot instead of
 /// Obsidian Settings and Mods, and Credits & Attribution names the official build.
-pub static OBSIDIAN_EXTRAS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+pub static OBSIDIAN_EXTRAS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
 fn obsidian_extras() -> bool {
     OBSIDIAN_EXTRAS.load(std::sync::atomic::Ordering::Relaxed)
 }
@@ -319,7 +320,12 @@ impl Opt {
             Opt::TouchAccel => "obsidian.touch.accel",
             Opt::Gyro => "obsidian.gyro.enabled",
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::caption(o),
+            o @ (Opt::ObsFov
+            | Opt::ObsFirstPersonFov
+            | Opt::ObsThirdPersonFov
+            | Opt::ObsFirstPersonBody
+            | Opt::ObsOverShoulder
+            | Opt::ObsShoulderMode) => crate::obsidian_camara::caption(o),
             // obsidian:hook entrada-fisica
             Opt::HudHidePad => "obsidian.hud.hide_pad",
             Opt::HudHideKeys => "obsidian.hud.hide_keys",
@@ -423,7 +429,11 @@ impl Opt {
             Opt::ChatLineSpacing => Kind::Slider(s.chat_line_spacing),
             Opt::PadLookSensitivity => Kind::Slider(s.controller.look_sensitivity),
             // obsidian:hook entrada-tactil
-            Opt::TouchSens | Opt::TouchSensX | Opt::TouchSensY | Opt::GyroSens | Opt::GyroSensX
+            Opt::TouchSens
+            | Opt::TouchSensX
+            | Opt::TouchSensY
+            | Opt::GyroSens
+            | Opt::GyroSensX
             | Opt::GyroSensY => {
                 let t = s.extras.touch;
                 let percent = match self {
@@ -436,11 +446,11 @@ impl Opt {
                 } * 100.0;
                 Kind::Slider(crate::touch_camera::percent_to_unit(percent))
             }
-            Opt::TouchAccel => {
-                Kind::Slider(s.extras.touch.accel)
-            }
+            Opt::TouchAccel => Kind::Slider(s.extras.touch.accel),
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => Kind::Slider(crate::obsidian_camara::slider(o, s)),
+            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => {
+                Kind::Slider(crate::obsidian_camara::slider(o, s))
+            }
             // obsidian:hook entrada-fisica
             Opt::MouseAccel => Kind::Slider(s.extras.touch.mouse_accel),
             Opt::PadAccel => Kind::Slider(s.extras.touch.pad_accel),
@@ -519,7 +529,9 @@ impl Opt {
             Opt::PadTriggerThreshold => Some(80),
             Opt::SprintWindow => Some(10),
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => Some(crate::obsidian_camara::steps(o)),
+            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => {
+                Some(crate::obsidian_camara::steps(o))
+            }
             _ => None,
         }
     }
@@ -712,7 +724,11 @@ impl Opt {
             ),
             Opt::PadLookSensitivity => percent(c, 2.0 * s.controller.look_sensitivity),
             // obsidian:hook entrada-tactil
-            Opt::TouchSens | Opt::TouchSensX | Opt::TouchSensY | Opt::GyroSens | Opt::GyroSensX
+            Opt::TouchSens
+            | Opt::TouchSensX
+            | Opt::TouchSensY
+            | Opt::GyroSens
+            | Opt::GyroSensX
             | Opt::GyroSensY => {
                 let t = s.extras.touch;
                 let value = match self {
@@ -723,32 +739,66 @@ impl Opt {
                     Opt::GyroSensX => t.gyro_sens_x,
                     _ => t.gyro_sens_y,
                 };
-                generic(c, Text::literal(format!("{}%", (value * 100.0).round() as i32)))
+                generic(
+                    c,
+                    Text::literal(format!("{}%", (value * 100.0).round() as i32)),
+                )
             }
             Opt::TouchAccel => {
                 let t = s.extras.touch;
-                generic(c, Text::literal(format!("{}%", (t.accel * 100.0).round() as i32)))
+                generic(
+                    c,
+                    Text::literal(format!("{}%", (t.accel * 100.0).round() as i32)),
+                )
             }
-            Opt::GyroMode => generic(
-                c,
-                Text::literal(s.extras.touch.gyro_mode.name()),
-            ),
-            Opt::TouchProfile => generic(
-                c,
-                Text::literal(s.extras.touch.profile.name()),
-            ),
+            Opt::GyroMode => generic(c, Text::literal(s.extras.touch.gyro_mode.name())),
+            Opt::TouchProfile => generic(c, Text::literal(s.extras.touch.profile.name())),
             // obsidian:hook entrada-fisica
             Opt::MouseProfile => generic(c, Text::literal(s.extras.touch.mouse_profile.name())),
             Opt::PadProfile => generic(c, Text::literal(s.extras.touch.pad_profile.name())),
-            Opt::MouseAccel => generic(c, Text::literal(format!("{}%", (s.extras.touch.mouse_accel * 100.0).round() as i32))),
-            Opt::PadAccel => generic(c, Text::literal(format!("{}%", (s.extras.touch.pad_accel * 100.0).round() as i32))),
-            Opt::HudHidePad => generic(c, tr(if s.extras.touch.hide_with_pad { "options.on" } else { "options.off" })),
+            Opt::MouseAccel => generic(
+                c,
+                Text::literal(format!(
+                    "{}%",
+                    (s.extras.touch.mouse_accel * 100.0).round() as i32
+                )),
+            ),
+            Opt::PadAccel => generic(
+                c,
+                Text::literal(format!(
+                    "{}%",
+                    (s.extras.touch.pad_accel * 100.0).round() as i32
+                )),
+            ),
+            Opt::HudHidePad => generic(
+                c,
+                tr(if s.extras.touch.hide_with_pad {
+                    "options.on"
+                } else {
+                    "options.off"
+                }),
+            ),
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov | Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => generic(c, match crate::obsidian_camara::value(o, s) {
-                crate::obsidian_camara::Value::Key(k) => tr(k),
-                crate::obsidian_camara::Value::Degrees(d) => Text::literal(format!("{d}°")),
-            }),
-            Opt::HudHideKeys => generic(c, tr(if s.extras.touch.hide_with_keys { "options.on" } else { "options.off" })),
+            o @ (Opt::ObsFov
+            | Opt::ObsFirstPersonFov
+            | Opt::ObsThirdPersonFov
+            | Opt::ObsFirstPersonBody
+            | Opt::ObsOverShoulder
+            | Opt::ObsShoulderMode) => generic(
+                c,
+                match crate::obsidian_camara::value(o, s) {
+                    crate::obsidian_camara::Value::Key(k) => tr(k),
+                    crate::obsidian_camara::Value::Degrees(d) => Text::literal(format!("{d}°")),
+                },
+            ),
+            Opt::HudHideKeys => generic(
+                c,
+                tr(if s.extras.touch.hide_with_keys {
+                    "options.on"
+                } else {
+                    "options.off"
+                }),
+            ),
             Opt::Gyro => generic(
                 c,
                 tr(if s.extras.touch.gyro {
@@ -890,7 +940,11 @@ impl Opt {
                 "options.key.hold"
             }),
             // obsidian:hook camara-carrera - Hold → Toggle → Always (auto-sprint)
-            Opt::ToggleSprint => tr(crate::obsidian_camara::SprintMode::of(s.toggle_sprint, s.extras.touch.camara.auto_sprint).key()),
+            Opt::ToggleSprint => tr(crate::obsidian_camara::SprintMode::of(
+                s.toggle_sprint,
+                s.extras.touch.camara.auto_sprint,
+            )
+            .key()),
             Opt::SkinLayers3d => tr(if s.extras.three_d_skin_layers {
                 "options.on"
             } else {
@@ -1050,17 +1104,26 @@ impl Opt {
             Opt::GyroSensX => put_touch(s, crate::touch_camera::GYRO_SENS_X, v),
             Opt::GyroSensY => put_touch(s, crate::touch_camera::GYRO_SENS_Y, v),
             Opt::TouchAccel => {
-                s.extras
-                    .touch
-                    .parse_line(crate::touch_camera::ACCEL, &((v * 100.0).round() as i32).to_string());
+                s.extras.touch.parse_line(
+                    crate::touch_camera::ACCEL,
+                    &((v * 100.0).round() as i32).to_string(),
+                );
                 crate::touch_camera::sync(&s.extras.touch);
             }
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => crate::obsidian_camara::set_slider(o, s, v),
+            o @ (Opt::ObsFov | Opt::ObsFirstPersonFov | Opt::ObsThirdPersonFov) => {
+                crate::obsidian_camara::set_slider(o, s, v)
+            }
             // obsidian:hook entrada-fisica
             Opt::MouseAccel | Opt::PadAccel => {
-                let key = if matches!(self, Opt::MouseAccel) { crate::touch_camera::MOUSE_ACCEL } else { crate::touch_camera::PAD_ACCEL };
-                s.extras.touch.parse_line(key, &((v * 100.0).round() as i32).to_string());
+                let key = if matches!(self, Opt::MouseAccel) {
+                    crate::touch_camera::MOUSE_ACCEL
+                } else {
+                    crate::touch_camera::PAD_ACCEL
+                };
+                s.extras
+                    .touch
+                    .parse_line(key, &((v * 100.0).round() as i32).to_string());
                 crate::touch_camera::sync(&s.extras.touch);
             }
             Opt::PadPointerSpeed => s.controller.pointer_speed = step(25.0, 300.0) / 100.0,
@@ -1133,7 +1196,11 @@ impl Opt {
             // obsidian:hook entrada-fisica
             Opt::HudHidePad | Opt::HudHideKeys | Opt::MouseProfile | Opt::PadProfile => {
                 let t = &mut s.extras.touch;
-                let next = |p: crate::touch_camera::Profile| crate::touch_camera::Profile::from_index((p.index() + if back { 2 } else { 1 }) % 3);
+                let next = |p: crate::touch_camera::Profile| {
+                    crate::touch_camera::Profile::from_index(
+                        (p.index() + if back { 2 } else { 1 }) % 3,
+                    )
+                };
                 match self {
                     Opt::HudHidePad => t.hide_with_pad = !t.hide_with_pad,
                     Opt::HudHideKeys => t.hide_with_keys = !t.hide_with_keys,
@@ -1248,7 +1315,9 @@ impl Opt {
             // obsidian:hook camara-carrera - Hold → Toggle → Always (auto-sprint)
             Opt::ToggleSprint => crate::obsidian_camara::cycle_sprint(s, back),
             // obsidian:hook camara-carrera
-            o @ (Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => crate::obsidian_camara::cycle(o, s, back),
+            o @ (Opt::ObsFirstPersonBody | Opt::ObsOverShoulder | Opt::ObsShoulderMode) => {
+                crate::obsidian_camara::cycle(o, s, back)
+            }
             Opt::SkinLayers3d => s.extras.three_d_skin_layers = !s.extras.three_d_skin_layers,
             Opt::ToggleAttack => s.toggle_attack = !s.toggle_attack,
             Opt::ToggleUse => s.toggle_use = !s.toggle_use,
@@ -2824,29 +2893,31 @@ impl OptionsUi {
                 rows.push(Row::Big(Opt::Preset));
                 // obsidian:hook menu-semantico
                 // obsidian:hook menu-semantico - no menu blur on the phone.
-                rows.extend(pairs(&[
-                    Opt::BiomeBlend,
-                    Opt::RenderDistance,
-                    Opt::ChunkBuilder,
-                    Opt::SimulationDistance,
-                    Opt::SmoothLighting,
-                    Opt::Clouds,
-                    Opt::Particles,
-                    Opt::Mipmaps,
-                    Opt::EntityShadows,
-                    Opt::EntityDistance,
-                    Opt::MenuBlur,
-                    Opt::CloudRange,
-                    Opt::CutoutLeaves,
-                    Opt::ImprovedTransparency,
-                    Opt::TextureFiltering,
-                    Opt::MaxAnisotropy,
-                    Opt::WeatherRadius,
-                ]
-                .iter()
-                .copied()
-                .filter(|o| cfg!(not(target_os = "android")) || *o != Opt::MenuBlur)
-                .collect::<Vec<_>>()));
+                rows.extend(pairs(
+                    &[
+                        Opt::BiomeBlend,
+                        Opt::RenderDistance,
+                        Opt::ChunkBuilder,
+                        Opt::SimulationDistance,
+                        Opt::SmoothLighting,
+                        Opt::Clouds,
+                        Opt::Particles,
+                        Opt::Mipmaps,
+                        Opt::EntityShadows,
+                        Opt::EntityDistance,
+                        Opt::MenuBlur,
+                        Opt::CloudRange,
+                        Opt::CutoutLeaves,
+                        Opt::ImprovedTransparency,
+                        Opt::TextureFiltering,
+                        Opt::MaxAnisotropy,
+                        Opt::WeatherRadius,
+                    ]
+                    .iter()
+                    .copied()
+                    .filter(|o| cfg!(not(target_os = "android")) || *o != Opt::MenuBlur)
+                    .collect::<Vec<_>>(),
+                ));
                 rows.push(Row::Header("options.video.preferences.header"));
                 rows.extend(pairs(&[
                     Opt::Autosave,
@@ -3163,7 +3234,10 @@ impl OptionsUi {
                     // Vanilla's Telemetry Data and Credits slots: Obsidian's
                     // settings and its mods, as a mod adds its button here.
                     // Credits & Attribution (WinScreen's credits) follows them.
-                    ("obsidian.pages.open.obsidian_settings", Some(Page::Obsidian)),
+                    (
+                        "obsidian.pages.open.obsidian_settings",
+                        Some(Page::Obsidian),
+                    ),
                     ("obsidian.pages.open.mods", Some(Page::Mods)),
                     ("options.credits_and_attribution", Some(Page::Credits)),
                 ];

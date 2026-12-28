@@ -281,7 +281,10 @@ fn controls_base(ui: &OptionsUi, s: &Settings) -> Vec<Row> {
     // device. Auto-sprint is the "Sprint" option's third value, in Movement and actions.
     let cam = s.extras.touch.camara;
     rows.push(Row::Header("obsidian.camera.header"));
-    rows.push(Row::Pair(Opt::ObsOverShoulder, cam.over_shoulder.then_some(Opt::ObsShoulderMode)));
+    rows.push(Row::Pair(
+        Opt::ObsOverShoulder,
+        cam.over_shoulder.then_some(Opt::ObsShoulderMode),
+    ));
     if cam.over_shoulder {
         rows.push(Row::Big(Opt::ObsFirstPersonFov));
         rows.push(Row::Big(Opt::ObsThirdPersonFov));
@@ -292,7 +295,16 @@ fn controls_base(ui: &OptionsUi, s: &Settings) -> Vec<Row> {
     // obsidian:hook controles-perfiles - the switch and the editor of the profile controls.
     if cfg!(target_os = "android") {
         rows.push(Row::Header("obsidian.controls.mine"));
-        rows.push(Row::Buttons(button(0.0, 0.0, 310.0, tr("obsidian.controls.customize"), Act::ControlsEditor), None));
+        rows.push(Row::Buttons(
+            button(
+                0.0,
+                0.0,
+                310.0,
+                tr("obsidian.controls.customize"),
+                Act::ControlsEditor,
+            ),
+            None,
+        ));
     }
     let options: Vec<Opt> = vanilla_control_options()
         .into_iter()
@@ -307,7 +319,13 @@ fn controls_base(ui: &OptionsUi, s: &Settings) -> Vec<Row> {
             rows.push(Row::Pair(Opt::PadMoveDeadzone, Some(Opt::PadLookDeadzone)));
             rows.push(Row::Big(Opt::HudHidePad));
             rows.push(Row::Buttons(
-                button(0.0, 0.0, 310.0, tr("obsidian.controls.pad.configure"), Act::Push(Page::Controller)),
+                button(
+                    0.0,
+                    0.0,
+                    310.0,
+                    tr("obsidian.controls.pad.configure"),
+                    Act::Push(Page::Controller),
+                ),
                 None,
             ));
         }

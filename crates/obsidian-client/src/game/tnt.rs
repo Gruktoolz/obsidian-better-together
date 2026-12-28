@@ -259,7 +259,8 @@ impl PrimedTnt {
         if let Some(blocks) = blocks {
             let factor =
                 obsidian_client::motion::block_speed_factor_at(world, blocks, self.position, None);
-            self.velocity = obsidian_world::entity_move::scale_by_block_speed(self.velocity, factor);
+            self.velocity =
+                obsidian_world::entity_move::scale_by_block_speed(self.velocity, factor);
         }
         let tops = self.apply_effects_from_blocks(
             world,

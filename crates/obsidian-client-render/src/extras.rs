@@ -936,7 +936,10 @@ impl Item {
         match self {
             Item::SortKey => crate::keybinds::display_name(&e.sort_key).plain(),
             // obsidian:hook menu-semantico (a HUD widget is one button: off, then its corner)
-            Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::corner_of(o).is_some() => {
+            Item::Pvp(o)
+                if crate::obsidian_hud_menu::enabled()
+                    && crate::obsidian_hud_menu::corner_of(o).is_some() =>
+            {
                 crate::obsidian_hud_menu::value(&e.pvp, o).unwrap_or_default()
             }
             Item::Pvp(o) if o.switch(&e.pvp).is_none() => o.value(&e.pvp).unwrap_or_default(),
@@ -947,7 +950,9 @@ impl Item {
             Item::CosmeticsOthers => {
                 use obsidian_cosmetics::prefs::Others;
                 match e.effective_others() {
-                    Others::Shown => crate::lang::get_or("obsidian.extras.cosmetics.shown", "Shown"),
+                    Others::Shown => {
+                        crate::lang::get_or("obsidian.extras.cosmetics.shown", "Shown")
+                    }
                     Others::NameTags => {
                         crate::lang::get_or("obsidian.extras.cosmetics.name_tags", "Name tags only")
                     }
@@ -996,7 +1001,9 @@ impl Item {
             Item::ObsidianMarks => e.obsidian_marks = !e.obsidian_marks,
             Item::ObsidianMe => e.obsidian_listed = !e.obsidian_listed,
             // obsidian:hook menu-semantico
-            Item::Pvp(o) if crate::obsidian_hud_menu::enabled() && crate::obsidian_hud_menu::cycle(&mut e.pvp, o, back) => {}
+            Item::Pvp(o)
+                if crate::obsidian_hud_menu::enabled()
+                    && crate::obsidian_hud_menu::cycle(&mut e.pvp, o, back) => {}
             Item::Pvp(o) => o.cycle(&mut e.pvp, back),
             Item::SortKey => {}
         }

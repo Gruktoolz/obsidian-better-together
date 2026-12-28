@@ -1093,7 +1093,8 @@ impl Lists<'_> {
         &self,
         file: &str,
     ) -> obsidian_platform::server_files::user_lists::UserList<E> {
-        let mut list = obsidian_platform::server_files::user_lists::UserList::new(self.0.join(file));
+        let mut list =
+            obsidian_platform::server_files::user_lists::UserList::new(self.0.join(file));
         let _ = list.load();
         list
     }

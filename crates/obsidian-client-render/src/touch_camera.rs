@@ -68,7 +68,11 @@ pub enum GyroMode {
     WhileUsing,
 }
 impl GyroMode {
-    pub const ALL: [GyroMode; 3] = [GyroMode::Always, GyroMode::WhileAttacking, GyroMode::WhileUsing];
+    pub const ALL: [GyroMode; 3] = [
+        GyroMode::Always,
+        GyroMode::WhileAttacking,
+        GyroMode::WhileUsing,
+    ];
     pub fn index(self) -> i32 {
         Self::ALL.iter().position(|m| *m == self).unwrap_or(0) as i32
     }
@@ -138,7 +142,11 @@ impl TouchCamera {
     /// One `key:value` line of `obsidian-extras.txt`; false when the key isn't a touch one.
     pub fn parse_line(&mut self, key: &str, value: &str) -> bool {
         let value = value.trim();
-        let pct = |v: &str| v.parse::<i32>().ok().map(|p| p.clamp(MIN_PERCENT, MAX_PERCENT) as f32 / 100.0);
+        let pct = |v: &str| {
+            v.parse::<i32>()
+                .ok()
+                .map(|p| p.clamp(MIN_PERCENT, MAX_PERCENT) as f32 / 100.0)
+        };
         let idx = || value.parse::<i32>().ok();
         match key {
             SENS => self.sens = pct(value).unwrap_or(self.sens),
@@ -153,10 +161,17 @@ impl TouchCamera {
             GYRO_MODE => self.gyro_mode = idx().map_or(self.gyro_mode, GyroMode::from_index),
             HIDE_PAD => self.hide_with_pad = value != "false",
             HIDE_KEYS => self.hide_with_keys = value != "false",
-            MOUSE_PROFILE => self.mouse_profile = idx().map_or(self.mouse_profile, Profile::from_index),
-            MOUSE_ACCEL => self.mouse_accel = idx().map_or(self.mouse_accel, |a| a.clamp(0, 100) as f32 / 100.0),
+            MOUSE_PROFILE => {
+                self.mouse_profile = idx().map_or(self.mouse_profile, Profile::from_index)
+            }
+            MOUSE_ACCEL => {
+                self.mouse_accel =
+                    idx().map_or(self.mouse_accel, |a| a.clamp(0, 100) as f32 / 100.0)
+            }
             PAD_PROFILE => self.pad_profile = idx().map_or(self.pad_profile, Profile::from_index),
-            PAD_ACCEL => self.pad_accel = idx().map_or(self.pad_accel, |a| a.clamp(0, 100) as f32 / 100.0),
+            PAD_ACCEL => {
+                self.pad_accel = idx().map_or(self.pad_accel, |a| a.clamp(0, 100) as f32 / 100.0)
+            }
             _ => return self.camara.parse_line(key, value),
         }
         true
@@ -173,19 +188,63 @@ impl TouchCamera {
         put(self.sens == d.sens, SENS, p(self.sens).to_string());
         put(self.sens_x == d.sens_x, SENS_X, p(self.sens_x).to_string());
         put(self.sens_y == d.sens_y, SENS_Y, p(self.sens_y).to_string());
-        put(self.profile == d.profile, PROFILE, self.profile.index().to_string());
+        put(
+            self.profile == d.profile,
+            PROFILE,
+            self.profile.index().to_string(),
+        );
         put(self.accel == d.accel, ACCEL, p(self.accel).to_string());
         put(self.gyro == d.gyro, GYRO, self.gyro.to_string());
-        put(self.gyro_sens == d.gyro_sens, GYRO_SENS, p(self.gyro_sens).to_string());
-        put(self.gyro_sens_x == d.gyro_sens_x, GYRO_SENS_X, p(self.gyro_sens_x).to_string());
-        put(self.gyro_sens_y == d.gyro_sens_y, GYRO_SENS_Y, p(self.gyro_sens_y).to_string());
-        put(self.gyro_mode == d.gyro_mode, GYRO_MODE, self.gyro_mode.index().to_string());
-        put(self.hide_with_pad == d.hide_with_pad, HIDE_PAD, self.hide_with_pad.to_string());
-        put(self.hide_with_keys == d.hide_with_keys, HIDE_KEYS, self.hide_with_keys.to_string());
-        put(self.mouse_profile == d.mouse_profile, MOUSE_PROFILE, self.mouse_profile.index().to_string());
-        put(self.mouse_accel == d.mouse_accel, MOUSE_ACCEL, p(self.mouse_accel).to_string());
-        put(self.pad_profile == d.pad_profile, PAD_PROFILE, self.pad_profile.index().to_string());
-        put(self.pad_accel == d.pad_accel, PAD_ACCEL, p(self.pad_accel).to_string());
+        put(
+            self.gyro_sens == d.gyro_sens,
+            GYRO_SENS,
+            p(self.gyro_sens).to_string(),
+        );
+        put(
+            self.gyro_sens_x == d.gyro_sens_x,
+            GYRO_SENS_X,
+            p(self.gyro_sens_x).to_string(),
+        );
+        put(
+            self.gyro_sens_y == d.gyro_sens_y,
+            GYRO_SENS_Y,
+            p(self.gyro_sens_y).to_string(),
+        );
+        put(
+            self.gyro_mode == d.gyro_mode,
+            GYRO_MODE,
+            self.gyro_mode.index().to_string(),
+        );
+        put(
+            self.hide_with_pad == d.hide_with_pad,
+            HIDE_PAD,
+            self.hide_with_pad.to_string(),
+        );
+        put(
+            self.hide_with_keys == d.hide_with_keys,
+            HIDE_KEYS,
+            self.hide_with_keys.to_string(),
+        );
+        put(
+            self.mouse_profile == d.mouse_profile,
+            MOUSE_PROFILE,
+            self.mouse_profile.index().to_string(),
+        );
+        put(
+            self.mouse_accel == d.mouse_accel,
+            MOUSE_ACCEL,
+            p(self.mouse_accel).to_string(),
+        );
+        put(
+            self.pad_profile == d.pad_profile,
+            PAD_PROFILE,
+            self.pad_profile.index().to_string(),
+        );
+        put(
+            self.pad_accel == d.pad_accel,
+            PAD_ACCEL,
+            p(self.pad_accel).to_string(),
+        );
         self.camara.serialize(out);
     }
 }
@@ -194,7 +253,9 @@ static CURRENT: RwLock<Option<TouchCamera>> = RwLock::new(None);
 
 /// Adopts the values (settings load, any change).
 pub fn sync(touch: &TouchCamera) {
-    *CURRENT.write().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(*touch);
+    *CURRENT
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(*touch);
 }
 
 /// What the game applies now.
@@ -225,14 +286,26 @@ mod tests {
         let mut out = String::new();
         t.serialize(&mut out);
         assert!(out.is_empty(), "defaults write nothing");
-        for (k, v) in [(SENS, "150"), (PROFILE, "0"), (ACCEL, "80"), (GYRO, "true"), (GYRO_MODE, "2"), (GYRO_SENS_X, "250")] {
+        for (k, v) in [
+            (SENS, "150"),
+            (PROFILE, "0"),
+            (ACCEL, "80"),
+            (GYRO, "true"),
+            (GYRO_MODE, "2"),
+            (GYRO_SENS_X, "250"),
+        ] {
             assert!(t.parse_line(k, v));
         }
         assert_eq!(t.profile, Profile::Fixed);
-        let mut e = crate::extras::Extras::default();
-        e.touch = t;
+        let e = crate::extras::Extras {
+            touch: t,
+            ..Default::default()
+        };
         let back = crate::extras::Extras::parse(&e.serialize());
         assert_eq!(back.touch, t);
-        assert!(!TouchCamera::default().parse_line("zoom", "true"), "other keys are not ours");
+        assert!(
+            !TouchCamera::default().parse_line("zoom", "true"),
+            "other keys are not ours"
+        );
     }
 }

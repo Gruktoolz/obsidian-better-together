@@ -1248,12 +1248,14 @@ impl Game<'_> {
             if all {
                 request.u8(1);
             }
-            self.send(obsidian_protocol::packets::play::Serverbound::CustomPayload(
-                obsidian_protocol::packets::configuration::CustomPayload {
-                    channel: obsidian_client::lan::recipes::TRANSFER_CHANNEL.into(),
-                    data: request.data,
-                },
-            ));
+            self.send(
+                obsidian_protocol::packets::play::Serverbound::CustomPayload(
+                    obsidian_protocol::packets::configuration::CustomPayload {
+                        channel: obsidian_client::lan::recipes::TRANSFER_CHANNEL.into(),
+                        data: request.data,
+                    },
+                ),
+            );
             return;
         }
         use obsidian_client::menu::place::TransferError;

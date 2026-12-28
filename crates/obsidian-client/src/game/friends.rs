@@ -146,7 +146,8 @@ impl Game<'_> {
         for event in sharing.host.poll() {
             match event {
                 HostEvent::Code(code) => {
-                    if sharing.code.is_some() && sharing.wrong >= obsidian_friends::host::MAX_WRONG {
+                    if sharing.code.is_some() && sharing.wrong >= obsidian_friends::host::MAX_WRONG
+                    {
                         sharing.notice = Some(lang::get_or(
                             "obsidian.friends.short_code_changed",
                             "Someone kept trying a wrong short code, so it changed.",

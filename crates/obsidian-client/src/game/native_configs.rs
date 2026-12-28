@@ -161,7 +161,11 @@ impl NativeConfigs {
             let path = match locate(&config, config_dir, world) {
                 Ok(path) => path,
                 Err(e) => {
-                    log::warn!("Obsidian: mod {} config {}: {e}", config.mod_id, config.file);
+                    log::warn!(
+                        "Obsidian: mod {} config {}: {e}",
+                        config.mod_id,
+                        config.file
+                    );
                     continue;
                 }
             };

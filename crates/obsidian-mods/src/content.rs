@@ -2366,7 +2366,8 @@ capabilities = ["registries"]
             let text = format!(
                 r#"{{"template": "minecraft:stone", "properties": {{"render_shape": {shape}}}}}"#
             );
-            let files: &[(&str, &[u8])] = &[("data/ruby/obsidian/block/gear.json", text.as_bytes())];
+            let files: &[(&str, &[u8])] =
+                &[("data/ruby/obsidian/block/gear.json", text.as_bytes())];
             hmod("render-shape", MANIFEST_TEXT, files)
         };
         let shape = |c: Result<Content, String>| c.unwrap().blocks[0].properties.render_shape;
@@ -2389,7 +2390,8 @@ capabilities = ["registries"]
             let text = format!(
                 r#"{{"template": "minecraft:dirt", {own}, "properties": {{"random_ticks": {ticks}}}}}"#
             );
-            let files: &[(&str, &[u8])] = &[("data/ruby/obsidian/block/crop.json", text.as_bytes())];
+            let files: &[(&str, &[u8])] =
+                &[("data/ruby/obsidian/block/crop.json", text.as_bytes())];
             hmod("random-ticks", MANIFEST_TEXT, files)
         };
         let ticks =

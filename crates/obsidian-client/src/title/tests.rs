@@ -902,7 +902,8 @@ fn offer_data_packs_with_a_feature_asks_and_the_confirm_screen_decides() {
     );
     // Back (`onAbort`): the Data Packs screen reopens with the selection
     // it had, the confirm screen is gone.
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     // confirm_experiments::footer_pair's Back, for a 480-wide screen
     // (COLUMN_SPACING is 10).
     let back_x = ((480.0_f32 - (150.0 * 2.0 + 10.0)) / 2.0).trunc() + 150.0 + 10.0 + 1.0;
@@ -1147,7 +1148,8 @@ fn delete_removes_links_without_following_them() {
 fn hovered_buttons_ask_for_the_hand_or_not_allowed() {
     use crate::widgets::Cursor;
     let mut f = Fixture::new();
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     let cursor_over = |title: &Title, label: Option<&str>| {
         let mouse = label.map_or((0.0, 0.0), |label| {
             let buttons = title.buttons(480.0, 262.0);
@@ -1219,7 +1221,8 @@ fn button_middle(title: &Title, id: u8) -> (f32, f32) {
 #[test]
 fn icon_buttons_show_their_tooltip_while_hovered() {
     let f = Fixture::new();
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     crate::widgets::set_narrating(true);
     let mut frame = 12_067_000;
     let (none, plain) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
@@ -1261,7 +1264,8 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
 fn onboarding_common_buttons_show_their_tooltip_while_hovered() {
     let mut f = Fixture::new();
     f.title.start_onboarding();
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     crate::widgets::set_narrating(true);
     let mut frame = 12_067_100;
     // The first frame also wraps the message the buttons are laid out under.
@@ -1296,7 +1300,8 @@ fn world_search_hint_is_gray_and_only_shown_empty_and_unfocused() {
     let mut f = Fixture::new();
     f.world("World", "World");
     f.select();
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     let draw = |title: &Title| {
         let mut batch = HudBatch::new([480, 262]);
         title.draw(&atlas, &mut batch, (0.0, 0.0), true);
@@ -1336,7 +1341,8 @@ fn scrolled_world_list_draws_inside_the_list_and_drags_its_scroller() {
     f.title.release();
     f.title.drag((bar.0, 60.0), size);
     assert_eq!(f.title.scroll.get().amount, moved);
-    let atlas = crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
+    let atlas =
+        crate::hud::HudAtlas::build(Path::new("/nonexistent/obsidian-test-assets")).unwrap();
     let mut batch = HudBatch::new([480, 262]);
     f.title.draw(&atlas, &mut batch, (0.0, 0.0), true);
     assert!(!batch.vertices.is_empty());

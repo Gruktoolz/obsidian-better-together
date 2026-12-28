@@ -307,7 +307,8 @@ mod tests {
 
     #[test]
     fn the_bundle_links_the_version_programs_and_follows_a_replaced_one() {
-        let version = std::env::temp_dir().join(format!("obsidian-game-app-{}", std::process::id()));
+        let version =
+            std::env::temp_dir().join(format!("obsidian-game-app-{}", std::process::id()));
         let _ = fs::remove_dir_all(&version);
         fs::create_dir_all(&version).unwrap();
         fs::write(version.join("obsidian-client"), "game 1").unwrap();

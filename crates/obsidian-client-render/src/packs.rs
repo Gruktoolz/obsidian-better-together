@@ -419,7 +419,10 @@ fn overlay_applies(entry: &serde_json::Value) -> bool {
         _ => false,
     }
 }
-fn overlays_of(meta: &serde_json::Value, configs: &obsidian_polytone::pack::Configs) -> Vec<String> {
+fn overlays_of(
+    meta: &serde_json::Value,
+    configs: &obsidian_polytone::pack::Configs,
+) -> Vec<String> {
     meta["overlays"]["entries"]
         .as_array()
         .into_iter()
@@ -565,7 +568,9 @@ pub fn polytone_choices_file() -> std::path::PathBuf {
 }
 
 /// Reads the choices from `path` (none when it is missing or broken).
-pub fn load_polytone_choices(path: &Path) -> BTreeMap<String, obsidian_polytone::pack::ConfigValue> {
+pub fn load_polytone_choices(
+    path: &Path,
+) -> BTreeMap<String, obsidian_polytone::pack::ConfigValue> {
     use obsidian_polytone::pack::ConfigValue;
     let Ok(bytes) = fs::read(path) else {
         return BTreeMap::new();
@@ -2040,7 +2045,8 @@ mod tests {
     #[test]
     fn zip_entries_never_leave_the_overlay() {
         use std::io::Write as _;
-        let base = std::env::temp_dir().join(format!("obsidian-pack-escape-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("obsidian-pack-escape-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let vanilla = base.join("vanilla");
         fs::create_dir_all(vanilla.join("assets/minecraft/textures/block")).unwrap();

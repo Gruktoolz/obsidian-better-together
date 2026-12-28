@@ -204,7 +204,7 @@ impl Game<'_> {
             return;
         }
         let n = SECONDS.fetch_add(1, Relaxed);
-        if n % 3 == 0
+        if n.is_multiple_of(3)
             && let Ok(out) = std::process::Command::new("getprop").arg("debug.obsidian.cmd").output()
         {
             let command = String::from_utf8_lossy(&out.stdout).trim().to_owned();
@@ -215,7 +215,7 @@ impl Game<'_> {
                 log::info!("Obsidian live: command `{command}` applied: {}", applied.join(" "));
             }
         }
-        if n % 5 == 0 {
+        if n.is_multiple_of(5) {
             use obsidian_client::phone::switches;
             let h = &self.settings.obsidian;
             let level = switches::AUTO_LEVEL.load(Relaxed);

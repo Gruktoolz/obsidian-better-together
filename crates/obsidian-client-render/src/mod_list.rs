@@ -203,10 +203,16 @@ mod tests {
         let mut list = ModList::load(&dir);
         std::fs::write(dir.join(FILE), "mod.a:true\nmod.b:true\n").unwrap();
         list.save(&dir);
-        assert_eq!(std::fs::read_to_string(dir.join(FILE)).unwrap(), "mod.a:true\nmod.b:true\n");
+        assert_eq!(
+            std::fs::read_to_string(dir.join(FILE)).unwrap(),
+            "mod.a:true\nmod.b:true\n"
+        );
         list.enabled.insert("c".into());
         list.save(&dir);
-        assert_eq!(std::fs::read_to_string(dir.join(FILE)).unwrap(), "mod.a:true\nmod.c:true\n");
+        assert_eq!(
+            std::fs::read_to_string(dir.join(FILE)).unwrap(),
+            "mod.a:true\nmod.c:true\n"
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 

@@ -47,8 +47,12 @@ fn a_pack_biome_is_sent_with_its_data_and_read_back_by_a_client() {
     let base = write_base(&root);
     let pack: Value = serde_json::from_str(r##"{"effects":{"grass_color":"#123456"}}"##).unwrap();
     let world = base.with_packs([("minecraft:tundra_x", &pack)]);
-    let sync =
-        SyncData::load_with(&root, &obsidian_world::loot::PackOverlay::NONE, Some(&world)).unwrap();
+    let sync = SyncData::load_with(
+        &root,
+        &obsidian_world::loot::PackOverlay::NONE,
+        Some(&world),
+    )
+    .unwrap();
 
     // The encoder numbers a biome by its place in this list: none may be
     // missing, and the pack's is not the first.

@@ -71,9 +71,9 @@ Prints one JSON object on stdout and exits 0. `obsidian` is the build's version;
     2,
     101
   ],
-  "obsidian": "<version>",
   "launch_api": "0.1.0",
   "minecraft": "26.3",
+  "obsidian": "<version>",
   "options": [
     {
       "name": "--resources",

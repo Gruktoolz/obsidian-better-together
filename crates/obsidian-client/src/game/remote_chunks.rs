@@ -464,7 +464,8 @@ impl Game<'_> {
                 log::warn!("Obsidian: biomes of chunk {x} {z}: {e}");
             }
         }
-        let mask = obsidian_client::section_mask::SectionMask::below(self.world.layout().sections());
+        let mask =
+            obsidian_client::section_mask::SectionMask::below(self.world.layout().sections());
         for data in &p.chunks {
             let [x, z] = data.pos;
             for dz in -1..=1 {

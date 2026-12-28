@@ -34,8 +34,8 @@ fn admitted_raid_loses_removed_loaded_bed_without_erasing_memory() {
         None,
     )
     .unwrap();
-    game.world_root =
-        std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap()).join("raid-unit-world");
+    game.world_root = std::path::PathBuf::from(std::env::var_os("OBSIDIAN_HOME").unwrap())
+        .join("raid-unit-world");
     for x in -5..5 {
         for z in -5..5 {
             game.world

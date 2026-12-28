@@ -447,7 +447,8 @@ impl Game<'_> {
         if is_axe && self.mobs[index].extra.variant > 0 {
             let m = &mut self.mobs[index];
             m.extra.vector[0] = -1.0;
-            m.extra.variant = obsidian_client::mobs::copper_golem::weather_previous(m.extra.variant);
+            m.extra.variant =
+                obsidian_client::mobs::copper_golem::weather_previous(m.extra.variant);
             self.play_mob_bound_sound(index, "minecraft:item.axe.scrape", 6, 1.0, 1.0, false);
             self.level_event_at(3005, block, 0);
             self.damage_held_tool();

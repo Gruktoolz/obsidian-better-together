@@ -42,8 +42,8 @@ pub(crate) fn set_preference(dir: &Path, key: &str, value: Option<&str>) {
 /// The overlays' palette (`menu_style`) in the HUD's colour encoding, plus the
 /// translucent plates the overlays draw over the game.
 pub(crate) mod color {
-    use obsidian_client_render::menu_style::{self, OverlayColours};
     pub use menu_style::hud_colour as hex;
+    use obsidian_client_render::menu_style::{self, OverlayColours};
     fn p() -> &'static OverlayColours {
         &menu_style::get().overlay
     }
@@ -653,7 +653,11 @@ pub fn draw_boot(atlas: &HudAtlas, batch: &mut HudBatch, logs: &[String]) {
     // once the bundle is in) must not leak through.
     // obsidian:hook pantalla-carga
     // obsidian:hook pantalla-carga - the phone's boot frame is the window's own dark violet, no wordmark: no loading screen
-    let background = if cfg!(target_os = "android") { 0x0E0A17 } else { 0x000000 };
+    let background = if cfg!(target_os = "android") {
+        0x0E0A17
+    } else {
+        0x000000
+    };
     batch.fill(
         atlas,
         0.0,

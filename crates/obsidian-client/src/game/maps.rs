@@ -1034,12 +1034,14 @@ impl Game<'_> {
     }
     fn next_map_id(&mut self) -> i32 {
         let last = *self.maps.last_id.get_or_insert_with(|| {
-            obsidian_client::save::read_dat(&self.world_root.join("data/minecraft/maps/last_id.dat"))
-                .and_then(|t| match t.get("data")?.get("map")? {
-                    Tag::Int(v) => Some(*v),
-                    _ => None,
-                })
-                .unwrap_or(-1)
+            obsidian_client::save::read_dat(
+                &self.world_root.join("data/minecraft/maps/last_id.dat"),
+            )
+            .and_then(|t| match t.get("data")?.get("map")? {
+                Tag::Int(v) => Some(*v),
+                _ => None,
+            })
+            .unwrap_or(-1)
         });
         self.maps.last_id = Some(last + 1);
         last + 1
@@ -1957,7 +1959,11 @@ impl Game<'_> {
         use obsidian_core::geometry::trig::Mth;
         let deg = |d: f32| d.to_radians();
         let base = to_world
-            * obsidian_client::first_person::two_handed_map_base(self.pitch, inverse_height, attack);
+            * obsidian_client::first_person::two_handed_map_base(
+                self.pitch,
+                inverse_height,
+                attack,
+            );
         let swing = (attack.sqrt() * std::f32::consts::PI).msin();
         let m = base
             * glam::Mat4::from_rotation_x(deg(swing * 20.0))

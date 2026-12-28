@@ -1148,7 +1148,9 @@ pub fn run() -> Option<i32> {
     let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
     let command = cli.command?;
     let result = match command {
-        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => Err(obsidian_platform::no_ai::REFUSAL.into()),
+        Cmd::Mcp | Cmd::AgentConfig { .. } if no_ai => {
+            Err(obsidian_platform::no_ai::REFUSAL.into())
+        }
         Cmd::Mcp => crate::mcp::serve(),
         command => {
             let result = execute(command, cli.json);
@@ -2063,7 +2065,9 @@ fn data(action: DataCmd, as_json: bool) -> Result<(), String> {
             println!("Waiting to be sent: {}", status["waiting"]);
             match obsidian_telemetry::endpoint() {
                 Some(url) => println!("Server: {url}"),
-                None => println!("Server: turned off (OBSIDIAN_TELEMETRY_URL=off), nothing is sent"),
+                None => {
+                    println!("Server: turned off (OBSIDIAN_TELEMETRY_URL=off), nothing is sent")
+                }
             }
         }
         DataCmd::Allow { kinds } => {
@@ -2261,7 +2265,7 @@ fn github_native(
 }
 
 fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
-    use obsidian_launcher::browser::{obsidian, installed, java_instance, Kind, Query, SourceId};
+    use obsidian_launcher::browser::{installed, java_instance, obsidian, Kind, Query, SourceId};
     use obsidian_launcher::modpacks;
     // What the browser installs goes into an instance's game folder; Java mods' checks are kept
     // in the default one, shared by all.
@@ -2415,7 +2419,10 @@ fn mods(action: ModsCmd, as_json: bool) -> Result<(), String> {
                     if unchecked {
                         println!("  obsidian-launcher mods check {}", p.slug);
                     } else if datapack {
-                        println!("  obsidian-launcher mods install {} --world <world>", p.slug);
+                        println!(
+                            "  obsidian-launcher mods install {} --world <world>",
+                            p.slug
+                        );
                     } else if let Some(why) = support.reason() {
                         println!("  {why}");
                     }
@@ -3803,10 +3810,15 @@ mod tests {
             parse(&["search", "x", "--instance", "A"]),
             Some(ModsCmd::Search { instance: Some(i), .. }) if i == "A"
         ));
-        assert!(
-            Cli::try_parse_from(["obsidian-launcher", "mods", "check", "x", "--instance", "A"])
-                .is_err()
-        );
+        assert!(Cli::try_parse_from([
+            "obsidian-launcher",
+            "mods",
+            "check",
+            "x",
+            "--instance",
+            "A"
+        ])
+        .is_err());
     }
 
     #[test]

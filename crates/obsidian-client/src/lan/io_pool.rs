@@ -7,8 +7,8 @@
 //! connection stays on one thread, so its bytes keep their order. The
 //! integrated server's own player, over an in-memory pipe, is served the same
 //! way: the pipe tells the thread when bytes arrive.
-use obsidian_protocol::connection::{ConnReader, ConnWriter, Pipe, Socket};
 use mio::{Events, Interest, Poll, Registry, Token, Waker};
+use obsidian_protocol::connection::{ConnReader, ConnWriter, Pipe, Socket};
 use std::{
     io::{ErrorKind, Read, Write},
     sync::{

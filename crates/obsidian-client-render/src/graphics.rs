@@ -1136,7 +1136,9 @@ impl Graphics {
                 "autoQuality" => g.auto_quality = flag(g.auto_quality),
                 "thermalGuard" => g.thermal_guard = flag(g.thermal_guard),
                 "lowPower" => g.low_power = flag(g.low_power),
-                "bufferAspect" => g.buffer_aspect = number(u32::from(g.buffer_aspect)).min(11) as u8,
+                "bufferAspect" => {
+                    g.buffer_aspect = number(u32::from(g.buffer_aspect)).min(11) as u8
+                }
                 "bufferResolution" => {
                     g.buffer_resolution = number(u32::from(g.buffer_resolution)).min(7) as u8
                 }
@@ -1272,8 +1274,10 @@ impl Graphics {
             bool_text(self.low_power),
             self.buffer_aspect,
             self.buffer_resolution,
-            crate::phone::buffer_size(self.buffer_aspect, self.buffer_resolution).map_or(0, |s| s.0),
-            crate::phone::buffer_size(self.buffer_aspect, self.buffer_resolution).map_or(0, |s| s.1),
+            crate::phone::buffer_size(self.buffer_aspect, self.buffer_resolution)
+                .map_or(0, |s| s.0),
+            crate::phone::buffer_size(self.buffer_aspect, self.buffer_resolution)
+                .map_or(0, |s| s.1),
             self.safe_zone,
             self.debug_size,
             self.shadow_rate,

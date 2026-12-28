@@ -368,7 +368,11 @@ impl Game<'_> {
             &mut view,
             &mut obs_view,
             kind,
-            entity.living.as_ref().map_or(4.0, |l| l.scale * l.camera_distance as f32) * pull,
+            entity
+                .living
+                .as_ref()
+                .map_or(4.0, |l| l.scale * l.camera_distance as f32)
+                * pull,
             |f, t| {
                 clip_world(
                     &mut rays,
@@ -676,7 +680,9 @@ impl Game<'_> {
     /// with `xRot` (`turn_rotation`).
     pub(super) fn turn_player(&mut self, xo: f64, yo: f64) {
         // obsidian:hook camara-carrera
-        if self.obs_libre_turn(xo, yo) { return; }
+        if self.obs_libre_turn(xo, yo) {
+            return;
+        }
         if self.studio.flying() {
             self.studio
                 .freecam
@@ -1034,7 +1040,9 @@ impl Game<'_> {
             props.get(item).is_some_and(|p| p.glint)
         };
         match stack {
-            Some(s) if s.has_foil(item_glint(&s.item)) => obsidian_client::mobs::render::ARMOR_GLINT,
+            Some(s) if s.has_foil(item_glint(&s.item)) => {
+                obsidian_client::mobs::render::ARMOR_GLINT
+            }
             _ => 0,
         }
     }

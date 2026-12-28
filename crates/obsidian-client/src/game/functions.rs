@@ -1726,8 +1726,10 @@ mod tests {
         .unwrap();
         game.build_registries();
         game.set_allow_commands(true);
-        let dir =
-            std::env::temp_dir().join(format!("obsidian-function-admission-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!(
+            "obsidian-function-admission-{}",
+            std::process::id()
+        ));
         let _ = std::fs::remove_dir_all(&dir);
         let pack = dir.join("datapacks/admission");
         let functions = pack.join("data/h144/function");

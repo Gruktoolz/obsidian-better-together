@@ -475,15 +475,15 @@ impl Sprites {
         per_tile: bool,
     ) -> Result<Vec<Option<u32>>> {
         let path = crate::atlas_sources::texture_path(root, name, "textures");
-        let metadata = match obsidian_core::prepared_files::read_to_string(
-            &path.with_extension("png.mcmeta"),
-        ) {
-            Ok(text) => Some(serde_json::from_str::<
-                BTreeMap<String, Box<serde_json::value::RawValue>>,
-            >(&text)?),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
-            Err(error) => return Err(error.into()),
-        };
+        let metadata =
+            match obsidian_core::prepared_files::read_to_string(&path.with_extension("png.mcmeta"))
+            {
+                Ok(text) => Some(serde_json::from_str::<
+                    BTreeMap<String, Box<serde_json::value::RawValue>>,
+                >(&text)?),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+                Err(error) => return Err(error.into()),
+            };
         let animation = metadata
             .as_ref()
             .and_then(|m| m.get("animation"))
@@ -586,15 +586,15 @@ impl Sprites {
         Self::decode_file(&path, name)
     }
     fn decode_file(path: &Path, name: &str) -> Result<crate::sprite_cache::Decoded> {
-        let metadata = match obsidian_core::prepared_files::read_to_string(
-            &path.with_extension("png.mcmeta"),
-        ) {
-            Ok(text) => Some(serde_json::from_str::<
-                BTreeMap<String, Box<serde_json::value::RawValue>>,
-            >(&text)?),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
-            Err(error) => return Err(error.into()),
-        };
+        let metadata =
+            match obsidian_core::prepared_files::read_to_string(&path.with_extension("png.mcmeta"))
+            {
+                Ok(text) => Some(serde_json::from_str::<
+                    BTreeMap<String, Box<serde_json::value::RawValue>>,
+                >(&text)?),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+                Err(error) => return Err(error.into()),
+            };
         let animation_text = metadata
             .as_ref()
             .and_then(|v| v.get("animation"))
@@ -1026,7 +1026,8 @@ mod tests {
     }
     #[test]
     fn files_outside_textures_load_by_path() {
-        let root = std::env::temp_dir().join(format!("obsidian-sprite-file-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("obsidian-sprite-file-{}", std::process::id()));
         let tile = "assets/minecraft/optifine/ctm/glass/0.png";
         fs::create_dir_all(root.join(tile).parent().unwrap()).unwrap();
         let mut encoder = png::Encoder::new(File::create(root.join(tile)).unwrap(), 16, 16);

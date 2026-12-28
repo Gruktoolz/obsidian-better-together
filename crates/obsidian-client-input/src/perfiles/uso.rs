@@ -18,11 +18,49 @@ pub enum Uso {
 
 /// Foods and drinks (vanilla ids without the namespace); anything ending in `_bucket` that is not milk is a pulse.
 const COMIDA: &[&str] = &[
-    "apple", "golden_apple", "enchanted_golden_apple", "bread", "cookie", "melon_slice", "dried_kelp", "carrot", "golden_carrot",
-    "potato", "baked_potato", "poisonous_potato", "beetroot", "sweet_berries", "glow_berries", "chorus_fruit", "pumpkin_pie",
-    "beef", "cooked_beef", "porkchop", "cooked_porkchop", "chicken", "cooked_chicken", "mutton", "cooked_mutton", "rabbit",
-    "cooked_rabbit", "cod", "cooked_cod", "salmon", "cooked_salmon", "tropical_fish", "pufferfish", "rotten_flesh", "spider_eye",
-    "mushroom_stew", "rabbit_stew", "beetroot_soup", "suspicious_stew", "honey_bottle", "milk_bucket", "potion", "ominous_bottle",
+    "apple",
+    "golden_apple",
+    "enchanted_golden_apple",
+    "bread",
+    "cookie",
+    "melon_slice",
+    "dried_kelp",
+    "carrot",
+    "golden_carrot",
+    "potato",
+    "baked_potato",
+    "poisonous_potato",
+    "beetroot",
+    "sweet_berries",
+    "glow_berries",
+    "chorus_fruit",
+    "pumpkin_pie",
+    "beef",
+    "cooked_beef",
+    "porkchop",
+    "cooked_porkchop",
+    "chicken",
+    "cooked_chicken",
+    "mutton",
+    "cooked_mutton",
+    "rabbit",
+    "cooked_rabbit",
+    "cod",
+    "cooked_cod",
+    "salmon",
+    "cooked_salmon",
+    "tropical_fish",
+    "pufferfish",
+    "rotten_flesh",
+    "spider_eye",
+    "mushroom_stew",
+    "rabbit_stew",
+    "beetroot_soup",
+    "suspicious_stew",
+    "honey_bottle",
+    "milk_bucket",
+    "potion",
+    "ominous_bottle",
 ];
 
 pub fn clasificar(item: &str) -> Uso {
@@ -30,10 +68,18 @@ pub fn clasificar(item: &str) -> Uso {
     if id.is_empty() || id == "air" {
         return Uso::Golpe;
     }
-    if ["_sword", "_axe", "_pickaxe", "_shovel", "_hoe", "_spear"].iter().any(|s| id.ends_with(s)) || matches!(id, "mace" | "shears") {
+    if ["_sword", "_axe", "_pickaxe", "_shovel", "_hoe", "_spear"]
+        .iter()
+        .any(|s| id.ends_with(s))
+        || matches!(id, "mace" | "shears")
+    {
         return Uso::Golpe;
     }
-    if matches!(id, "bow" | "crossbow" | "trident" | "shield" | "spyglass" | "goat_horn" | "brush") || COMIDA.contains(&id) {
+    if matches!(
+        id,
+        "bow" | "crossbow" | "trident" | "shield" | "spyglass" | "goat_horn" | "brush"
+    ) || COMIDA.contains(&id)
+    {
         return Uso::Sostenido;
     }
     Uso::Pulso
@@ -45,15 +91,43 @@ mod pruebas {
 
     #[test]
     fn items_are_used_the_way_their_kind_needs() {
-        assert_eq!(clasificar("minecraft:bow"), Uso::Sostenido, "drawn and shot on release");
+        assert_eq!(
+            clasificar("minecraft:bow"),
+            Uso::Sostenido,
+            "drawn and shot on release"
+        );
         assert_eq!(clasificar("minecraft:crossbow"), Uso::Sostenido);
-        assert_eq!(clasificar("minecraft:golden_apple"), Uso::Sostenido, "eaten while held");
-        assert_eq!(clasificar("minecraft:milk_bucket"), Uso::Sostenido, "drunk, not poured");
+        assert_eq!(
+            clasificar("minecraft:golden_apple"),
+            Uso::Sostenido,
+            "eaten while held"
+        );
+        assert_eq!(
+            clasificar("minecraft:milk_bucket"),
+            Uso::Sostenido,
+            "drunk, not poured"
+        );
         assert_eq!(clasificar("minecraft:lava_bucket"), Uso::Pulso, "one pour");
         assert_eq!(clasificar("minecraft:water_bucket"), Uso::Pulso);
-        assert_eq!(clasificar("minecraft:oak_planks"), Uso::Pulso, "a block is placed");
-        assert_eq!(clasificar("minecraft:diamond_sword"), Uso::Golpe, "a weapon attacks");
-        assert_eq!(clasificar("minecraft:iron_pickaxe"), Uso::Golpe, "a tool mines");
-        assert_eq!(clasificar("minecraft:air"), Uso::Golpe, "an empty hand punches and mines");
+        assert_eq!(
+            clasificar("minecraft:oak_planks"),
+            Uso::Pulso,
+            "a block is placed"
+        );
+        assert_eq!(
+            clasificar("minecraft:diamond_sword"),
+            Uso::Golpe,
+            "a weapon attacks"
+        );
+        assert_eq!(
+            clasificar("minecraft:iron_pickaxe"),
+            Uso::Golpe,
+            "a tool mines"
+        );
+        assert_eq!(
+            clasificar("minecraft:air"),
+            Uso::Golpe,
+            "an empty hand punches and mines"
+        );
     }
 }

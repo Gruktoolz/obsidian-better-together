@@ -71,7 +71,11 @@ impl Resources {
     pub(super) fn threads(&self) -> usize {
         self.core.threads
     }
-    pub(super) fn player_arm(&self, slim: bool, left: bool) -> &Option<obsidian_client::mobs::Part> {
+    pub(super) fn player_arm(
+        &self,
+        slim: bool,
+        left: bool,
+    ) -> &Option<obsidian_client::mobs::Part> {
         let arms = if slim {
             &self.rest().player_arm_slim
         } else {

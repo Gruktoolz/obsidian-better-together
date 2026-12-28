@@ -106,7 +106,10 @@ impl Profile {
     fn cargo(self) -> (&'static str, &'static [&'static str]) {
         match self {
             Self::Performance => ("fast", &[]),
-            Self::Dev => ("fast", &["profile.fast.package.obsidian-client.opt-level=0"]),
+            Self::Dev => (
+                "fast",
+                &["profile.fast.package.obsidian-client.opt-level=0"],
+            ),
             Self::Release => ("release", &[]),
         }
     }
@@ -1313,7 +1316,8 @@ impl About {
     pub fn off_its_nightly(&self) -> bool {
         let nightly = self.base.strip_prefix("nightly-").and_then(|r| r.get(11..));
         self.base_obsidian.is_none()
-            && nightly.is_some_and(|commit| !commit.is_empty() && !self.obsidian.starts_with(commit))
+            && nightly
+                .is_some_and(|commit| !commit.is_empty() && !self.obsidian.starts_with(commit))
     }
 }
 

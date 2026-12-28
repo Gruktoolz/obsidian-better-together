@@ -4960,7 +4960,10 @@ impl Hub {
     }
     /// A stack a client sent (`SetCreativeModeSlot`), read with this
     /// server's registries.
-    pub fn stack_from_network(&self, s: &obsidian_protocol::item::Stack) -> crate::items::ItemStack {
+    pub fn stack_from_network(
+        &self,
+        s: &obsidian_protocol::item::Stack,
+    ) -> crate::items::ItemStack {
         crate::item_sync::from_network(s, &self.sync.builtin, &self.sync.dynamic)
     }
 

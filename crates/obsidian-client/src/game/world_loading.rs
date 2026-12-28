@@ -419,8 +419,9 @@ pub(super) fn preload_world_data(
                     }
                     // The loot data's item tables and the server's data both
                     // read the recipe folder: held here, it is read once.
-                    let _recipe_files =
-                        obsidian_client::json_folder::read(&resources.join("data/minecraft/recipe"));
+                    let _recipe_files = obsidian_client::json_folder::read(
+                        &resources.join("data/minecraft/recipe"),
+                    );
                     // The preload is the game's own data; the world's packs'
                     // tables are built when it opens (finish_open_world).
                     let _ = obsidian_client::structure_blocks::loot_data(

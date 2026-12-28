@@ -6,11 +6,11 @@ use crate::glass_ui::{self as ui, white};
 use glass_instance::{
     choice, choice_text, letter_tile, list_box, list_choice, loaders, section, tick, tile_image,
 };
+use new_instance::{NewKind, VersionList};
 use obsidian_launcher::instances::{self, Instance, Plays, Unkept};
 use obsidian_launcher::loaders::Loader;
 use obsidian_launcher::minecraft_versions::Kind as VersionKind;
 use obsidian_theme::glass::{fill, ink, radius};
-use new_instance::{NewKind, VersionList};
 use servers_page::Field;
 
 /// Mojang versions listed at most: the search finds the others.

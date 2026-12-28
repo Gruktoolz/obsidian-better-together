@@ -14,7 +14,7 @@
 //! Mojang only; the service gives back a session of its own, kept in memory here.
 use crate::i18n::tr;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};

@@ -543,7 +543,10 @@ fn confirm_link_labels(trusted: bool) -> [&'static str; 3] {
         ["gui.yes", "gui.copy_link_to_clipboard", "gui.no"]
     }
 }
-fn dialog_warning_layout(atlas: &obsidian_client::hud::HudAtlas, size: (f32, f32)) -> ConfirmLayout {
+fn dialog_warning_layout(
+    atlas: &obsidian_client::hud::HudAtlas,
+    size: (f32, f32),
+) -> ConfirmLayout {
     confirm_layout(
         &atlas.font,
         size,

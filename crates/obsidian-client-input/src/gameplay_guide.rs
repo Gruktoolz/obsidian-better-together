@@ -361,8 +361,14 @@ pub fn resolve_menu(f: &MenuFacts) -> Guide {
                 Confirm,
                 "obsidian.controller.direct_craft",
             )),
-            Some(Row::new(Extra, "obsidian.controller.guide.place_recipe_all")),
-            alternatives.then_some(Row::new(Alternate, "obsidian.controller.guide.alternatives")),
+            Some(Row::new(
+                Extra,
+                "obsidian.controller.guide.place_recipe_all",
+            )),
+            alternatives.then_some(Row::new(
+                Alternate,
+                "obsidian.controller.guide.alternatives",
+            )),
         ]
         .into_iter()
         .flatten()

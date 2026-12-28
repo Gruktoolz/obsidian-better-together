@@ -13,27 +13,69 @@ pub const COUNT: usize = 14;
 /// Índice fijo en `button_visibility` y en cada fila de `layouts`. No se serializa.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Control {
-    Move, Sprint, Jump, Sneak, Attack, Use, Chat, Pause, Settings, Inventory, Debug, Perspective, Offhand, Shield,
+    Move,
+    Sprint,
+    Jump,
+    Sneak,
+    Attack,
+    Use,
+    Chat,
+    Pause,
+    Settings,
+    Inventory,
+    Debug,
+    Perspective,
+    Offhand,
+    Shield,
 }
 
 impl Control {
     pub const ALL: [Control; COUNT] = [
-        Control::Move, Control::Sprint, Control::Jump, Control::Sneak, Control::Attack, Control::Use,
-        Control::Chat, Control::Pause, Control::Settings, Control::Inventory, Control::Debug,
-        Control::Perspective, Control::Offhand, Control::Shield,
+        Control::Move,
+        Control::Sprint,
+        Control::Jump,
+        Control::Sneak,
+        Control::Attack,
+        Control::Use,
+        Control::Chat,
+        Control::Pause,
+        Control::Settings,
+        Control::Inventory,
+        Control::Debug,
+        Control::Perspective,
+        Control::Offhand,
+        Control::Shield,
     ];
     pub fn index(self) -> usize {
         self as usize
     }
     /// Los que siguen visibles en la superposición de solo atajos.
     pub fn auxiliary(self) -> bool {
-        matches!(self, Control::Debug | Control::Chat | Control::Pause | Control::Settings | Control::Perspective)
+        matches!(
+            self,
+            Control::Debug
+                | Control::Chat
+                | Control::Pause
+                | Control::Settings
+                | Control::Perspective
+        )
     }
     /// Nombre en el editor de controles.
     pub fn label(self) -> &'static str {
         [
-            "Movement", "Sprint", "Jump / fly up", "Sneak / fly down", "Attack / mine", "Use / place", "Chat",
-            "Pause", "Touch settings", "Inventory", "Debug overlay (F3)", "Camera perspective (F5)", "Swap hands",
+            "Movement",
+            "Sprint",
+            "Jump / fly up",
+            "Sneak / fly down",
+            "Attack / mine",
+            "Use / place",
+            "Chat",
+            "Pause",
+            "Touch settings",
+            "Inventory",
+            "Debug overlay (F3)",
+            "Camera perspective (F5)",
+            "Swap hands",
             "Raise shield",
         ][self.index()]
     }
@@ -72,7 +114,11 @@ pub struct Placement {
 
 impl Default for Placement {
     fn default() -> Self {
-        Self { center: [0.5, 0.5], size: 0.15, opacity: 0.65 }
+        Self {
+            center: [0.5, 0.5],
+            size: 0.15,
+            opacity: 0.65,
+        }
     }
 }
 
@@ -88,7 +134,12 @@ impl Placement {
     /// Cuadrado `[x, y, w, h]` normalizado; `w = size / aspect`, `h = size`, centrado.
     pub fn rect(&self, aspect: f32) -> [f32; 4] {
         let w = self.size / aspect.max(0.1);
-        [self.center[0] - w / 2.0, self.center[1] - self.size / 2.0, w, self.size]
+        [
+            self.center[0] - w / 2.0,
+            self.center[1] - self.size / 2.0,
+            w,
+            self.size,
+        ]
     }
     /// Tamaño en [0.045, 0.45], centro en [0.025, 0.975], opacidad en [0, 1]; no finito → valor por defecto.
     pub fn sanitize(&mut self) {
@@ -127,7 +178,11 @@ pub struct Settings {
 }
 
 fn p(x: f32, y: f32, size: f32) -> Placement {
-    Placement { center: [x, y], size, opacity: 0.65 }
+    Placement {
+        center: [x, y],
+        size,
+        opacity: 0.65,
+    }
 }
 
 /// Fila de fábrica de un modo (orden de `Control::ALL`). Crosshair y Tap son idénticas.
@@ -136,8 +191,16 @@ pub fn factory_row(mode: Mode) -> [Placement; COUNT] {
     [
         p(0.13, 0.76, 0.32),
         p(0.72, 0.78, 0.105),
-        if dpad { p(0.90, 0.78, 0.14) } else { p(0.92, 0.78, 0.16) },
-        if dpad { p(0.13, 0.76, 0.10) } else { p(0.81, 0.86, 0.115) },
+        if dpad {
+            p(0.90, 0.78, 0.14)
+        } else {
+            p(0.92, 0.78, 0.16)
+        },
+        if dpad {
+            p(0.13, 0.76, 0.10)
+        } else {
+            p(0.81, 0.86, 0.115)
+        },
         p(0.80, 0.64, 0.16),
         p(0.92, 0.52, 0.16),
         p(0.46, 0.055, 0.075),
@@ -191,8 +254,10 @@ impl Default for Settings {
 impl Settings {
     /// Carga y sanea; archivo ausente, ilegible o JSON malo → valores por defecto.
     pub fn load(path: &Path) -> Self {
-        let mut s: Self =
-            std::fs::read_to_string(path).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        let mut s: Self = std::fs::read_to_string(path)
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default();
         s.sanitize();
         s
     }
@@ -200,7 +265,10 @@ impl Settings {
     /// Escribe `<ruta>.json.tmp` en JSON bonito y lo renombra encima.
     pub fn save(&self, path: &Path) -> std::io::Result<()> {
         let tmp = path.with_extension("json.tmp");
-        std::fs::write(&tmp, serde_json::to_string_pretty(self).map_err(std::io::Error::other)?)?;
+        std::fs::write(
+            &tmp,
+            serde_json::to_string_pretty(self).map_err(std::io::Error::other)?,
+        )?;
         std::fs::rename(tmp, path)
     }
 
@@ -241,7 +309,9 @@ impl Settings {
             _ => {}
         }
         match c {
-            Control::Sprint => self.sprint_button && self.mode != Mode::Dpad && !self.sprint_with_joystick,
+            Control::Sprint => {
+                self.sprint_button && self.mode != Mode::Dpad && !self.sprint_with_joystick
+            }
             Control::Attack | Control::Use => self.crosshair(),
             Control::Offhand => self.offhand_button,
             Control::Shield => self.shield_button && !self.visible(Control::Use),
@@ -252,8 +322,12 @@ impl Settings {
     /// Ranura de la fila: en Dpad con `swap_jump_sneak`, Jump y Sneak intercambian la suya.
     fn slot(&self, c: Control) -> usize {
         match c {
-            Control::Jump if self.mode == Mode::Dpad && self.swap_jump_sneak => Control::Sneak.index(),
-            Control::Sneak if self.mode == Mode::Dpad && self.swap_jump_sneak => Control::Jump.index(),
+            Control::Jump if self.mode == Mode::Dpad && self.swap_jump_sneak => {
+                Control::Sneak.index()
+            }
+            Control::Sneak if self.mode == Mode::Dpad && self.swap_jump_sneak => {
+                Control::Jump.index()
+            }
             _ => c.index(),
         }
     }
@@ -287,14 +361,19 @@ impl Settings {
             pl.center[0] = mirror(new);
             pl.size = pl.size.min(a * 0.12);
         }
-        let factory_swap = c == Control::Offhand && self.saved(c).center == [0.80, 0.96] && pl.size == 0.075;
+        let factory_swap =
+            c == Control::Offhand && self.saved(c).center == [0.80, 0.96] && pl.size == 0.075;
         pl.size = (pl.size * self.button_scale).min(a).min(1.0);
         let (hx, hy) = (pl.size / a / 2.0, pl.size / 2.0);
-        pl.center = [pl.center[0].clamp(hx, 1.0 - hx), pl.center[1].clamp(hy, 1.0 - hy)];
+        pl.center = [
+            pl.center[0].clamp(hx, 1.0 - hx),
+            pl.center[1].clamp(hy, 1.0 - hy),
+        ];
         if factory_swap {
             let inv = self.fit(Control::Inventory, aspect);
             let side = if self.left_handed { -1.0 } else { 1.0 };
-            pl.center[0] = (inv.center[0] + side * ((inv.size + pl.size) / 2.0 + 0.015) / a).clamp(hx, 1.0 - hx);
+            pl.center[0] = (inv.center[0] + side * ((inv.size + pl.size) / 2.0 + 0.015) / a)
+                .clamp(hx, 1.0 - hx);
         }
         pl
     }
@@ -311,7 +390,10 @@ impl Settings {
             return None;
         }
         let home = self.fit(Control::Move, aspect).center;
-        let (w, h) = (self.dynamic_area_x.clamp(0.0, 1.0), self.dynamic_area_y.clamp(0.0, 1.0));
+        let (w, h) = (
+            self.dynamic_area_x.clamp(0.0, 1.0),
+            self.dynamic_area_y.clamp(0.0, 1.0),
+        );
         if w == 0.0 || h == 0.0 {
             return None;
         }
@@ -338,7 +420,11 @@ mod tests {
         let s = Settings::default();
         let want = |c: Control, x: f32, y: f32, size: f32, row: usize| {
             let pl = s.layouts[row][c.index()];
-            assert_eq!((pl.center, pl.size, pl.opacity), ([x, y], size, 0.65), "{c:?} fila {row}");
+            assert_eq!(
+                (pl.center, pl.size, pl.opacity),
+                ([x, y], size, 0.65),
+                "{c:?} fila {row}"
+            );
         };
         for row in 0..2 {
             want(Control::Move, 0.13, 0.76, 0.32, row);
@@ -359,7 +445,11 @@ mod tests {
 
     #[test]
     fn dpad_swap_trades_slots_only_in_dpad() {
-        let mut s = Settings { mode: Mode::Dpad, swap_jump_sneak: true, ..Settings::default() };
+        let mut s = Settings {
+            mode: Mode::Dpad,
+            swap_jump_sneak: true,
+            ..Settings::default()
+        };
         assert_eq!(s.placement(Control::Jump).center, [0.13, 0.76]);
         assert_eq!(s.placement(Control::Sneak).size, 0.14);
         s.mode = Mode::Tap;
@@ -397,7 +487,13 @@ mod tests {
         for aspect in [0.4, 1.78] {
             for c in Control::ALL {
                 let r = s.rect(c, aspect);
-                assert!(r[0] >= -1e-6 && r[1] >= -1e-6 && r[0] + r[2] <= 1.0001 && r[1] + r[3] <= 1.0001, "{c:?} {aspect}");
+                assert!(
+                    r[0] >= -1e-6
+                        && r[1] >= -1e-6
+                        && r[0] + r[2] <= 1.0001
+                        && r[1] + r[3] <= 1.0001,
+                    "{c:?} {aspect}"
+                );
             }
         }
     }
@@ -406,9 +502,15 @@ mod tests {
     fn portrait_spread_only_untouched_factory_buttons() {
         let mut s = Settings::default();
         let aspect = 480.0 / 854.0;
-        let xs: Vec<f32> = [Control::Debug, Control::Chat, Control::Pause, Control::Settings, Control::Perspective]
-            .map(|c| s.fit(c, aspect).center[0])
-            .to_vec();
+        let xs: Vec<f32> = [
+            Control::Debug,
+            Control::Chat,
+            Control::Pause,
+            Control::Settings,
+            Control::Perspective,
+        ]
+        .map(|c| s.fit(c, aspect).center[0])
+        .to_vec();
         for (got, want) in xs.iter().zip([0.18, 0.34, 0.50, 0.66, 0.82]) {
             assert!(near(*got, want), "{got} != {want}");
         }
@@ -444,13 +546,30 @@ mod tests {
 
     #[test]
     fn sanitize_clamps_and_replaces_non_finite() {
-        let mut pl = Placement { center: [2.0, -1.0], size: 9.0, opacity: 3.0 };
+        let mut pl = Placement {
+            center: [2.0, -1.0],
+            size: 9.0,
+            opacity: 3.0,
+        };
         pl.sanitize();
-        assert_eq!((pl.center, pl.size, pl.opacity), ([0.975, 0.025], 0.45, 1.0));
-        let mut pl = Placement { center: [f32::NAN, f32::INFINITY], size: f32::NAN, opacity: f32::NAN };
+        assert_eq!(
+            (pl.center, pl.size, pl.opacity),
+            ([0.975, 0.025], 0.45, 1.0)
+        );
+        let mut pl = Placement {
+            center: [f32::NAN, f32::INFINITY],
+            size: f32::NAN,
+            opacity: f32::NAN,
+        };
         pl.sanitize();
         assert_eq!((pl.center, pl.size, pl.opacity), ([0.5, 0.5], 0.15, 0.65));
-        let mut s = Settings { mode: Mode::Tap, split_controls: true, sensitivity: f32::NAN, button_scale: 9.0, ..Settings::default() };
+        let mut s = Settings {
+            mode: Mode::Tap,
+            split_controls: true,
+            sensitivity: f32::NAN,
+            button_scale: 9.0,
+            ..Settings::default()
+        };
         s.button_visibility[3] = 7;
         s.dynamic_area_x = f32::NAN;
         s.dynamic_area_y = 4.0;
@@ -459,20 +578,33 @@ mod tests {
         s.sanitize();
         assert!(!s.split_controls && s.button_visibility[3] == 0);
         assert_eq!(s.sensitivity_horizontal, 1.0);
-        assert_eq!((s.sensitivity, s.sensitivity_vertical, s.button_scale, s.dynamic_area_x, s.dynamic_area_y), (1.0, 0.1, 2.0, 0.25, 1.0));
+        assert_eq!(
+            (
+                s.sensitivity,
+                s.sensitivity_vertical,
+                s.button_scale,
+                s.dynamic_area_x,
+                s.dynamic_area_y
+            ),
+            (1.0, 0.1, 2.0, 0.25, 1.0)
+        );
     }
 
     #[test]
     fn visibility_follows_scheme_and_overrides() {
         let mut s = Settings::default();
-        assert!(s.visible(Control::Attack) && s.visible(Control::Use) && s.visible(Control::Sprint));
+        assert!(
+            s.visible(Control::Attack) && s.visible(Control::Use) && s.visible(Control::Sprint)
+        );
         assert!(!s.visible(Control::Offhand) && !s.visible(Control::Shield));
         s.offhand_button = true;
         s.button_visibility[Control::Use.index()] = HIDDEN;
         assert!(s.visible(Control::Offhand) && s.visible(Control::Shield));
         s.mode = Mode::Tap;
         s.button_visibility[Control::Use.index()] = FOLLOW_SCHEME;
-        assert!(s.visible(Control::Shield) && !s.visible(Control::Use) && !s.visible(Control::Attack));
+        assert!(
+            s.visible(Control::Shield) && !s.visible(Control::Use) && !s.visible(Control::Attack)
+        );
         s.mode = Mode::Dpad;
         assert!(!s.visible(Control::Sprint));
         s.split_controls = true;
@@ -484,7 +616,10 @@ mod tests {
 
     #[test]
     fn dynamic_strip_mirrors_and_ignores_scale() {
-        let mut s = Settings { dynamic_joystick: true, ..Settings::default() };
+        let mut s = Settings {
+            dynamic_joystick: true,
+            ..Settings::default()
+        };
         let a = s.dynamic_area(2.0).unwrap();
         assert_eq!((a[0], a[2], a[3]), (0.0, 0.25, 1.0));
         s.button_scale = 2.0;
@@ -494,7 +629,11 @@ mod tests {
         assert!(near(b[0] + b[2], 1.0));
         s.dynamic_area_y = 0.4;
         let c = s.dynamic_area(2.0).unwrap();
-        assert!(c[1] >= 0.0 && c[1] + c[3] <= 1.0 && near(c[1], s.fit(Control::Move, 2.0).center[1] - 0.2));
+        assert!(
+            c[1] >= 0.0
+                && c[1] + c[3] <= 1.0
+                && near(c[1], s.fit(Control::Move, 2.0).center[1] - 0.2)
+        );
         s.dynamic_area_x = 0.0;
         assert!(s.dynamic_area(2.0).is_none());
         s.dynamic_area_x = 0.3;
@@ -504,19 +643,45 @@ mod tests {
 
     #[test]
     fn serde_keys_defaults_and_unknown_fields() {
-        let s: Settings = serde_json::from_str(r#"{"mode":"dpad","left_handed":true,"zzz":1}"#).unwrap();
-        assert_eq!((s.mode, s.left_handed, s.button_scale, s.shield_button), (Mode::Dpad, true, 1.0, true));
+        let s: Settings =
+            serde_json::from_str(r#"{"mode":"dpad","left_handed":true,"zzz":1}"#).unwrap();
+        assert_eq!(
+            (s.mode, s.left_handed, s.button_scale, s.shield_button),
+            (Mode::Dpad, true, 1.0, true)
+        );
         assert!(serde_json::from_str::<Settings>(r#"{"mode":"Tap"}"#).is_err());
         let j = serde_json::to_value(Settings::default()).unwrap();
         for k in [
-            "mode", "split_controls", "left_handed", "swap_jump_sneak", "sprint_button", "sprint_with_joystick",
-            "offhand_button", "shield_button", "button_visibility", "layouts", "sensitivity", "sensitivity_horizontal",
-            "sensitivity_vertical", "sprint_toggle", "crosshair_gestures", "attack_button_look", "contextual_interact",
-            "dynamic_joystick", "dynamic_area_x", "dynamic_area_y", "button_scale",
+            "mode",
+            "split_controls",
+            "left_handed",
+            "swap_jump_sneak",
+            "sprint_button",
+            "sprint_with_joystick",
+            "offhand_button",
+            "shield_button",
+            "button_visibility",
+            "layouts",
+            "sensitivity",
+            "sensitivity_horizontal",
+            "sensitivity_vertical",
+            "sprint_toggle",
+            "crosshair_gestures",
+            "attack_button_look",
+            "contextual_interact",
+            "dynamic_joystick",
+            "dynamic_area_x",
+            "dynamic_area_y",
+            "button_scale",
         ] {
             assert!(j.get(k).is_some(), "falta {k}");
         }
-        assert_eq!(j["layouts"][1][0]["center"][0].as_f64().map(|v| (v * 100.0).round()), Some(13.0));
+        assert_eq!(
+            j["layouts"][1][0]["center"][0]
+                .as_f64()
+                .map(|v| (v * 100.0).round()),
+            Some(13.0)
+        );
         assert_eq!(j["mode"], "crosshair");
     }
 
@@ -528,10 +693,17 @@ mod tests {
         assert_eq!(Settings::load(&path), Settings::default());
         std::fs::write(&path, "{ no es json").unwrap();
         assert_eq!(Settings::load(&path), Settings::default());
-        std::fs::write(&path, r#"{"mode":"tap","split_controls":true,"button_scale":50.0}"#).unwrap();
+        std::fs::write(
+            &path,
+            r#"{"mode":"tap","split_controls":true,"button_scale":50.0}"#,
+        )
+        .unwrap();
         let s = Settings::load(&path);
         assert!(!s.split_controls && s.button_scale == 2.0);
-        let s = Settings { left_handed: true, ..Settings::default() };
+        let s = Settings {
+            left_handed: true,
+            ..Settings::default()
+        };
         s.save(&path).unwrap();
         assert!(!dir.join("touch.json.tmp").exists());
         assert!(Settings::load(&path).left_handed);

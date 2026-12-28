@@ -3132,7 +3132,11 @@ impl Game<'_> {
 
     /// `ServerLevel.getEntity(id)`'s `Entity.saveWithoutId`: the player or
     /// other entity of the level in place with that network id.
-    fn level_entity_tag(&mut self, host: &mut LanHost, id: i32) -> Option<obsidian_world::nbt::Tag> {
+    fn level_entity_tag(
+        &mut self,
+        host: &mut LanHost,
+        id: i32,
+    ) -> Option<obsidian_world::nbt::Tag> {
         use super::commands::Target;
         let player = host
             .hub
@@ -4569,7 +4573,8 @@ impl Game<'_> {
                     );
                     // Only a message for everyone is logged (`broadcastSystemMessage`).
                     if board.players_team(&name).is_none_or(|t| {
-                        t.death_message_visibility == obsidian_client::scoreboard::Visibility::Always
+                        t.death_message_visibility
+                            == obsidian_client::scoreboard::Visibility::Always
                     }) {
                         super::dedicated::log("INFO", &format!("System chat: {}", text.plain()));
                     }
@@ -6224,7 +6229,10 @@ impl Game<'_> {
     }
 }
 
-fn captured_block_break(sound: &obsidian_client::audio::CapturedSound, blocks: &[[f64; 3]]) -> bool {
+fn captured_block_break(
+    sound: &obsidian_client::audio::CapturedSound,
+    blocks: &[[f64; 3]],
+) -> bool {
     sound.entity.is_none()
         && blocks
             .iter()
@@ -6472,7 +6480,9 @@ mod swing_echo_tests {
     use super::ItemStack;
     use crate::game::{Audio, Game, Options, Progress, Settings, load_resources};
     use obsidian_client::chunk::Chunk;
-    use obsidian_client::lan::{Joined, NetConfig, Out, PlayerSender, guest::Guest, hub::HubConfig};
+    use obsidian_client::lan::{
+        Joined, NetConfig, Out, PlayerSender, guest::Guest, hub::HubConfig,
+    };
     use obsidian_core::position::ChunkPos;
     use obsidian_protocol::packets::{
         configuration::ClientInformation,
@@ -7181,7 +7191,9 @@ mod item_on_block_cooldown_tests {
     use super::ItemStack;
     use crate::game::{Audio, Game, Options, Progress, Settings, load_resources};
     use obsidian_client::chunk::Chunk;
-    use obsidian_client::lan::{Joined, NetConfig, Out, PlayerSender, guest::Guest, hub::HubConfig};
+    use obsidian_client::lan::{
+        Joined, NetConfig, Out, PlayerSender, guest::Guest, hub::HubConfig,
+    };
     use obsidian_core::position::ChunkPos;
     use obsidian_protocol::packets::{
         configuration::ClientInformation,
@@ -7300,7 +7312,10 @@ mod item_on_block_cooldown_tests {
         planks.data_mut().set_other(
             "minecraft:use_cooldown",
             Some(obsidian_world::nbt::Tag::compound([
-                ("seconds", obsidian_world::nbt::Tag::Float(30.0f32.to_bits())),
+                (
+                    "seconds",
+                    obsidian_world::nbt::Tag::Float(30.0f32.to_bits()),
+                ),
                 (
                     "cooldown_group",
                     obsidian_world::nbt::Tag::String("probe:group".into()),

@@ -1138,8 +1138,9 @@ impl Game<'_> {
         }
         self.tick_raids();
         self.lan_synced_since(from);
-        let ticked =
-            obsidian_client::spans::time("tick_creature_entities", || self.tick_creature_entities());
+        let ticked = obsidian_client::spans::time("tick_creature_entities", || {
+            self.tick_creature_entities()
+        });
         self.dismount_underwater_mob_riders();
         ticked
     }
@@ -1392,8 +1393,13 @@ impl Game<'_> {
                 ticked.insert(mobs[i].id);
                 // `obsidian-report`'s cost by mob type (tick_profile.rs).
                 let sampled = super::tick_profile::start().map(|t| (t, mobs[i].kind.clone()));
-                let kept =
-                    obsidian_client::mobs::riders::tick(&mut mobs, i, &w, &mut scratch, &mut events);
+                let kept = obsidian_client::mobs::riders::tick(
+                    &mut mobs,
+                    i,
+                    &w,
+                    &mut scratch,
+                    &mut events,
+                );
                 if let Some((started, kind)) = sampled {
                     super::tick_profile::add(level_id, &kind, started);
                 }
@@ -4766,7 +4772,8 @@ impl Game<'_> {
                         obsidian_client::arrows::finish_entity_hit(p, &scene, EntityHit::Deflected);
                         let a = p.arrow.as_mut().expect("an arrow");
                         arrow_events.extend(a.events.drain(..).map(|e| {
-                            if ordinary_arrow && e == obsidian_client::arrows::ArrowEvent::ShootEvent
+                            if ordinary_arrow
+                                && e == obsidian_client::arrows::ArrowEvent::ShootEvent
                             {
                                 shoot_events.push((p.owner, p.guest, p.position.components()));
                             }
@@ -5247,7 +5254,11 @@ impl Game<'_> {
     fn finish_arrow_hit(&mut self, mut arrow: Projectile, outcome: EntityHit) {
         let keep = {
             let rain = self.arrow_rain();
-            obsidian_client::arrows::finish_entity_hit(&mut arrow, &self.arrow_scene(&rain), outcome)
+            obsidian_client::arrows::finish_entity_hit(
+                &mut arrow,
+                &self.arrow_scene(&rain),
+                outcome,
+            )
         };
         let Some(a) = arrow.arrow.as_mut() else {
             return;
@@ -7754,8 +7765,9 @@ fn to_loot(stack: &ItemStack) -> obsidian_world::loot::LootStack {
     let components = stack
         .custom_data()
         .map(|data| {
-            let snbt =
-                obsidian_world::snbt_text::to_snbt(&obsidian_world::nbt::Tag::Compound(data.clone()));
+            let snbt = obsidian_world::snbt_text::to_snbt(&obsidian_world::nbt::Tag::Compound(
+                data.clone(),
+            ));
             (
                 "minecraft:custom_data".to_owned(),
                 serde_json::Value::String(snbt),

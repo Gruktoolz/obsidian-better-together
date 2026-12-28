@@ -177,7 +177,8 @@ impl Game<'_> {
                         ),
                         action,
                     ) {
-                        if self.shared_default_acts(button, obsidian_client::keybinds::key_name(key))
+                        if self
+                            .shared_default_acts(button, obsidian_client::keybinds::key_name(key))
                         {
                             self.mouse_mapping(button, pressed, Source::Keyboard)?;
                         }
@@ -486,6 +487,7 @@ impl Game<'_> {
 
     /// What a physical device asks the player to do, including keys and the D-pad: the touch
     /// joystick's knob uses this so keyboard and gamepad movement is visible on screen too.
+    #[cfg(target_os = "android")]
     pub(super) fn input_visual_move(&self) -> Option<[f32; 2]> {
         if let Some(stick) = self.input_move() {
             return Some(stick);
@@ -557,7 +559,8 @@ impl Game<'_> {
         let Some(stick) = self.input_move() else {
             return false;
         };
-        let [forward, backward, left, right] = obsidian_client::gamepad::eight_direction_keys(stick);
+        let [forward, backward, left, right] =
+            obsidian_client::gamepad::eight_direction_keys(stick);
         match key {
             KeyCode::KeyW => forward,
             KeyCode::KeyS => backward,

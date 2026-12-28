@@ -1535,8 +1535,12 @@ fn compile(
     std::thread::scope(|scope| {
         for _ in 0..threads {
             // Without the big stack the thread still builds (what it did before).
-            if std::thread::Builder::new().stack_size(WORKER_STACK).spawn_scoped(scope, &work).is_err() {
-                scope.spawn(&work);
+            if std::thread::Builder::new()
+                .stack_size(WORKER_STACK)
+                .spawn_scoped(scope, work)
+                .is_err()
+            {
+                scope.spawn(work);
             }
         }
     });
@@ -2428,7 +2432,9 @@ impl PackPost {
         // Short of memory: the serial rebuild below would only compile the rest again; the pack is off.
         if refused == OUT_OF_MEMORY {
             return Err(Refused {
-                reason: format!("the phone ran short of memory while building {program}; the pack is off"),
+                reason: format!(
+                    "the phone ran short of memory while building {program}; the pack is off"
+                ),
                 notes: built.notes,
             });
         }
@@ -5080,7 +5086,8 @@ impl PackPost {
     ) {
         // The shadow update rate (`phone::shadow_begin`): between updates the last map stands.
         // obsidian:hook shaders-moviles
-        if crate::phone::shadow_reusing() && self.shadow_targets.is_some() && self.images.is_empty() {
+        if crate::phone::shadow_reusing() && self.shadow_targets.is_some() && self.images.is_empty()
+        {
             crate::phone::note_shadow_pass(true);
             return;
         }

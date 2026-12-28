@@ -23,7 +23,10 @@ use winit::{
 #[derive(Debug)]
 pub enum ImeInput {
     Commit(String),
-    Delete { before: u32, after: u32 },
+    Delete {
+        before: u32,
+        after: u32,
+    },
     Action(i32),
     /// Back, the button or the gesture.
     Back,
@@ -70,8 +73,12 @@ fn call_activity_text_method(method: &str) {
                 jni::jni_str!("openControlsEditor"),
                 jni::jni_sig!("(ZZ)V"),
                 &[
-                    jni::JValue::Bool(OPEN_EDITOR_ARGS.load(std::sync::atomic::Ordering::Relaxed) & 1 != 0),
-                    jni::JValue::Bool(OPEN_EDITOR_ARGS.load(std::sync::atomic::Ordering::Relaxed) & 2 != 0),
+                    jni::JValue::Bool(
+                        OPEN_EDITOR_ARGS.load(std::sync::atomic::Ordering::Relaxed) & 1 != 0,
+                    ),
+                    jni::JValue::Bool(
+                        OPEN_EDITOR_ARGS.load(std::sync::atomic::Ordering::Relaxed) & 2 != 0,
+                    ),
                 ],
             )?,
             "hideObsidianTextInput" => env.call_method(
@@ -123,11 +130,15 @@ pub fn register_clipboard() {
 /// How much Android stretches the game's buffer to the screen, per axis (1, 1: not stretched):
 /// the screen's size over the size the player picked (module `shaders-moviles`).
 pub fn surface_stretch() -> (f64, f64) {
-    let (Some(app), Some((w, h))) = (APP.get(), winit::platform::android::surface_size_override()) else {
+    let (Some(app), Some((w, h))) = (APP.get(), winit::platform::android::surface_size_override())
+    else {
         return (1.0, 1.0);
     };
     match app.native_window() {
-        Some(window) if w > 0 && h > 0 => (f64::from(window.width()) / f64::from(w), f64::from(window.height()) / f64::from(h)),
+        Some(window) if w > 0 && h > 0 => (
+            f64::from(window.width()) / f64::from(w),
+            f64::from(window.height()) / f64::from(h),
+        ),
         _ => (1.0, 1.0),
     }
 }
@@ -200,20 +211,27 @@ static EVENT_LOOP_PROXY: OnceLock<EventLoopProxy<()>> = OnceLock::new();
 /// Android 11+; `...WithChangeStrategy` when there is one, so a panel that must blink to change mode may). The symbols are looked up
 /// at run time: on Android 8 to 10 there is nothing to ask. See `obsidian_refresco.rs`.
 pub fn set_surface_frame_rate(hz: f32) {
-    let Some(window) = APP.get().and_then(|app| app.native_window()) else { return };
+    let Some(window) = APP.get().and_then(|app| app.native_window()) else {
+        return;
+    };
     let ptr: *mut std::ffi::c_void = window.ptr().as_ptr().cast();
     // SAFETY: the symbols are libandroid's and the pointer is the live surface's, valid while `window` is held.
     unsafe {
-        let with_strategy = dlsym(std::ptr::null_mut(), c"ANativeWindow_setFrameRateWithChangeStrategy".as_ptr());
+        let with_strategy = dlsym(
+            std::ptr::null_mut(),
+            c"ANativeWindow_setFrameRateWithChangeStrategy".as_ptr(),
+        );
         if !with_strategy.is_null() {
             // compatibility DEFAULT (0), strategy ALWAYS (1)
-            let f: unsafe extern "C" fn(*mut std::ffi::c_void, f32, i8, i8) -> i32 = std::mem::transmute(with_strategy);
+            let f: unsafe extern "C" fn(*mut std::ffi::c_void, f32, i8, i8) -> i32 =
+                std::mem::transmute(with_strategy);
             f(ptr, hz, 0, 1);
             return;
         }
         let plain = dlsym(std::ptr::null_mut(), c"ANativeWindow_setFrameRate".as_ptr());
         if !plain.is_null() {
-            let f: unsafe extern "C" fn(*mut std::ffi::c_void, f32, i8) -> i32 = std::mem::transmute(plain);
+            let f: unsafe extern "C" fn(*mut std::ffi::c_void, f32, i8) -> i32 =
+                std::mem::transmute(plain);
             f(ptr, hz, 0);
         }
     }
@@ -225,7 +243,10 @@ pub fn set_surface_frame_rate(hz: f32) {
 /// Obsidian (controles-perfiles): opens the profile controls' editor (the launcher's own) over the game.
 /// `overlay`: over the running game (the game shows behind it); `inventory`: opens on the inventory's controls.
 pub fn open_controls_editor(overlay: bool, inventory: bool) {
-    OPEN_EDITOR_ARGS.store(u8::from(overlay) | (u8::from(inventory) << 1), std::sync::atomic::Ordering::Relaxed);
+    OPEN_EDITOR_ARGS.store(
+        u8::from(overlay) | (u8::from(inventory) << 1),
+        std::sync::atomic::Ordering::Relaxed,
+    );
     call_activity_text_method("openControlsEditor");
 }
 static OPEN_EDITOR_ARGS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -341,7 +362,6 @@ pub fn run(app: AndroidApp) {
     // The same start as the desktop executable: logging, crash reports, hooks, then the game.
     crate::entry::main();
 }
-
 
 static THERMAL_STATUS: AtomicU32 = AtomicU32::new(0);
 

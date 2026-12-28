@@ -20,7 +20,8 @@ impl Scratch {
         self.0.join("Obsidian.app")
     }
     fn retired(&self, generation: u32) -> PathBuf {
-        self.0.join(format!(".Obsidian.app.old-1-{generation:032x}"))
+        self.0
+            .join(format!(".Obsidian.app.old-1-{generation:032x}"))
     }
 }
 impl Drop for Scratch {

@@ -488,7 +488,8 @@ impl Game<'_> {
             "minecraft:armor_stand",
             &own,
         );
-        if let Some(mut loaded) = obsidian_client::entity_nbt::armor_stand_from_nbt(&raw, stand.id) {
+        if let Some(mut loaded) = obsidian_client::entity_nbt::armor_stand_from_nbt(&raw, stand.id)
+        {
             loaded.first_tick = stand.first_tick;
             loaded.yaw = stand.yaw;
             loaded.previous_yaw = stand.previous_yaw;
@@ -855,8 +856,9 @@ impl Game<'_> {
         let pos = [p.x.floor() as i32, p.y.floor() as i32, p.z.floor() as i32];
         let mut stand = ItemStack::new("minecraft:armor_stand", 1);
         if let Some(name) = &self.armor_stands[i].custom_name {
-            stand.data_mut().custom_name =
-                Some(obsidian_client::scoreboard::component_tag(&name.component()));
+            stand.data_mut().custom_name = Some(obsidian_client::scoreboard::component_tag(
+                &name.component(),
+            ));
         }
         self.pop_resource(pos, stand);
         // ArmorStand.kill(level, the causing entity), after the drops.

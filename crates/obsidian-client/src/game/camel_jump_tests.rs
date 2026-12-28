@@ -117,7 +117,9 @@ fn run(game: &mut Game<'_>, command: &str) -> (bool, Vec<String>) {
     let said = game.chat_capture.take().unwrap_or_default();
     (
         ok,
-        said.iter().map(obsidian_client::text::Text::plain).collect(),
+        said.iter()
+            .map(obsidian_client::text::Text::plain)
+            .collect(),
     )
 }
 

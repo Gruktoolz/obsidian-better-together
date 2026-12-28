@@ -16,8 +16,8 @@ use super::{
 };
 use crate::block_properties::{BlockPropertiesRegistry, BlockProperty, BoundBlockProperty};
 use crate::registry::{BlockRegistry, BlockStateId, BlockStateJsonCodec};
-use obsidian_core::random::{InvalidBound, RandomSource};
 use noise::NoiseProvider;
+use obsidian_core::random::{InvalidBound, RandomSource};
 use properties::StateProperties;
 use serde_json::value::RawValue;
 use std::{

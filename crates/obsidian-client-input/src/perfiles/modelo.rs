@@ -163,11 +163,20 @@ impl Perfil {
         let mut perfil: Self = serde_json::from_str(texto).map_err(|e| e.to_string())?;
         perfil.controles.retain(|c| c.tipo != Tipo::Camara);
         // The game's own hotbar and the off-hand frame are always there (they can be moved, resized or deleted: a deleted one is flagged `sin_hotbar` / `sin_mano2`).
-        let falta_hotbar = !perfil.sin_hotbar && !perfil.controles.iter().any(|c| c.tipo == Tipo::Hotbar && c.contexto == Contexto::Juego);
+        let falta_hotbar = !perfil.sin_hotbar
+            && !perfil
+                .controles
+                .iter()
+                .any(|c| c.tipo == Tipo::Hotbar && c.contexto == Contexto::Juego);
         if falta_hotbar && let Ok(c) = serde_json::from_str::<Control>(HOTBAR_DEFECTO) {
             perfil.controles.push(c);
         }
-        let falta_mano2 = !perfil.sin_mano2 && !perfil.controles.iter().any(|c| matches!(c.accion.as_deref(), Some("mano2" | "usar_mano2")) && c.tipo == Tipo::Item && c.contexto == Contexto::Juego);
+        let falta_mano2 = !perfil.sin_mano2
+            && !perfil.controles.iter().any(|c| {
+                matches!(c.accion.as_deref(), Some("mano2" | "usar_mano2"))
+                    && c.tipo == Tipo::Item
+                    && c.contexto == Contexto::Juego
+            });
         if falta_mano2 && let Ok(c) = serde_json::from_str::<Control>(MANO2_DEFECTO) {
             perfil.controles.push(c);
         }
@@ -191,7 +200,9 @@ impl Perfil {
     }
     /// Controls of one context.
     pub fn de(&self, contexto: Contexto) -> impl Iterator<Item = &Control> {
-        self.controles.iter().filter(move |c| c.contexto == contexto)
+        self.controles
+            .iter()
+            .filter(move |c| c.contexto == contexto)
     }
 }
 
@@ -199,9 +210,10 @@ impl Perfil {
 pub fn mezclar(perfil: &Perfil, inventario: &Perfil) -> Perfil {
     let mut out = perfil.clone();
     out.controles.retain(|c| c.contexto != Contexto::Inventario);
-    out.controles.extend(inventario.controles.iter().cloned().map(|mut c| {
-        c.contexto = Contexto::Inventario;
-        c
-    }));
+    out.controles
+        .extend(inventario.controles.iter().cloned().map(|mut c| {
+            c.contexto = Contexto::Inventario;
+            c
+        }));
     out
 }

@@ -148,7 +148,10 @@ fn load_loot(root: &Path, overlay: &obsidian_world::loot::PackOverlay) -> Loaded
 /// Loot data of the resource root with the world's packs over it, loaded
 /// once per process (a world open with other packs, or `/reload`, loads it
 /// again).
-pub fn loot_data(root: &Path, overlay: &obsidian_world::loot::PackOverlay) -> Option<Arc<LootData>> {
+pub fn loot_data(
+    root: &Path,
+    overlay: &obsidian_world::loot::PackOverlay,
+) -> Option<Arc<LootData>> {
     let mut loot = LOOT.lock().unwrap_or_else(|e| e.into_inner());
     loot.get_or_insert_with(|| load_loot(root, overlay))
         .1

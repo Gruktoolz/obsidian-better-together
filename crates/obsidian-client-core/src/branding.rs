@@ -127,7 +127,6 @@ const ADDED_ES: [(&str, &str); 96] = [
     ("obsidian.mode.tirarpila", "Tirar pila"),
     ("obsidian.mode.mano2", "Mano 2"),
     ("obsidian.mode.iguales", "Iguales"),
-
     // obsidian:hook controles-perfiles
     ("obsidian.controls.mine", "HUD personalizado"),
     // obsidian:hook entrada-fisica
@@ -143,7 +142,10 @@ const ADDED_ES: [(&str, &str); 96] = [
     ("obsidian.controls.moves", "Movimiento y acciones"),
     ("obsidian.controls.customize", "Editar HUD personalizado"),
     ("obsidian.controls.pad", "Mando"),
-    ("obsidian.controls.pad.configure", "Configurar botones del mando"),
+    (
+        "obsidian.controls.pad.configure",
+        "Configurar botones del mando",
+    ),
     ("obsidian.controls.pad.sens", "Sensibilidad del mando"),
     ("obsidian.controls.keys", "Teclado y ratón"),
     ("obsidian.controls.keys.sens", "Sensibilidad"),
@@ -188,17 +190,35 @@ const ADDED_ES: [(&str, &str); 96] = [
     ("obsidian.sprint.always", "Siempre"),
     ("obsidian.camera.header", "Cámara"),
     ("obsidian.camera.fov", "Campo de visión"),
-    ("obsidian.camera.fov.tooltip", "Campo de visión de todas las vistas. Con «Hombro» activado hay uno para cada vista."),
+    (
+        "obsidian.camera.fov.tooltip",
+        "Campo de visión de todas las vistas. Con «Hombro» activado hay uno para cada vista.",
+    ),
     ("obsidian.camera.first_fov", "FOV 1.ª persona"),
-    ("obsidian.camera.first_fov.tooltip", "Campo de visión en primera persona."),
+    (
+        "obsidian.camera.first_fov.tooltip",
+        "Campo de visión en primera persona.",
+    ),
     ("obsidian.camera.third_fov", "FOV 3.ª persona"),
-    ("obsidian.camera.third_fov.tooltip", "Campo de visión en las dos vistas de tercera persona. El personaje mantiene su tamaño."),
+    (
+        "obsidian.camera.third_fov.tooltip",
+        "Campo de visión en las dos vistas de tercera persona. El personaje mantiene su tamaño.",
+    ),
     ("obsidian.camera.first_person_body", "Cuerpo 1.ª persona"),
-    ("obsidian.camera.first_person_body.tooltip", "Muestra tu cuerpo en primera persona, desplazado hacia atrás para que el torso no tape la vista. La cabeza queda oculta; con un objeto en uso, un mapa o una ballesta se ven las manos de siempre."),
+    (
+        "obsidian.camera.first_person_body.tooltip",
+        "Muestra tu cuerpo en primera persona, desplazado hacia atrás para que el torso no tape la vista. La cabeza queda oculta; con un objeto en uso, un mapa o una ballesta se ven las manos de siempre.",
+    ),
     ("obsidian.camera.over_shoulder", "Hombro"),
-    ("obsidian.camera.over_shoulder.tooltip", "En la vista de tercera persona por detrás, la cámara se pone sobre el hombro y gira libre alrededor del jugador; al golpear, usar o disparar, el jugador mira a la mira."),
+    (
+        "obsidian.camera.over_shoulder.tooltip",
+        "En la vista de tercera persona por detrás, la cámara se pone sobre el hombro y gira libre alrededor del jugador; al golpear, usar o disparar, el jugador mira a la mira.",
+    ),
     ("obsidian.camera.shoulder_mode", "Modo de hombro"),
-    ("obsidian.camera.shoulder_mode.tooltip", "Fijo: siempre el derecho. Dinámico: sigue una carrera de lado. Botón: un botón táctil lo cambia."),
+    (
+        "obsidian.camera.shoulder_mode.tooltip",
+        "Fijo: siempre el derecho. Dinámico: sigue una carrera de lado. Botón: un botón táctil lo cambia.",
+    ),
     ("obsidian.camera.shoulder_mode.fixed", "Fijo"),
     ("obsidian.camera.shoulder_mode.dynamic", "Dinámico"),
     ("obsidian.camera.shoulder_mode.button", "Botón"),
@@ -230,7 +250,6 @@ const ADDED_EN: [(&str, &str); 96] = [
     ("obsidian.mode.tirarpila", "Drop stack"),
     ("obsidian.mode.mano2", "Offhand"),
     ("obsidian.mode.iguales", "Same"),
-
     // obsidian:hook controles-perfiles
     ("obsidian.controls.mine", "Custom HUD"),
     // obsidian:hook entrada-fisica
@@ -246,7 +265,10 @@ const ADDED_EN: [(&str, &str); 96] = [
     ("obsidian.controls.moves", "Movement and actions"),
     ("obsidian.controls.customize", "Edit custom HUD"),
     ("obsidian.controls.pad", "Gamepad"),
-    ("obsidian.controls.pad.configure", "Configure gamepad buttons"),
+    (
+        "obsidian.controls.pad.configure",
+        "Configure gamepad buttons",
+    ),
     ("obsidian.controls.pad.sens", "Gamepad sensitivity"),
     ("obsidian.controls.keys", "Keyboard and mouse"),
     ("obsidian.controls.keys.sens", "Sensitivity"),
@@ -291,17 +313,35 @@ const ADDED_EN: [(&str, &str); 96] = [
     ("obsidian.sprint.always", "Always"),
     ("obsidian.camera.header", "Camera"),
     ("obsidian.camera.fov", "Field of view"),
-    ("obsidian.camera.fov.tooltip", "Field of view for every view. With Over shoulder on, each view has its own."),
+    (
+        "obsidian.camera.fov.tooltip",
+        "Field of view for every view. With Over shoulder on, each view has its own.",
+    ),
     ("obsidian.camera.first_fov", "FOV 1st person"),
-    ("obsidian.camera.first_fov.tooltip", "Field of view in first person."),
+    (
+        "obsidian.camera.first_fov.tooltip",
+        "Field of view in first person.",
+    ),
     ("obsidian.camera.third_fov", "FOV 3rd person"),
-    ("obsidian.camera.third_fov.tooltip", "Field of view in both third-person views. The player keeps its size on screen."),
+    (
+        "obsidian.camera.third_fov.tooltip",
+        "Field of view in both third-person views. The player keeps its size on screen.",
+    ),
     ("obsidian.camera.first_person_body", "1st-person body"),
-    ("obsidian.camera.first_person_body.tooltip", "Shows your body in first person, pushed back so the torso does not cover the view. The head stays hidden; an item in use, a map or a crossbow shows the usual hands."),
+    (
+        "obsidian.camera.first_person_body.tooltip",
+        "Shows your body in first person, pushed back so the torso does not cover the view. The head stays hidden; an item in use, a map or a crossbow shows the usual hands.",
+    ),
     ("obsidian.camera.over_shoulder", "Over shoulder"),
-    ("obsidian.camera.over_shoulder.tooltip", "In the back third-person view, the camera sits over the shoulder and orbits freely around the player; hitting, using or shooting turns the player to the crosshair."),
+    (
+        "obsidian.camera.over_shoulder.tooltip",
+        "In the back third-person view, the camera sits over the shoulder and orbits freely around the player; hitting, using or shooting turns the player to the crosshair.",
+    ),
     ("obsidian.camera.shoulder_mode", "Shoulder mode"),
-    ("obsidian.camera.shoulder_mode.tooltip", "Fixed: always the right. Dynamic: follows a sideways run. Button: a touch button swaps it."),
+    (
+        "obsidian.camera.shoulder_mode.tooltip",
+        "Fixed: always the right. Dynamic: follows a sideways run. Button: a touch button swaps it.",
+    ),
     ("obsidian.camera.shoulder_mode.fixed", "Fixed"),
     ("obsidian.camera.shoulder_mode.dynamic", "Dynamic"),
     ("obsidian.camera.shoulder_mode.button", "Button"),
@@ -342,7 +382,10 @@ mod tests {
         other.sort();
         assert_eq!(keys, other);
         for (key, text) in es.iter().chain(en.iter()) {
-            assert!(text.chars().count() <= 92, "{key} is too long for a phone: {text}");
+            assert!(
+                text.chars().count() <= 92,
+                "{key} is too long for a phone: {text}"
+            );
         }
         assert!(audited("fr_fr").is_empty());
     }

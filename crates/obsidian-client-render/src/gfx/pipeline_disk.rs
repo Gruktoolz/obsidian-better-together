@@ -33,7 +33,9 @@ pub(super) fn shared() -> Option<wgpu::PipelineCache> {
 /// Saves the shared cache when it grew: call it after a shader pack built its pipelines, so
 /// the next start reads them instead of compiling them again.
 pub(super) fn save_shared() {
-    let mut shared = SHARED.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut shared = SHARED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let Some((cache, path, loaded)) = shared.as_mut() else {
         return;
     };
@@ -52,7 +54,10 @@ pub(super) fn save_shared() {
     match written {
         Ok(()) => {
             *loaded = data.len();
-            log::info!("Obsidian renderer: pipeline cache saved ({} bytes, shader pack)", data.len());
+            log::info!(
+                "Obsidian renderer: pipeline cache saved ({} bytes, shader pack)",
+                data.len()
+            );
         }
         Err(e) => log::warn!("Obsidian renderer: pipeline cache not saved: {e}"),
     }
@@ -86,7 +91,9 @@ impl Disk {
         );
         let loaded = data.map_or(0, |d| d.len());
         // obsidian:hook arranque-rapido — shader packs' pipelines (native_*.rs) share this cache.
-        *SHARED.lock().unwrap_or_else(std::sync::PoisonError::into_inner) =
+        *SHARED
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) =
             Some((cache.clone(), path.clone(), loaded));
         Some(Self {
             cache,

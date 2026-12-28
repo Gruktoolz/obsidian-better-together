@@ -185,7 +185,10 @@ impl Game<'_> {
     ) -> Vec<Reply> {
         if words.first() == Some(&"tempbanlist") {
             let Some(lists) = self.server_lists.clone() else {
-                return vec![Reply::translated("obsidian.tempban.dedicated_required", &[])];
+                return vec![Reply::translated(
+                    "obsidian.tempban.dedicated_required",
+                    &[],
+                )];
             };
             let lists = lists.lock().unwrap();
             return timed_bans(&lists.bans.entries(), now_millis());
@@ -278,8 +281,10 @@ mod tests {
         }
     }
     fn list(tag: &str) -> BanList {
-        let file =
-            std::env::temp_dir().join(format!("obsidian-tempban-{tag}-{}.json", std::process::id()));
+        let file = std::env::temp_dir().join(format!(
+            "obsidian-tempban-{tag}-{}.json",
+            std::process::id()
+        ));
         let _ = std::fs::remove_file(&file);
         BanList::new(file)
     }

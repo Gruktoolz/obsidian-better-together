@@ -371,6 +371,7 @@ impl Game<'_> {
     }
 
     /// A menu focus drives, whether or not the right stick has taken a free cursor on it.
+    #[cfg(target_os = "android")]
     fn pad_focus_screen(&self) -> bool {
         self.prompt_open() || !self.pad_pointer_screen()
     }
@@ -1544,7 +1545,8 @@ impl Game<'_> {
             && !self.pad.menu.keyboard
             && self.pad.menu.osk.is_none()
             && self.pad_focus_screen()
-            && gamepad::radial(self.pad.state.right, self.settings.controller.look_deadzone) != [0.0, 0.0]
+            && gamepad::radial(self.pad.state.right, self.settings.controller.look_deadzone)
+                != [0.0, 0.0]
         {
             self.pad.menu.free = true;
             self.pad.menu.glide = None;
@@ -1599,7 +1601,8 @@ impl Game<'_> {
             }
             // obsidian:hook entrada-fisica - in a free cursor the right stick drives it too (the stronger of the two).
             let stick = if self.pad.menu.free
-                && obsidian_client_input::radial::stick_length(state.right) > obsidian_client_input::radial::stick_length(state.left)
+                && obsidian_client_input::radial::stick_length(state.right)
+                    > obsidian_client_input::radial::stick_length(state.left)
             {
                 state.right
             } else {

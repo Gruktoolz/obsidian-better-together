@@ -801,9 +801,10 @@ fn description(
             "Puts Peak Brightness and Paper White back to your display's setup."
         }
         // A peak of unknown source isn't said to be set up; paper white is the player's own.
-        (Item::Obsidian(h @ (H::HdrPeak | H::HdrPaperWhite)), Setup::Automatic | Setup::Changed)
-            if h == H::HdrPaperWhite || out.reported.is_some_and(|r| !r.peak_guessed) =>
-        {
+        (
+            Item::Obsidian(h @ (H::HdrPeak | H::HdrPaperWhite)),
+            Setup::Automatic | Setup::Changed,
+        ) if h == H::HdrPaperWhite || out.reported.is_some_and(|r| !r.peak_guessed) => {
             "Set up for your display. Leave on Auto unless it looks wrong."
         }
         (Item::Obsidian(H::GpuCulling), _) if s.obsidian.gpu_culling == GpuCullingMode::Auto => {
@@ -893,8 +894,20 @@ impl H {
             H::ShaderResolution => Some((g.shader_resolution_scale as f32 - 50.0) / 50.0),
             H::UpscalingSharpness => Some(g.upscaling_sharpness as f32 / 100.0),
             H::SafeZone => Some(g.safe_zone as f32 / 20.0),
-            H::RamLimit => Some(RAM_LIMITS.iter().position(|&r| r == g.ram_limit).unwrap_or(0) as f32 / (RAM_LIMITS.len() - 1) as f32),
-            H::ShadowRate => Some(SHADOW_RATES.iter().position(|&r| r == g.shadow_rate).unwrap_or(0) as f32 / (SHADOW_RATES.len() - 1) as f32),
+            H::RamLimit => Some(
+                RAM_LIMITS
+                    .iter()
+                    .position(|&r| r == g.ram_limit)
+                    .unwrap_or(0) as f32
+                    / (RAM_LIMITS.len() - 1) as f32,
+            ),
+            H::ShadowRate => Some(
+                SHADOW_RATES
+                    .iter()
+                    .position(|&r| r == g.shadow_rate)
+                    .unwrap_or(0) as f32
+                    / (SHADOW_RATES.len() - 1) as f32,
+            ),
             H::DebugSize => Some(g.debug_size as f32 / 8.0),
             // Auto, then 10..480 by 10.
             H::HdrPaperWhite => Some(crate::graphics::nits_position(g.hdr_paper_white)),
@@ -1022,9 +1035,7 @@ impl H {
                 n => labelled("Worker Threads", n),
             },
             H::ResolutionScale => labelled_percent("Resolution Scale", g.resolution_scale),
-            H::ShaderResolution => {
-                labelled_percent("Shader Resolution", g.shader_resolution_scale)
-            }
+            H::ShaderResolution => labelled_percent("Shader Resolution", g.shader_resolution_scale),
             H::ShaderAuto => labelled("Automatic Shader Profile", on_off(g.shader_auto)),
             H::AutoQuality => labelled("Automatic Quality", on_off(g.auto_quality)),
             H::ThermalGuard => labelled("Thermal Guard", on_off(g.thermal_guard)),
@@ -1040,7 +1051,8 @@ impl H {
                 "Screen Resolution",
                 crate::phone::buffer_size(g.buffer_aspect, g.buffer_resolution)
                     .map_or("Native".to_owned(), |(w, h)| format!("{w}x{h}")),
-            ),            H::Antialiasing => labelled(
+            ),
+            H::Antialiasing => labelled(
                 "Anti-aliasing",
                 match (g.fxaa, g.taa) {
                     (_, true) => "TAA",
@@ -1246,12 +1258,23 @@ impl H {
             H::LowPower => g.low_power = !g.low_power,
             H::ScreenAspect => {
                 let n = crate::phone::ASPECTS.len() as u8 + 1;
-                g.buffer_aspect = if back { (g.buffer_aspect + n - 1) % n } else { (g.buffer_aspect + 1) % n };
+                g.buffer_aspect = if back {
+                    (g.buffer_aspect + n - 1) % n
+                } else {
+                    (g.buffer_aspect + 1) % n
+                };
                 g.buffer_resolution = 0;
             }
             H::ScreenResolution => {
-                if let Some(count) = usize::from(g.buffer_aspect).checked_sub(1).map(|i| crate::phone::ASPECTS[i].1.len() as u8) {
-                    g.buffer_resolution = if back { (g.buffer_resolution + count - 1) % count } else { (g.buffer_resolution + 1) % count };
+                if let Some(count) = usize::from(g.buffer_aspect)
+                    .checked_sub(1)
+                    .map(|i| crate::phone::ASPECTS[i].1.len() as u8)
+                {
+                    g.buffer_resolution = if back {
+                        (g.buffer_resolution + count - 1) % count
+                    } else {
+                        (g.buffer_resolution + 1) % count
+                    };
                 }
             }
             H::GraphicsApi => g.api = step(GraphicsApi::choices(), g.api, back),
@@ -1536,7 +1559,9 @@ fn shown(item: Item, s: &Settings) -> bool {
         ) => cfg!(target_os = "android"),
         Item::Obsidian(H::LowPower | H::ScreenAspect | H::RamLimit) => cfg!(target_os = "android"),
         // The size within the ratio chosen: only once a ratio is.
-        Item::Obsidian(H::ScreenResolution) => cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0,
+        Item::Obsidian(H::ScreenResolution) => {
+            cfg!(target_os = "android") && s.obsidian.buffer_aspect != 0
+        }
         // The phone's menu holds what a player can use. The rest the minimal profile sets (the saved
         // values stay, and the options remain on a computer): the block-entity caches, LOD and BlueMap,
         // chunk loading, GPU culling, shadow cache, translucent batching and HDR.

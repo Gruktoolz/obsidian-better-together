@@ -3459,7 +3459,8 @@ pub(crate) mod tests {
                 Some(obsidian_world::nbt::Tag::compound(Vec::<(
                     &str,
                     obsidian_world::nbt::Tag,
-                )>::new()))
+                )>::new(
+                )))
             };
             let mut stone = stack("stone", 1).unwrap();
             stone

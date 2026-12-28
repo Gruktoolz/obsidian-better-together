@@ -327,7 +327,8 @@ pub fn remove(home: &Path, name: &str) -> Result<Entry, String> {
             Err(e) => return Err(format!("{}: {e}", entry.file)),
         }
     }
-    if let Some(id) = super::obsidian::mod_id(&entry).filter(|_| entry.source == SourceId::Obsidian) {
+    if let Some(id) = super::obsidian::mod_id(&entry).filter(|_| entry.source == SourceId::Obsidian)
+    {
         // The `.hmod` a mod that turned native left behind (obsidian::install_version).
         if super::super::native_status::is_native_file(&entry.file) {
             let _ = fs::remove_file(home.join(super::java::MODS_DIR).join(format!("{id}.hmod")));
@@ -349,7 +350,8 @@ pub fn update_for(
     home: &Path,
 ) -> Result<Option<Version>, String> {
     if entry.source == SourceId::Obsidian {
-        if let Some(update) = super::obsidian::fitting_update(&entry.project, &entry.version, home) {
+        if let Some(update) = super::obsidian::fitting_update(&entry.project, &entry.version, home)
+        {
             return Ok(update);
         }
     }

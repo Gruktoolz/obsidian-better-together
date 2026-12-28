@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-README = ROOT / "README.md"
+README = ROOT / "docs" / "parity-status.md"
 REPO = "Gruktoolz/obsidian-better-together"
 # The gap lists, one per area, filed from the port ledger on 2026-10-28 (#3859 step 5).
 ISSUES = list(range(3512, 3522))
@@ -84,7 +84,7 @@ def rewrite(text: str, new_block: str, still: int) -> str:
     if BADGE.search(text):
         return BADGE.sub(lambda m: f"{m.group(1)}{still}{m.group(3)}", text)
     # No badge yet: it goes last in the badge row, the paragraph that closes just above the title.
-    row_end = text.find("</p>\n\n# Obsidian")
+    row_end = text.find("</p>\n\n## Project status")
     badge = (f'  <a href="#project-status"><img src="https://img.shields.io/badge/player--visible%20gaps-{still}'
              f'%20open-F0795A" alt="Player-visible gaps open"></a>\n')
     return text[:row_end] + badge + text[row_end:] if row_end >= 0 else text
@@ -105,7 +105,7 @@ def main(argv: list[str]) -> int:
             return 0
         text = README.read_text(encoding="utf-8")
         README.write_text(rewrite(text, new, sum(l["open"] for l in lists)), encoding="utf-8")
-        print("README.md: gap block written")
+        print("docs/parity-status.md: gap block written")
         return 0
     print(__doc__, file=sys.stderr)
     return 2

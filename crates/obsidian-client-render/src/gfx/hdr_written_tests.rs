@@ -861,7 +861,10 @@ fn float_material_wrappers_keep_rgb_and_coverage_including_displacement() {
         hdr_windows: hdr.windows(),
         ..bytemuck::Zeroable::zeroed()
     };
-    for api in [obsidian_shader_api::Api::V0_1, obsidian_shader_api::Api::V0_2] {
+    for api in [
+        obsidian_shader_api::Api::V0_1,
+        obsidian_shader_api::Api::V0_2,
+    ] {
         let mut draw = Draw::new(&device, &queue, true, &globals, 255);
         draw.material(api);
         for entry in [

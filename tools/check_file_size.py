@@ -157,8 +157,10 @@ def changes(base):
     return merge_base, out
 
 
-def problems(entries, limit=LIMIT):
+def problems(entries, limit=None):
     """entries: (path, base line count, line count now, generated). The problem lines."""
+    if limit is None:
+        limit = LIMIT
     out = []
     if limit is None:
         return out

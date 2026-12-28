@@ -482,7 +482,11 @@ mod tests {
         fn sea_level(&mut self) -> Result<i32> {
             Ok(self.sea)
         }
-        fn face_full(&mut self, _: [i32; 3], _: obsidian_core::geometry::Direction) -> Result<bool> {
+        fn face_full(
+            &mut self,
+            _: [i32; 3],
+            _: obsidian_core::geometry::Direction,
+        ) -> Result<bool> {
             Ok(false)
         }
         fn face_sturdy(

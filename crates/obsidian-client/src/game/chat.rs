@@ -1467,7 +1467,8 @@ impl Game<'_> {
                 HudBatch::new([r.config.width, r.config.height]).width
             });
             let (x, y, w, h) = Self::leave_bed_button(width, height);
-            if obsidian_client::screen_draw::inside((cursor.0 as i32, cursor.1 as i32), x, y, w, h) {
+            if obsidian_client::screen_draw::inside((cursor.0 as i32, cursor.1 as i32), x, y, w, h)
+            {
                 self.wake_up();
                 return;
             }

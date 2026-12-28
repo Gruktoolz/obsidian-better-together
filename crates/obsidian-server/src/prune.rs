@@ -877,7 +877,8 @@ pub(crate) mod tests {
     use obsidian_platform::world::{compression::Compression, nbt::NamedTag};
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("obsidian-prune-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("obsidian-prune-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir
