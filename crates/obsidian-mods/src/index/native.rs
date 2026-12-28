@@ -433,13 +433,14 @@ capabilities = ["registries"]
             &mixin(),
         )
         .unwrap();
-        let names: Vec<&str> = bundle.files.keys().map(String::as_str).collect();
+        let mut names: Vec<&str> = bundle.files.keys().map(String::as_str).collect();
+        names.sort_unstable();
         assert_eq!(
             names,
             [
-                MANIFEST,
                 "mixins/veinminer/hook.rs",
-                "mixins/veinminer/obsidian-mixin.toml"
+                "mixins/veinminer/obsidian-mixin.toml",
+                MANIFEST
             ]
         );
         let other = toml.replace(r#""veinminer""#, r#""other""#);
