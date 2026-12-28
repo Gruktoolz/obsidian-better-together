@@ -1499,6 +1499,8 @@ impl Audio {
             Err("no output on a dedicated server".into())
         };
         log::info!("Obsidian: audio open {} ms", open_at.elapsed().as_millis());
+        // Without the `audio` feature `opened` is always Err; the Ok arm is for the audio build.
+        #[allow(unreachable_code)]
         let (stream, live) = match opened {
             Ok(v) => (Some(v), true),
             Err(e) => {

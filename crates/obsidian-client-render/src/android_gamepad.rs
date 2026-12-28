@@ -87,36 +87,6 @@ impl Selection {
     }
 }
 
-#[cfg(test)]
-mod selection_tests {
-    use super::*;
-    use InputMode::{Auto, Controller, KeyboardMouse, Touch};
-
-    #[test]
-    fn configuring_same_mode_preserves_active_device() {
-        let mut selection = Selection::default();
-        assert_eq!((selection.mode(), selection.active()), (Auto, Touch));
-
-        assert!(selection.note(Controller));
-        assert!(!selection.configure(Auto));
-        assert!(!selection.note(Auto));
-        assert_eq!(selection.active(), Controller);
-
-        assert!(selection.configure(Controller));
-        assert_eq!(
-            (selection.mode(), selection.active()),
-            (Controller, Controller)
-        );
-        assert!(selection.note(Controller));
-        assert!(!selection.note(KeyboardMouse));
-        assert!(!selection.configure(Controller));
-        assert_eq!(selection.active(), Controller);
-
-        assert!(selection.configure(Auto));
-        assert_eq!((selection.mode(), selection.active()), (Auto, Touch));
-    }
-}
-
 #[derive(Default)]
 struct Device {
     keys: PadState,
@@ -261,5 +231,35 @@ impl Devices {
         self.active
             .and_then(|id| self.devices.get_mut(&id))
             .map_or_else(PadState::default, Device::poll)
+    }
+}
+
+#[cfg(test)]
+mod selection_tests {
+    use super::*;
+    use InputMode::{Auto, Controller, KeyboardMouse, Touch};
+
+    #[test]
+    fn configuring_same_mode_preserves_active_device() {
+        let mut selection = Selection::default();
+        assert_eq!((selection.mode(), selection.active()), (Auto, Touch));
+
+        assert!(selection.note(Controller));
+        assert!(!selection.configure(Auto));
+        assert!(!selection.note(Auto));
+        assert_eq!(selection.active(), Controller);
+
+        assert!(selection.configure(Controller));
+        assert_eq!(
+            (selection.mode(), selection.active()),
+            (Controller, Controller)
+        );
+        assert!(selection.note(Controller));
+        assert!(!selection.note(KeyboardMouse));
+        assert!(!selection.configure(Controller));
+        assert_eq!(selection.active(), Controller);
+
+        assert!(selection.configure(Auto));
+        assert_eq!((selection.mode(), selection.active()), (Auto, Touch));
     }
 }
